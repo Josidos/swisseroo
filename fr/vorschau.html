@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aperçu 3D à partir d&#x27;une photo | Swisseroo</title>
+<meta name="description" content="Choisissez une image de votre bien. Peu après, vous voyez un mouvement de caméra avec un effet de profondeur.">
+<meta name="theme-color" content="#1b1826">
+<link rel="canonical" href="https://swisseroo.ch/fr/vorschau.html">
+<link rel="alternate" hreflang="de" href="https://swisseroo.ch/vorschau.html">
+<link rel="alternate" hreflang="fr" href="https://swisseroo.ch/fr/vorschau.html">
+<meta property="og:title" content="Aperçu 3D à partir d&#x27;une photo | Swisseroo">
+<meta property="og:description" content="Choisissez une image de votre bien. Peu après, vous voyez un mouvement de caméra avec un effet de profondeur.">
+<meta property="og:image" content="https://swisseroo.ch/bilder/flug/039.webp">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body class="dunkel">
+<header><a class="marke" href="index.html">swisseroo</a><nav><a class="nurbreit" href="index.html#preise">Prix</a><a href="index.html#kontakt">Nous écrire</a><a href="../vorschau.html" hreflang="de" lang="de">Deutsch</a></nav></header>
+<main class="probe">
+ <div class="probetext"><h1>Votre photo prend vie</h1><p>Choisissez une image de votre bien. Peu après, vous voyez un mouvement de caméra avec un effet de profondeur.</p>
+  <div class="probeknoepfe"><label class="knopf">Choisir une photo<input type="file" id="datei" accept="image/*"></label><button type="button" class="zweit" id="beispiel">Voir un exemple</button></div>
+  <p class="klein">La photo reste sur votre appareil, elle n&#x27;est pas envoyée. La première fois, la page charge environ 45 Mo.</p></div>
+ <div class="probebild"><canvas id="probe" width="1600" height="900" role="img" aria-label="Aperçu animé de la photo choisie"></canvas><p id="meldung" role="status" aria-live="polite" data-laden="Chargement du programme" data-rechnen="Calcul de la profondeur, quelques secondes" data-fertig="C&#x27;est prêt. L&#x27;effet vous plaît ?" data-fehler="L&#x27;aperçu n&#x27;a pas fonctionné sur cet appareil. Essayez sur un ordinateur." data-format="Le navigateur ne peut pas ouvrir cette image. Choisissez un fichier JPG ou PNG."></p></div>
+ <div class="probewahl" id="wahl" hidden><div class="licht"><button type="button" data-look="0" aria-pressed="true">Original</button><button type="button" data-look="1" aria-pressed="false">Lumière chaude</button></div><button type="button" class="zweit" id="sichern" data-laeuft="Enregistrement, 9 secondes">Enregistrer l&#x27;aperçu</button></div>
+</main>
+<section class="abschnitt ablauf"><h2>Et si cela vous plaît</h2><ol><li><h3>Envoyer les documents</h3><p>Après votre demande, vous recevez un lien pour déposer photos, vidéos et plans.</p></li><li><h3>Nous construisons la maison</h3><p>Les documents deviennent un véritable modèle 3D, meublé et éclairé. Vous le contrôlez avant validation.</p></li><li><h3>Intégrer à votre site</h3><p>Vous recevez une ligne de code pour votre site et le fichier vidéo pour l&#x27;annonce. Sur demande, nous faisons l&#x27;intégration.</p></li></ol><p class="fuss">L&#x27;aperçu estime la profondeur à partir d&#x27;une seule photo. Regarder derrière un angle et franchir les portes n&#x27;est possible qu&#x27;avec le modèle 3D terminé.</p><a class="knopf" href="index.html#kontakt">Demander un modèle 3D</a></section>
+<footer><div><h2>Mentions légales</h2><p>Swisseroo<br>Joss Schürmann<br>Zollhausstrasse 62<br>2504 Biel<br>joss.schuermann@swisseroo.ch</p></div><div><h2>Protection des données</h2><p>Le responsable est la personne nommée dans les mentions légales. Ce site n&#x27;utilise ni cookies ni outils d&#x27;analyse. Le site est diffusé par GitHub Pages (GitHub Inc., États-Unis). GitHub traite des données techniques comme l&#x27;adresse IP et l&#x27;heure afin d&#x27;afficher la page, y compris aux États-Unis. Le domaine est géré par Infomaniak en Suisse. Si vous nous écrivez, nous utilisons vos données uniquement pour vous répondre et traiter votre mandat. Nos e-mails passent par Infomaniak (CH). Vous pouvez à tout moment demander par e-mail l&#x27;accès à vos données ou leur suppression. Les photos de l&#x27;aperçu sont traitées uniquement sur votre appareil.</p></div></footer>
+
+<script src="../vorschau.js" data-wurzel="../" data-marke="Visualisation, aperçu swisseroo.ch"></script>
+</body>
+</html>

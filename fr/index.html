@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swisseroo : projets et produits en 3D</title>
+<meta name="description" content="Swisseroo montre en 3D les maisons et appartements en projet : en vidéo pour l&#x27;annonce, en page de projet ou en site d&#x27;entreprise. Aussi pour machines et produits.">
+<meta name="theme-color" content="#1b1826">
+<link rel="canonical" href="https://swisseroo.ch/fr/">
+<link rel="alternate" hreflang="de" href="https://swisseroo.ch/">
+<link rel="alternate" hreflang="fr" href="https://swisseroo.ch/fr/">
+<meta property="og:title" content="Swisseroo : projets et produits en 3D">
+<meta property="og:description" content="Swisseroo montre en 3D les maisons et appartements en projet : en vidéo pour l&#x27;annonce, en page de projet ou en site d&#x27;entreprise. Aussi pour machines et produits.">
+<meta property="og:image" content="https://swisseroo.ch/bilder/flug/039.webp">
+<link rel="stylesheet" href="../stil.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Aller au contenu</a>
+<header id="kopf"><a class="marke" href="#flug">swisseroo</a><nav><a class="nurbreit" href="#drehen">Découvrir</a><a class="nurbreit" href="#preise">Prix</a><a href="#kontakt">Nous écrire</a><a href="../index.html" hreflang="de" lang="de">Deutsch</a></nav></header>
+<main>
+<section class="flug" id="flug" data-quer="flug" data-hoch="flug-hoch">
+ <div class="buehne">
+  <picture><source media="(max-aspect-ratio:4/5)" srcset="../bilder/flug-hoch/000.webp"><img class="still" src="../bilder/flug/000.webp" alt="Parcours de caméra : d&#x27;une vue d&#x27;ensemble d&#x27;une villa moderne au bord d&#x27;un lac, par la piscine et la porte vitrée ouverte, jusqu&#x27;au salon" width="1600" height="900" fetchpriority="high"></picture>
+  <canvas aria-hidden="true"></canvas>
+  <div class="spruch" data-von="-1" data-bis=".13"><h1>Votre projet se visite avant le premier coup de pelle.</h1><p>Swisseroo montre maisons et appartements en 3D. <span class="nurbewegt">Faites défiler et entrez.</span></p></div>
+  <div class="spruch spaeter" data-von=".2" data-bis=".42"><h2>De la rue à la piscine</h2><p>Vos acquéreurs découvrent la situation, les volumes et les abords d&#x27;un seul mouvement.</p></div>
+  <div class="spruch spaeter" data-von=".49" data-bis=".69"><h2>Par la porte ouverte</h2><p>Sans casque ni application. Tout se passe dans le navigateur, aussi sur mobile.</p></div>
+  <div class="spruch spaeter" data-von=".78" data-bis="2"><h2>Jusqu&#x27;au salon</h2><p>Matériaux, lumière et mobilier tels que vous voulez montrer la maison.</p></div>
+  <span class="vis">Visualisation, maison modèle</span>
+  <div class="fortschritt"></div>
+ </div>
+</section>
+<section class="abschnitt drehen" id="drehen">
+ <div id="inhalt" class="drehkopf"><div><h2>Faites tourner la maison</h2><p>Glissez l&#x27;image vers la gauche ou la droite. Passez du jour au soir.</p></div>
+  <div class="licht"><button type="button" data-licht="tag" aria-pressed="true">Jour</button><button type="button" data-licht="abend" aria-pressed="false">Soir</button></div></div>
+ <div class="drehbild" id="drehbild" role="slider" tabindex="0" aria-label="Angle de vue sur la maison" aria-valuemin="0" aria-valuemax="59" aria-valuenow="22"><canvas id="drehcanvas"></canvas><span class="vis">Visualisation, maison modèle</span><div class="drehleiste"><i></i></div></div>
+ <p class="drehnote">Cette maison n&#x27;existe pas. Nous l&#x27;avons conçue et calculée pour cette page.</p>
+</section>
+<section class="abschnitt warum"><h2>Une image fixe montre une façade. L&#x27;acquéreur veut savoir ce qu&#x27;il y a derrière.</h2><p>Acheter sur plan, c&#x27;est décider d&#x27;un logement où personne n&#x27;est encore entré. Chez vous, on entre, on regarde autour de soi, puis on vous écrit directement.</p></section>
+<section class="flug uhr" id="uhr" data-quer="uhr" data-hoch="uhr-hoch">
+ <div class="buehne">
+  <picture><source media="(max-aspect-ratio:4/5)" srcset="../bilder/uhr-hoch/000.webp"><img class="still" src="../bilder/uhr/000.webp" alt="Une montre mécanique s&#x27;ouvre au défilement : verre, aiguilles, cadran, boîtier, rouages, ponts et rotor flottent séparément" width="1600" height="900" loading="lazy"></picture>
+  <canvas aria-hidden="true"></canvas>
+  <div class="spruch" data-von="-1" data-bis=".15"><h2>Pas seulement des maisons</h2><p>Montres, machines, installations : faites défiler et le produit s&#x27;ouvre.</p></div>
+  <div class="spruch spaeter" data-von=".3" data-bis=".58"><h2>Chaque pièce à sa place</h2><p>Réalisé d&#x27;après vos données CAO. Vous retirez d&#x27;abord ce qui est confidentiel.</p></div>
+  <div class="spruch spaeter" data-von=".72" data-bis="2"><h2>Pour le site, la vente et les salons</h2><p>En page, en film ou en boucle sur l&#x27;écran du stand.</p></div>
+  <span class="vis">Visualisation, montre modèle</span>
+  <div class="fortschritt"></div>
+ </div>
+</section>
+<section class="abschnitt probier"><div><h2>Essayez avec votre propre photo</h2><p>Une image du bien suffit. L&#x27;aperçu est créé sur votre appareil, gratuitement et sans inscription.</p></div><a class="knopf" href="vorschau.html">Créer un aperçu</a></section>
+<section class="abschnitt ablauf"><h2>Du plan à la visite</h2><ol><li><h3>Envoyer les plans</h3><p>Plans, coupes et façades en PDF ou DWG. Un modèle 3D est bienvenu, mais pas nécessaire.</p></li><li><h3>Contrôler la première image</h3><p>Vous voyez la maison de l&#x27;extérieur et signalez ce qui ne va pas dans les volumes ou les matériaux.</p></li><li><h3>Valider la visite</h3><p>Nous calculons le parcours de caméra. Deux séries de corrections sont comprises.</p></li><li><h3>Montrer</h3><p>La vidéo rejoint l&#x27;annonce, la page fonctionne sous votre domaine ou dans votre site actuel.</p></li></ol></section>
+<section class="abschnitt preise" id="preise"><h2>Quatre offres à prix fixe</h2>
+ <div class="angebote"><article><div><h3>Vidéo d&#x27;annonce</h3><p>Pour une maison ou un appartement en vente.</p></div><p class="betrag">CHF&nbsp;990</p><ul><li>Vidéo 3D d&#x27;environ 20 secondes</li><li>Horizontale pour l&#x27;annonce, verticale pour les réseaux</li><li>Trois images fixes</li><li>Mobilier et ambiance au choix</li></ul></article><article><div><h3>Page de projet</h3><p>Pour un projet à vendre ou à louer. Complète votre site actuel.</p></div><p class="betrag">CHF&nbsp;2&#x27;900</p><ul><li>Tout le contenu de la vidéo d&#x27;annonce</li><li>Parcours au défilement comme sur cette page</li><li>Vue tournante de jour et de soir</li><li>Données clés, plans, situation, contact</li></ul></article><article><div><h3>Page produit en 3D</h3><p>Pour les machines, montres et appareils qui demandent une explication.</p></div><p class="betrag">CHF&nbsp;3&#x27;900</p><ul><li>Le produit s&#x27;ouvre au défilement</li><li>Film d&#x27;environ 20 secondes, aussi en boucle</li><li>Page séparée avec votre logo</li><li>Le film seul : CHF 1&#x27;500</li></ul></article><article><div><h3>Site d&#x27;entreprise avec 3D</h3><p>Pour les bureaux et entreprises dont le site doit valoir leurs réalisations.</p></div><p class="betrag">CHF&nbsp;4&#x27;900</p><ul><li>Tout le contenu de la page de projet, pour un bâtiment</li><li>Jusqu&#x27;à six pages, par exemple projets, équipe, emplois</li><li>Français et allemand</li><li>Reprise de votre site actuel</li></ul></article></div>
+ <p class="fuss">Domaine et hébergement sont à votre nom et payés séparément. Les grands ensembles font l&#x27;objet d&#x27;une offre sur plans. Swisseroo n’est pas assujetti à la TVA, aucune TVA ne s’ajoute aux prix.</p></section>
+<section class="abschnitt fragen"><h2>Ce que vous voulez savoir avant</h2><div><details><summary>Le logement peut-il paraître plus beau qu&#x27;en réalité ?</summary><p>Nous choisissons avec vous le mobilier, la lumière et les plantations. Les surfaces, la vue et les finitions restent conformes à vos plans. Chaque image porte la mention « Visualisation ».</p></details><details><summary>Est-ce possible pour un bien existant ?</summary><p>Oui, avec des plans et des photos. Nous montrons l&#x27;état actuel ou, avec une mention claire, une transformation possible.</p></details><details><summary>Nous avons déjà des images de synthèse. Est-ce compatible ?</summary><p>Oui. Vos images et modèles nous aident à trouver les bons matériaux et la bonne lumière. Il nous faut l&#x27;accord de leurs auteurs.</p></details><details><summary>Cela convient-il à notre site ?</summary><p>Oui. La visite reçoit sa propre page avec votre logo et vos couleurs, un bouton suffit sur votre site. La vidéo est un fichier ordinaire.</p></details><details><summary>Est-ce que cela marche sur un ancien téléphone ?</summary><p>La maison est calculée à l&#x27;avance, l&#x27;appareil n&#x27;affiche que des images. Aucune carte graphique puissante n&#x27;est nécessaire.</p></details><details><summary>Avez-vous des références ?</summary><p>Pas encore, Swisseroo vient de démarrer. C&#x27;est pourquoi vous voyez ici une maison entière avant de signer quoi que ce soit.</p></details></div></section>
+<section class="abschnitt kontakt" id="kontakt"><h2>Quelle maison devons-nous montrer ?</h2><p>Deux indications suffisent. Un e-mail s&#x27;ouvre ensuite, que vous pouvez encore modifier.</p>
+ <form id="anfrage" data-mail="joss.schuermann@swisseroo.ch" data-betreff="Demande 3D" data-text="Bonjour,\n\nNous voulons montrer : {was}\nAvancement : {stand}\nLieu du projet : \n\nMerci de me recontacter.\n\nMeilleures salutations\n"><fieldset><legend>Que voulez-vous montrer ?</legend><div class="wahl"><label><input type="radio" name="was" value="Maison individuelle" checked><span>Maison individuelle</span></label><label><input type="radio" name="was" value="Appartements"><span>Appartements</span></label><label><input type="radio" name="was" value="Transformation"><span>Transformation</span></label><label><input type="radio" name="was" value="Jardin et piscine"><span>Jardin et piscine</span></label><label><input type="radio" name="was" value="Machine ou produit"><span>Machine ou produit</span></label></div></fieldset><fieldset><legend>Où en êtes-vous ?</legend><div class="wahl"><label><input type="radio" name="stand" value="Première idée" checked><span>Première idée</span></label><label><input type="radio" name="stand" value="Les plans sont prêts"><span>Les plans sont prêts</span></label><label><input type="radio" name="stand" value="En vente"><span>En vente</span></label></div></fieldset>
+ <button class="knopf">Préparer l&#x27;e-mail</button></form><p class="direkt"><a href="mailto:joss.schuermann@swisseroo.ch">joss.schuermann@swisseroo.ch</a> · <a href="tel:0763220735">076 322 07 35</a></p></section>
+</main>
+<footer><div><h2>Mentions légales</h2><p>Swisseroo<br>Joss Schürmann<br>Zollhausstrasse 62<br>2504 Biel<br>joss.schuermann@swisseroo.ch</p></div><div><h2>Protection des données</h2><p>Le responsable est la personne nommée dans les mentions légales. Ce site n&#x27;utilise ni cookies ni outils d&#x27;analyse. Le site est diffusé par GitHub Pages (GitHub Inc., États-Unis). GitHub traite des données techniques comme l&#x27;adresse IP et l&#x27;heure afin d&#x27;afficher la page, y compris aux États-Unis. Le domaine est géré par Infomaniak en Suisse. Si vous nous écrivez, nous utilisons vos données uniquement pour vous répondre et traiter votre mandat. Nos e-mails passent par Infomaniak (CH). Vous pouvez à tout moment demander par e-mail l&#x27;accès à vos données ou leur suppression.</p></div></footer>
+
+<script src="../seite.js" data-wurzel="../"></script>
+</body>
+</html>

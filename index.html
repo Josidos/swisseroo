@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swisseroo: Neubauten und Produkte in 3D</title>
+<meta name="description" content="Swisseroo zeigt geplante Häuser und Wohnungen in 3D: als Video fürs Inserat, als Projektseite oder als ganze Firmenwebsite. Auch für Maschinen und Produkte.">
+<meta name="theme-color" content="#1b1826">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<a class="sprung" href="#inhalt">Zum Inhalt</a>
+<header id="kopf"><a class="marke" href="#flug">swisseroo</a><nav><a class="nurbreit" href="#drehen">Ansehen</a><a class="nurbreit" href="#preise">Preise</a><a href="#kontakt">Anfragen</a><a href="fr/index.html" hreflang="fr" lang="fr">Français</a></nav></header>
+<main>
+<section class="flug" id="flug" data-quer="flug" data-hoch="flug-hoch">
+ <div class="buehne">
+  <picture><source media="(max-aspect-ratio:4/5)" srcset="bilder/flug-hoch/000.webp"><img class="still" src="bilder/flug/000.webp" alt="Kamerafahrt: von der Gesamtansicht einer modernen Villa am See über den Pool und durch die offene Glastür bis ins Wohnzimmer" width="1600" height="900" fetchpriority="high"></picture>
+  <canvas aria-hidden="true"></canvas>
+  <div class="spruch" data-von="-1" data-bis=".13"><h1>Ihr Neubau, begehbar vor dem ersten Spatenstich.</h1><p>Swisseroo zeigt Häuser und Wohnungen in 3D. <span class="nurbewegt">Scrollen Sie, und Sie gehen hinein.</span></p></div>
+  <div class="spruch spaeter" data-von=".2" data-bis=".42"><h2>Von der Strasse zum Pool</h2><p>Ihre Käufer sehen Lage, Form und Umgebung in einer Bewegung.</p></div>
+  <div class="spruch spaeter" data-von=".49" data-bis=".69"><h2>Durch die offene Tür</h2><p>Ohne Brille, ohne App. Es läuft im Browser, auch auf dem Handy.</p></div>
+  <div class="spruch spaeter" data-von=".78" data-bis="2"><h2>Ins Wohnzimmer</h2><p>Material, Licht und Möbel so, wie Sie das Haus zeigen möchten.</p></div>
+  <span class="vis">Visualisierung, Musterhaus</span>
+  <div class="fortschritt"></div>
+ </div>
+</section>
+<section class="abschnitt drehen" id="drehen">
+ <div id="inhalt" class="drehkopf"><div><h2>Drehen Sie das Haus</h2><p>Ziehen Sie das Bild nach links oder rechts. Wechseln Sie zwischen Tag und Abend.</p></div>
+  <div class="licht"><button type="button" data-licht="tag" aria-pressed="true">Tag</button><button type="button" data-licht="abend" aria-pressed="false">Abend</button></div></div>
+ <div class="drehbild" id="drehbild" role="slider" tabindex="0" aria-label="Blickwinkel auf das Haus" aria-valuemin="0" aria-valuemax="59" aria-valuenow="22"><canvas id="drehcanvas"></canvas><span class="vis">Visualisierung, Musterhaus</span><div class="drehleiste"><i></i></div></div>
+ <p class="drehnote">Dieses Haus gibt es nicht. Wir haben es für diese Seite entworfen und gerechnet.</p>
+</section>
+<section class="abschnitt warum"><h2>Ein Standbild zeigt eine Seite. Käufer wollen wissen, wie es dahinter aussieht.</h2><p>Wer ab Plan kauft, entscheidet über ein Zuhause, das noch niemand betreten hat. Bei Ihnen geht diese Person hinein, schaut sich um und schreibt Ihnen danach direkt.</p></section>
+<section class="flug uhr" id="uhr" data-quer="uhr" data-hoch="uhr-hoch">
+ <div class="buehne">
+  <picture><source media="(max-aspect-ratio:4/5)" srcset="bilder/uhr-hoch/000.webp"><img class="still" src="bilder/uhr/000.webp" alt="Eine mechanische Uhr öffnet sich beim Scrollen: Glas, Zeiger, Zifferblatt, Gehäuse, Räder, Brücken und Rotor schweben einzeln" width="1600" height="900" loading="lazy"></picture>
+  <canvas aria-hidden="true"></canvas>
+  <div class="spruch" data-von="-1" data-bis=".15"><h2>Nicht nur Häuser</h2><p>Uhren, Maschinen, Anlagen: Scrollen Sie, und das Produkt öffnet sich.</p></div>
+  <div class="spruch spaeter" data-von=".3" data-bis=".58"><h2>Jedes Teil an seinem Platz</h2><p>Gebaut aus Ihren CAD-Daten. Vertrauliches lassen Sie vorher weg.</p></div>
+  <div class="spruch spaeter" data-von=".72" data-bis="2"><h2>Für Website, Verkauf und Messe</h2><p>Als Seite, als Film oder als Schleife auf dem Bildschirm am Stand.</p></div>
+  <span class="vis">Visualisierung, Musteruhr</span>
+  <div class="fortschritt"></div>
+ </div>
+</section>
+<section class="abschnitt probier"><div><h2>Testen Sie es mit Ihrem eigenen Foto</h2><p>Ein Bild der Liegenschaft genügt. Die Vorschau entsteht auf Ihrem Gerät, kostenlos und ohne Anmeldung.</p></div><a class="knopf" href="vorschau.html">Vorschau machen</a></section>
+<section class="abschnitt ablauf"><h2>Vom Plan zum Rundgang</h2><ol><li><h3>Pläne schicken</h3><p>Grundrisse, Schnitte und Ansichten als PDF oder DWG. Ein 3D-Modell ist willkommen, aber nicht nötig.</p></li><li><h3>Erstes Bild prüfen</h3><p>Sie sehen das Haus von aussen und sagen, was an Form und Material nicht stimmt.</p></li><li><h3>Rundgang freigeben</h3><p>Wir rechnen die Kamerafahrt. Zwei Korrekturrunden sind dabei.</p></li><li><h3>Zeigen</h3><p>Das Video kommt ins Inserat, die Seite läuft unter Ihrer Domain oder in Ihrer heutigen Website.</p></li></ol></section>
+<section class="abschnitt preise" id="preise"><h2>Vier Angebote, feste Preise</h2>
+ <div class="angebote"><article><div><h3>Inserat-Video</h3><p>Für ein einzelnes Haus oder eine Wohnung im Verkauf.</p></div><p class="betrag">CHF&nbsp;990</p><ul><li>3D-Video von rund 20 Sekunden</li><li>Quer fürs Inserat, hoch für Social Media</li><li>Drei Standbilder</li><li>Möblierung und Lichtstimmung nach Wahl</li></ul></article><article><div><h3>Projektseite</h3><p>Für einen Neubau, der verkauft oder vermietet wird. Ergänzt Ihre heutige Website.</p></div><p class="betrag">CHF&nbsp;2&#x27;900</p><ul><li>Alles aus dem Inserat-Video</li><li>Kamerafahrt beim Scrollen wie auf dieser Seite</li><li>Drehansicht bei Tag und am Abend</li><li>Eckdaten, Grundrisse, Lage, Kontakt</li></ul></article><article><div><h3>3D-Produktseite</h3><p>Für Maschinen, Uhren und Geräte, die man erklären muss.</p></div><p class="betrag">CHF&nbsp;3&#x27;900</p><ul><li>Das Produkt öffnet sich beim Scrollen</li><li>Film von rund 20 Sekunden, auch als Endlosschleife</li><li>Eigene Seite mit Ihrem Logo</li><li>Nur der Film: CHF 1&#x27;500</li></ul></article><article><div><h3>Firmenwebsite mit 3D</h3><p>Für Büros und Unternehmen, deren Website so gut sein soll wie ihre Bauten.</p></div><p class="betrag">CHF&nbsp;4&#x27;900</p><ul><li>Alles aus der Projektseite für einen Bau</li><li>Bis sechs Seiten, zum Beispiel Projekte, Team, Stellen</li><li>Deutsch und Französisch</li><li>Umzug von Ihrer heutigen Website</li></ul></article></div>
+ <p class="fuss">Domain und Hosting laufen auf Ihren Namen und werden separat bezahlt. Grosse Überbauungen offerieren wir nach Plan. [mwst_de]</p></section>
+<section class="abschnitt fragen"><h2>Was Sie vorher wissen möchten</h2><div><details><summary>Darf die Wohnung im Video schöner aussehen als in Wirklichkeit?</summary><p>Möbel, Licht und Bepflanzung gestalten wir mit Ihnen. Flächen, Aussicht und Ausbau bleiben so, wie sie in Ihren Plänen stehen. Jedes Bild trägt den Hinweis «Visualisierung».</p></details><details><summary>Geht das auch mit bestehenden Liegenschaften?</summary><p>Ja, mit Grundrissen und Fotos. Wir zeigen den heutigen Ausbau oder, klar beschriftet, einen möglichen Umbau.</p></details><details><summary>Wir haben schon Visualisierungen. Geht das zusammen?</summary><p>Ja. Vorhandene Bilder und Modelle helfen uns, Material und Licht genau zu treffen. Wir brauchen dafür das Einverständnis der Urheber.</p></details><details><summary>Passt das zu unserer Website?</summary><p>Ja. Der Rundgang bekommt eine eigene Seite mit Ihrem Logo und Ihren Farben, auf Ihrer Website genügt ein Knopf. Das Video ist eine gewöhnliche Datei.</p></details><details><summary>Läuft das auf älteren Handys?</summary><p>Das Haus ist fertig gerechnet, das Gerät zeigt nur noch Bilder. Darum braucht es keine starke Grafikkarte.</p></details><details><summary>Haben Sie Referenzen?</summary><p>Noch keine, Swisseroo ist neu. Darum sehen Sie hier ein ganzes Haus von uns, bevor Sie etwas unterschreiben.</p></details></div></section>
+<section class="abschnitt kontakt" id="kontakt"><h2>Welches Haus sollen wir zeigen?</h2><p>Zwei Angaben genügen. Danach öffnet sich eine E-Mail, die Sie noch ändern können.</p>
+ <form id="anfrage" data-mail="" data-betreff="Anfrage 3D" data-text="Guten Tag\n\nWir möchten zeigen: {was}\nStand: {stand}\nOrt des Projekts: \n\nBitte melden Sie sich bei mir.\n\nFreundliche Grüsse\n"><fieldset><legend>Was möchten Sie zeigen?</legend><div class="wahl"><label><input type="radio" name="was" value="Einfamilienhaus" checked><span>Einfamilienhaus</span></label><label><input type="radio" name="was" value="Wohnungen"><span>Wohnungen</span></label><label><input type="radio" name="was" value="Umbau"><span>Umbau</span></label><label><input type="radio" name="was" value="Garten und Pool"><span>Garten und Pool</span></label><label><input type="radio" name="was" value="Maschine oder Produkt"><span>Maschine oder Produkt</span></label></div></fieldset><fieldset><legend>Wo stehen Sie?</legend><div class="wahl"><label><input type="radio" name="stand" value="Erste Idee" checked><span>Erste Idee</span></label><label><input type="radio" name="stand" value="Pläne sind da"><span>Pläne sind da</span></label><label><input type="radio" name="stand" value="Im Verkauf"><span>Im Verkauf</span></label></div></fieldset>
+ <button class="knopf">E-Mail vorbereiten</button></form><p class="direkt">[email] · <a href="tel:0763220735">076 322 07 35</a></p></section>
+</main>
+<footer><div><h2>Impressum</h2><p>Swisseroo<br>Joss Schürmann<br>Zollhausstrasse 62<br>2504 Biel<br>[email]</p></div><div><h2>Datenschutz</h2><p>Verantwortlich ist die im Impressum genannte Person. Diese Seite setzt keine Cookies und verwendet keine Analysedienste. Beim Aufruf verarbeitet unser Hoster Infomaniak in der Schweiz technische Daten wie IP-Adresse und Zeitpunkt, damit die Seite ausgeliefert werden kann. Wenn Sie uns schreiben, verwenden wir Ihre Angaben nur für die Antwort und Ihren Auftrag. Unsere E-Mails laufen über [mail_anbieter]. Sie können jederzeit per E-Mail Auskunft über Ihre Daten oder deren Löschung verlangen.</p></div></footer>
+<div class="entwurf">Entwurf, nicht öffentlich</div>
+<script src="seite.js" data-wurzel=""></script>
+</body>
+</html>

@@ -510,6 +510,7 @@
       </div>
     </section>
   </main>
+  <footer style="padding:2rem clamp(1.15rem,4.5vw,4.5rem);font-size:.95rem;opacity:.8"><a href="/fr/#impressum">Mentions légales et protection des données</a> · <a href="/fr/">swisseroo.ch</a></footer>
 <script>
 (() => {
   const c = document.querySelector(".beispiel canvas"), x = c.getContext("2d"), ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -522,10 +523,12 @@
     const tick = () => { zeig(bild[i]); i++; if (i < bild.length) setTimeout(tick, 72); else setTimeout(() => { i = 0; tick(); }, 2600); };
     tick();
   };
+  // sofort das fertige Logo zeigen, die Animation startet, sobald alle Bilder da sind
+  const schluss = new Image(); schluss.onload = () => { if (!da || da < nr.length) zeig(schluss); }; schluss.src = "/bbc-immo/bilder/logo/071.webp";
   new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return; o.disconnect();
     nr.forEach((n, k) => { const m = new Image(); m.onload = () => { bild[k] = m; if (++da === nr.length) los(); }; m.onerror = () => { if (++da === nr.length && bild.filter(Boolean).length) { bild.splice(0, bild.length, ...bild.filter(Boolean)); los(); } }; m.src = "/bbc-immo/bilder/logo/" + String(n).padStart(3, "0") + ".webp"; });
-  }, { rootMargin: "300px" }).observe(c);
+  }, { rootMargin: "900px" }).observe(c);
 })();
 </script>
 </body>

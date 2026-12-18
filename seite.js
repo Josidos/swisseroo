@@ -316,4 +316,10 @@
     hn.addEventListener("click", e => { if (e.target.closest("a")) zu(); });
     addEventListener("keydown", e => { if (e.key === "Escape" && h.classList.contains("menue-offen")) { zu(); mk.focus(); } });
   })();
+
+  // E-Mail-Adresse kopieren (für Büros ohne Mailprogramm)
+  for (const k of document.querySelectorAll(".kopie")) k.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(k.dataset.kopie); } catch { const t = document.createElement("textarea"); t.value = k.dataset.kopie; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+    const alt = k.textContent; k.textContent = k.dataset.ok; setTimeout(() => (k.textContent = alt), 1800);
+  });
 })();

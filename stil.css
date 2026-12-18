@@ -181,3 +181,6 @@ a.knopf{display:inline-block;text-decoration:none}
 
 .musterlink{display:inline-block;margin-top:.8rem;font-weight:600;color:var(--holz);text-decoration:none;border-bottom:1px solid currentColor}
 .musterlink:hover{color:var(--tinte)}
+
+.direkt{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+.kopie,.anruf{font:inherit;font-size:.95rem;border:1px solid currentColor;border-radius:99px;padding:.5rem 1rem;background:none;color:inherit;cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}

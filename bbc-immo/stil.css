@@ -208,3 +208,6 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 
 .raum.ohne .drehleiste,.raum.ohne .raumfuss p{visibility:hidden}
 @media(max-width:52rem){.zoom{top:auto;bottom:1rem;grid-auto-flow:column}.zoom button{width:44px;height:44px}}
+
+.intro .weiter{position:absolute;top:calc(1rem + env(safe-area-inset-top));right:1rem;z-index:2;padding:.6rem 1rem;border:1px solid #ffffff59;border-radius:2rem;background:#00000040;color:#fff;font:inherit;font-size:.9rem;cursor:pointer}
+.intro .weiter:focus-visible{outline:2px solid #fff;outline-offset:3px}

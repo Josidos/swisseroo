@@ -171,3 +171,5 @@ address{font-style:normal;display:grid;justify-items:start;gap:.35rem;margin-top
 @media(max-width:26rem){.marke{font-size:.9rem;letter-spacing:min(var(--marke-zug),.06em);gap:.45rem;min-width:0}.marke span{overflow:hidden;text-overflow:ellipsis}.marke svg{width:26px;height:26px}#kopf{gap:.5rem}}
 .muster{transition:opacity .25s,transform .3s cubic-bezier(.16,1,.3,1),visibility .25s}.muster.wartet{transition:opacity .12s,transform .15s,visibility 0s .12s}
 .muster.wartet{opacity:0;visibility:hidden;transform:translate(-50%,1.5rem)}.muster.klein.wartet{transform:translateY(1.5rem)}
+@media(max-width:52rem) and (min-height:34rem){.spruch{bottom:calc(8.4rem + env(safe-area-inset-bottom))}}
+@media(max-height:28rem){.spruch h1{font-size:clamp(1.8rem,5vw,2.6rem)}.spruch h2{font-size:clamp(1.6rem,4.4vw,2.3rem)}.spruch p{margin-top:.5rem;font-size:1rem}.spruch .taten{margin-top:.8rem}}

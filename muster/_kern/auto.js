@@ -1,13 +1,9 @@
-// Ausstattung wählen (Text im Platzhalter), Lager filtern, Anfrage vorbelegen
+// Ausstattung übernehmen, Lager filtern, Anfrage vorbelegen
 (() => {
   const alle = s => [...document.querySelectorAll(s)];
-  const teile = alle(".ausstattung fieldset").map(f => [...f.querySelectorAll("button")]);
-  const text = () => teile.map(t => t.find(b => b.getAttribute("aria-pressed") === "true").dataset.wert).join(" · ");
-  for (const gruppe of teile) for (const b of gruppe) b.addEventListener("click", () => {
-    for (const j of gruppe) j.setAttribute("aria-pressed", j === b);
-    document.querySelector(".platz .aus").textContent = text(); document.querySelector(".aus2 b").textContent = text();
-  });
-  document.querySelector("[data-mitaus]").addEventListener("click", () => { document.getElementById("wahlaus").value = text(); });
+  // M-002: Ausstattung ist fest (nur das Gerechnete), der Knopf übernimmt sie ins Formular
+  const mit = document.querySelector("[data-mitaus]"), aus = document.querySelector(".aus2 b");
+  if (mit && aus) mit.addEventListener("click", () => { document.getElementById("wahlaus").value = aus.textContent; });
   const filter = alle(".filter button"), autos = alle(".liste-auto li");
   for (const f of filter) f.addEventListener("click", () => {
     for (const j of filter) j.setAttribute("aria-pressed", j === f);

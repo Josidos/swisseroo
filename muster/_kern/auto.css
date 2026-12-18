@@ -32,3 +32,13 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:.85rem;color:var(--leise);
 @media(max-width:40rem){.buehne-auto{aspect-ratio:auto;min-height:24rem;align-items:start;padding-top:1rem}.platz{margin-bottom:0}.teller{bottom:-.5rem;width:150%;left:-25%}}
 @media(prefers-reduced-motion:reduce){.lauf{animation:none}}
 @media(max-width:26rem){.marke{font-stretch:100%;letter-spacing:.03em;font-size:.86rem}}
+.showroom .dreh{margin:clamp(1.5rem,4vw,2.5rem) calc(var(--rand)*-1) 0;width:auto;--dreh-grund:#050506}
+.showkopf h2{font-size:clamp(2rem,5vw,4rem);line-height:1}
+.autofuss{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem 3rem;align-items:end;margin-top:1.4rem;padding-bottom:1.6rem;border-bottom:1px solid var(--linie)}
+.fakten-auto{display:grid;grid-template-columns:repeat(4,auto);gap:.4rem 2rem;margin:0}.fakten-auto dt{font-size:.82rem;color:var(--leise)}.fakten-auto dd{margin:0;font-weight:650;font-size:1.2rem;font-stretch:110%}
+.autofuss p{max-width:34rem;font-size:.95rem}
+@media(max-width:52rem){.autofuss{grid-template-columns:1fr}.fakten-auto{grid-template-columns:repeat(2,auto);justify-content:start}}
+.teil{display:grid;gap:.35rem;min-width:11rem}.legende{font-size:.85rem;color:var(--leise)}
+.fest{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;border:1px solid #ffffff40;border-radius:999px;padding:.55rem 1rem;justify-self:start}
+.fest i{width:.9rem;height:.9rem;border-radius:50%;border:1px solid #ffffff59}.fest small{font-weight:400;color:var(--leise);font-size:.8rem}
+.anfrage{font-size:.88rem}

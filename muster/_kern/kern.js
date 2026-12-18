@@ -61,14 +61,14 @@
     };
   }
 
-  function malen(c, m, deckung = 1) {
+  function malen(c, m, deckung = 1, ay = 0.5) {
     const q = Math.min(devicePixelRatio || 1, 1.5);
     const w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const x = c.getContext("2d"), s = Math.max(w / breite(m), h / hoehe(m)), bw = breite(m) * s, bh = hoehe(m) * s;
-    x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh); x.globalAlpha = 1;
+    x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) * ay, bw, bh); x.globalAlpha = 1;
   }
-  const mischen = (c, s, p, weit = 14) => { const m = s.bei(Math.round(p), weit); if (m) malen(c, m); return m; };
+  const mischen = (c, s, p, weit = 14, ay = 0.5) => { const m = s.bei(Math.round(p), weit); if (m) malen(c, m, 1, ay); return m; };
 
   // ---------- Scroll-Flug mit Halt bei jedem Text ----------
   function fahrt(ort) {
@@ -81,7 +81,7 @@
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
       const s = satz(), p = ist * (s.n - 1), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth;
-      if (sig !== letztes && mischen(leinwand, s, p)) { letztes = sig; ort.classList.add("bereit"); }
+      if (sig !== letztes && mischen(leinwand, s, p, 14, s === hoch && F.hochY != null ? F.hochY : 0.5)) { letztes = sig; ort.classList.add("bereit"); }
       if (balken) balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
         const w = +e.dataset.weich || 0.05, o = Math.max(0, Math.min(1, (ist - e.dataset.von) / w, (e.dataset.bis - ist) / w));

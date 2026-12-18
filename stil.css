@@ -178,3 +178,6 @@ a.knopf{display:inline-block;text-decoration:none}
  .menue-offen header nav a,.menue-offen header nav .nurbreit{display:block;padding:.55rem 0}
  .menue-offen,.menue-offen body{overflow:hidden}
 }
+
+.musterlink{display:inline-block;margin-top:.8rem;font-weight:600;color:var(--holz);text-decoration:none;border-bottom:1px solid currentColor}
+.musterlink:hover{color:var(--tinte)}

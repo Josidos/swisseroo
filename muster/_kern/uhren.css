@@ -1,0 +1,17 @@
+body:has(.blaetter){letter-spacing:.005em}
+.modellkopf{max-width:40rem;margin-bottom:2rem}.modellkopf p{margin-top:1rem;font-size:1.1rem}
+.modell .dreh{margin:0 calc(var(--rand)*-1);width:auto}
+.wahlzeile{display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem 2rem;padding:1.6rem 0 2rem}
+.wahlzeile .preis{display:grid;margin-left:auto;text-align:right}.wahlzeile .preis b{font-family:var(--titel);font-weight:400;font-size:1.7rem}.wahlzeile .preis span{font-size:.85rem}
+.blaetter{border-color:#ffffff40}
+.blaetter button[aria-pressed=true]{background:var(--tinte);color:var(--grund)}
+.werk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2rem clamp(2rem,6vw,6rem);align-items:center;background:#101118}
+.werk .bild{aspect-ratio:16/11;margin-left:calc(var(--rand)*-1);background:#15151e}
+.werk p{margin:1rem 0 2rem;font-size:1.1rem;max-width:30rem}
+.atelier{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:3rem clamp(2rem,7vw,7rem);align-items:start;border-top:1px solid var(--linie)}
+.atelier blockquote{font-family:var(--titel);font-weight:330;font-size:clamp(1.5rem,3vw,2.5rem);line-height:1.25;letter-spacing:-.015em;text-wrap:pretty}
+.atelier h2{font-size:1.3rem;font-family:var(--text);font-weight:600;letter-spacing:0}
+.haendler{list-style:none;padding:0;margin-top:1rem}.haendler li{display:grid;padding:.8rem 0;border-bottom:1px solid var(--linie)}.haendler span{color:var(--leise-dunkel)}
+.kontakt{border-top:1px solid var(--linie)}
+.spruch h1,.spruch h2{font-weight:340}
+@media(max-width:48rem){.werk,.atelier{grid-template-columns:1fr}.werk .bild{margin-right:calc(var(--rand)*-1)}.wahlzeile .preis{margin-left:0;text-align:left}.blaetter{width:100%}.blaetter button{flex:1 1 auto;justify-content:center;padding:.55rem .6rem}}

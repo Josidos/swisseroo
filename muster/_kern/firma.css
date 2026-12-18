@@ -1,0 +1,11 @@
+.projektfuss{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:1.4rem 2rem;padding:1.6rem 0 0}
+.projektfuss .fakten{grid-column:1/-1}
+.projekte .dreh{margin:0 calc(var(--rand)*-1);width:auto}
+.listekopf{margin:clamp(4rem,8vw,6.5rem) 0 1rem}
+.buero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2.5rem clamp(2rem,6vw,6rem);align-items:center}
+.buero .bild{aspect-ratio:4/5;margin-left:calc(var(--rand)*-1)}
+.buero .gross{font-size:clamp(1.1rem,1.5vw,1.25rem);margin:1.3rem 0 2rem;max-width:36rem}
+.leistungen div{border-top:1px solid var(--linie);padding:1rem 0}.leistungen dt{font-weight:600;font-size:1.1rem}.leistungen dd{margin:0;color:var(--leise)}
+.stellen .aufklapp{max-width:56rem}
+.team{list-style:none;padding:0}
+@media(max-width:48rem){.buero{grid-template-columns:1fr}.buero .bild{aspect-ratio:4/3;margin-right:calc(var(--rand)*-1)}.projektfuss{grid-template-columns:1fr}.team{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 1rem}}

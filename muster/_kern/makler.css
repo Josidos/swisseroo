@@ -1,0 +1,33 @@
+.kopfvideo{background:var(--dunkel)}
+.kopfvideo .rahmen{position:relative;height:100vh;height:100svh;min-height:34rem;overflow:hidden;color:#fff}
+.kopfvideo .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kopfvideo .rahmen::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,transparent 24%,transparent 42%,#000d);pointer-events:none}
+.kopfvideo .spruch{z-index:2}
+.raster{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(2.2rem,4vw,3.5rem) clamp(1.2rem,3vw,2.5rem)}
+.objekt:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.5rem);align-items:end}
+.objekt .bild{aspect-ratio:4/3}.objekt:first-child .bild{aspect-ratio:16/10}
+.marke-neu{position:absolute;left:.8rem;top:.8rem;background:var(--akzent);color:#fff;font-size:.8rem;font-weight:600;padding:.25rem .6rem;border-radius:var(--rund)}
+.otext{padding-top:1rem}.ort{color:var(--leise);font-size:.92rem}
+.objekt h3{margin:.25rem 0 .6rem}.objekt:first-child h3{font-size:clamp(1.6rem,3vw,2.4rem)}
+.werte{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;align-items:baseline}.werte b{margin-left:auto;font-size:1.1rem}
+.filmlink{display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;font-weight:600;color:var(--akzent);min-height:44px;text-decoration:none}
+.filmlink svg{width:1.4rem;height:1.4rem;background:var(--akzent);color:#fff;border-radius:50%;padding:.2rem}
+.filmlink:hover{text-decoration:underline}
+.klein{font-size:.88rem;margin-top:1.6rem}
+@media(max-width:44rem){.raster{grid-template-columns:1fr}.objekt:first-child{grid-template-columns:1fr}.objekt:first-child .bild{aspect-ratio:4/3}}
+.videos .schalter{margin-bottom:1.4rem}
+.spieler{position:relative;margin:0 auto;background:#000;transition:max-width .5s cubic-bezier(.16,1,.3,1)}
+.spieler[data-format=quer]{max-width:72rem}.spieler[data-format=hoch]{max-width:min(24rem,100%)}
+.spieler video{display:block;width:100%;height:auto}
+.spieler .vis{top:.8rem;right:.9rem}
+.schritte{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem;margin-top:clamp(2rem,5vw,3.5rem)}
+.schritte li{counter-increment:s;border-top:2px solid var(--tinte);padding-top:1rem}
+.schritte li::before{content:counter(s);display:block;font-family:var(--titel);font-size:2.4rem;font-weight:600;line-height:1;margin-bottom:.8rem;color:var(--akzent)}
+.schritte p{color:var(--leise);margin-top:.4rem}
+@media(max-width:56rem){.schritte{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:34rem){.schritte{grid-template-columns:1fr}}
+.leute{list-style:none;padding:0;display:grid;gap:1rem;margin-top:2rem}.leute li{display:flex;gap:1rem;align-items:center}.leute svg{width:56px;height:56px;flex:none}
+.referenz{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.2rem 2rem;padding:2.4rem var(--rand);background:#e6edec;color:#0e2326;font-family:Archivo,system-ui,sans-serif}
+.referenz h2{font-size:1.4rem;letter-spacing:-.01em}.referenz p{max-width:38rem;color:#41595c}
+.referenz .knopf{background:#0f5257;color:#fff;border-radius:999px}
+.pause{position:absolute;z-index:3;right:var(--rand);bottom:calc(5.2rem + env(safe-area-inset-bottom));background:#0008;color:#fff;border:1px solid #fff6;border-radius:999px;padding:.5rem 1rem;min-height:44px;font-size:.85rem;cursor:pointer}
+@media(max-width:44rem){.pause{top:calc(var(--kopf) + 2.6rem + env(safe-area-inset-top));bottom:auto;left:var(--rand);right:auto}}

@@ -1,0 +1,26 @@
+.konfigurator{padding-top:calc(var(--kopf) + clamp(2.5rem,7vw,5rem))}
+.kopf-k{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1rem 3rem;align-items:end;margin-bottom:clamp(1.8rem,4vw,3rem)}
+.kopf-k h1{font-size:clamp(2.6rem,7.5vw,6rem);line-height:.94}
+.kopf-k p{font-size:1.12rem;color:var(--leise);max-width:30rem}
+.konf{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(17rem,1fr);gap:clamp(1.4rem,3vw,2.5rem);align-items:start}
+.ueberblend{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:var(--rund);background:#d9d2c6}
+.ueberblend img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform 1.2s cubic-bezier(.16,1,.3,1);transform:scale(1.015)}
+.ueberblend img.an{opacity:1;transform:none}
+.ueberblend .vis{top:auto;bottom:.8rem}
+.konf .dreh{border-radius:var(--rund)}
+fieldset{border:0;padding:0;margin:0 0 1.6rem}legend{font-size:.9rem;color:var(--leise);margin-bottom:.6rem}
+.fronten{display:grid;border:0;padding:0;gap:.5rem}
+.fronten button{justify-content:flex-start;border:1px solid var(--linie);border-radius:var(--rund);padding:.7rem .9rem;min-height:52px;background:var(--flaeche)}
+.fronten button[aria-pressed=true]{background:var(--flaeche);color:var(--tinte);box-shadow:inset 0 0 0 2px var(--tinte);border-color:transparent}
+.fronten i{width:1.6rem;height:1.6rem;border-radius:4px}
+.summe{margin-top:1.8rem;border-top:1px solid var(--linie);padding-top:1.2rem}
+.wahltext{font-size:1.25rem;margin:.2rem 0}.klein{font-size:.85rem}.summe .knopf{margin-top:1.2rem;width:100%}
+.werkstatt h2{max-width:44rem}
+.schritte{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem;margin:clamp(2rem,5vw,3.5rem) 0}
+.schritte li{counter-increment:s;border-top:1px solid #ffffff40;padding-top:1rem}
+.schritte li::before{content:counter(s);display:block;font-family:var(--titel);font-stretch:86%;font-weight:760;font-size:2.6rem;line-height:1;margin-bottom:.8rem;color:#b9d1bf}
+.schritte p{color:var(--leise-dunkel);margin-top:.4rem}
+.seit{max-width:40rem;border-top:1px solid #ffffff40;padding-top:1.6rem}.seit p{margin-top:.5rem;font-size:1.1rem}
+@media(max-width:56rem){.konf,.kopf-k{grid-template-columns:1fr}.schritte{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:34rem){.schritte{grid-template-columns:1fr}.ueberblend{aspect-ratio:4/3}}
+.rundgang{padding-top:0}.rundgang .dreh{border-radius:var(--rund)}

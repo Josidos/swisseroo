@@ -15,7 +15,7 @@
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
         // auf dem Handy und bei Datensparen nur jedes zweite Bild
-        const sparen = innerWidth < 700 || (navigator.connection && navigator.connection.saveData);
+        const sparen = !!(navigator.connection && navigator.connection.saveData);
         const da = ((window.OBJ || {}).da || {})[ordner.split("/").pop()];
         let liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
         if (da) liste = liste.filter(i => da.includes(i));
@@ -56,6 +56,16 @@
     x.globalAlpha = 1;
   }
 
+  // Zwischenbild: Nachbarbilder nach Bruchteil überblenden, damit nichts ruckelt
+  function mischen(c, s, p, weit = 14) {
+    const a = Math.floor(p), f = p - a, m0 = s.bei(a, weit);
+    if (!m0) return null;
+    malen(c, m0);
+    const m1 = f > 0.03 ? s.bei(Math.min(s.n - 1, a + 1), 1) : null;
+    if (m1 && m1 !== m0) malen(c, m1, f);
+    return m0;
+  }
+
   // ---------- Bildfahrt beim Scrollen ----------
   function fahrt(ort, sofort) {
     const leinwand = ort.querySelector("canvas"), balken = ort.querySelector(".fortschritt");
@@ -69,8 +79,8 @@
       ist += (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 95));
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
-      const s = satz(), m = s.bei(Math.round(ist * (s.n - 1)), 14);
-      if (m && m !== letztes) { malen(leinwand, m); letztes = m; }
+      const s = satz(), p = ist * (s.n - 1), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth;
+      if (sig !== letztes && mischen(leinwand, s, p)) letztes = sig;
       balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
         const o = Math.max(0, Math.min(1, (ist - e.dataset.von) / 0.05, (e.dataset.bis - ist) / 0.05));
@@ -105,7 +115,7 @@
     const hinten = [...document.querySelectorAll("header, main, footer")];
     html.style.overflow = "hidden"; for (const x of hinten) x.inert = true;
     const c = el.querySelector("canvas"), hoch = innerWidth / innerHeight < 0.8, ordner = hoch ? "logo-hoch" : "logo", N = 72;
-    const schritt = innerWidth < 700 || window.BILD ? 2 : 1, liste = [];
+    const schritt = window.BILD ? 2 : 1, liste = [];
     for (let i = 0; i < N; i += schritt) liste.push(i);
     if (liste[liste.length - 1] !== N - 1) liste.push(N - 1);
     const da = ((window.OBJ || {}).da || {})[ordner];
@@ -131,8 +141,9 @@
       requestAnimationFrame(function f(t) {
         if (zu) return;
         const u = Math.min(1, (t - t0) / dauer), soll = u * (N - 1);
-        let best = da[0]; for (const i of da) if (i <= soll) best = i;
+        let best = da[0], nachher = null; for (const i of da) { if (i <= soll) best = i; else if (nachher === null) nachher = i; }
         zeigen(best);
+        if (nachher !== null && bild[nachher]) malen(c, bild[nachher], (soll - best) / (nachher - best));
         if (u < 1) requestAnimationFrame(f); else { el.classList.add("fertig"); setTimeout(ende, 1500); }
       });
     };
@@ -236,17 +247,19 @@
     const x = c.getContext("2d"), f = Math.max(w / m.naturalWidth, h / m.naturalHeight) * s, bw = m.naturalWidth * f, bh = m.naturalHeight * f;
     x.imageSmoothingQuality = "high"; x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh); x.globalAlpha = 1;
   }
-  const kzeichne = i => {
-    const a = karte.bei(i), b = weit.bei(i);
+  const kzeichne = (i, p = i) => {
+    const a = karte.bei(Math.floor(p)), b = weit.bei(Math.floor(p));
     if (!a && !b) return;
-    const sig = `${a && a.nr}|${b && b.nr}|${v.toFixed(3)}|${kc.clientWidth}x${kc.clientHeight}`;
+    const sig = `${p.toFixed(2)}|${a && a.nr}|${b && b.nr}|${v.toFixed(3)}|${kc.clientWidth}x${kc.clientHeight}`;
     if (sig !== kletzt) {
       kletzt = sig;
-      const r = kc.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, 2);
-      kc.width = Math.round(r.width * q); kc.height = Math.round(r.height * q);
-      const e = v * v * (3 - 2 * v);
-      if (b && e > 0) lagen(kc, b, a ? Math.min(1, e * 1.6) : 1, 1 + 0.75 * (1 - e));
-      if (a && e < 1) lagen(kc, a, b ? 1 - e : 1, 1 - 0.45 * e);
+      const r = kc.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * q), h = Math.round(r.height * q);
+      if (kc.width !== w || kc.height !== h) { kc.width = w; kc.height = h; } else kc.getContext("2d").clearRect(0, 0, w, h);
+      const e = v * v * (3 - 2 * v), j = Math.floor(p), f = p - j;
+      // eine Ebene mit Überblendung zum nächsten Bild
+      const ebene = (s, m, d, z) => { lagen(kc, m, d, z); const n = f > 0.03 ? s.bei(Math.min(59, j + 1), 1) : null; if (n && n !== m) lagen(kc, n, d * f, z); };
+      if (b && e > 0) ebene(weit, b, a ? Math.min(1, e * 1.6) : 1, 1 + 0.75 * (1 - e));
+      if (a && e < 1) ebene(karte, a, b ? 1 - e : 1, 1 - 0.45 * e);
       kfeld.classList.add("bereit");
     }
     const ruhe = v === 0 || v === 1, m = v === 1 && b ? b : a || b;
@@ -262,7 +275,7 @@
     requestAnimationFrame(function f(t) {
       const u = dauer ? Math.min(1, (t - t0) / dauer) : 1;
       v = v0 + (ziel - v0) * u;
-      kzeichne(Math.round(kd.pos));
+      kzeichne(Math.round(kd.pos), kd.pos);
       if (u < 1) requestAnimationFrame(f);
     });
   }
@@ -281,8 +294,8 @@
   for (const t of ["pointerup", "pointercancel"]) kfeld.addEventListener(t, e => { finger.delete(e.pointerId); if (finger.size < 2) abstand = 0; });
   kfeld.addEventListener("keydown", e => { if (e.key === "+" || e.key === "=") zoome(0); if (e.key === "-") zoome(1); });
   const kd = dreher(kfeld, 60, 30, kzeichne);
-  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); karte.start(() => kzeichne(Math.round(kd.pos))); setTimeout(() => weit.start(() => kzeichne(Math.round(kd.pos))), 1500); } }, { rootMargin: "1200px" }).observe(kfeld);
-  addEventListener("resize", () => { kletzt = null; kzeichne(Math.round(kd.pos)); });
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); karte.start(() => kzeichne(Math.round(kd.pos), kd.pos)); setTimeout(() => weit.start(() => kzeichne(Math.round(kd.pos), kd.pos)), 1500); } }, { rootMargin: "1200px" }).observe(kfeld);
+  addEventListener("resize", () => { kletzt = null; kzeichne(Math.round(kd.pos), kd.pos); });
   // ein sanftes Einschwenken, sobald die Karte ins Bild kommt
   if (!ruhig) new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return;
@@ -299,11 +312,12 @@
   const knoepfe = [...raum.querySelectorAll("[data-licht]")], cache = {};
   let jetzt = null, licht = "abend", rletzt = null, hinweise = [];
   const satzvon = (o, z) => (cache[o.serie + z] ||= serie(o.serie + "-" + z, 60));
-  function rzeichne(i) {
+  function rzeichne(i, p = i) {
     if (!jetzt) return;
-    const m = satzvon(jetzt, licht).bei(i);
+    const s = satzvon(jetzt, licht), m = s.bei(i);
     if (!m) return;
-    if (m !== rletzt) { malen(rc, m); rletzt = m; rbild.classList.add("bereit"); }
+    const sig = jetzt.id + licht + p.toFixed(2) + rc.clientWidth;
+    if (sig !== rletzt) { mischen(rc, s, p, 60); rletzt = sig; rbild.classList.add("bereit"); }
     punkte(hinweise, D.punkte[jetzt.id] || {}, m.nr ?? i, rc, m, 24);
     rbild.querySelector(".drehleiste i").style.left = (i / 59) * 100 + "%";
   }
@@ -312,7 +326,7 @@
     rletzt = null; rbild.classList.remove("bereit");
     rc.getContext("2d").clearRect(0, 0, rc.width, rc.height);
     if (!jetzt.hat.tag && !jetzt.hat.abend) return;
-    satzvon(jetzt, licht).start(() => rzeichne(Math.round(rd.pos)));
+    satzvon(jetzt, licht).start(() => rzeichne(Math.round(rd.pos), rd.pos));
   }
   function oeffne(id) {
     jetzt = nach[id];
@@ -340,7 +354,7 @@
     const i = objekte.indexOf(jetzt);
     oeffne(objekte[(i + +k.dataset.schritt + objekte.length) % objekte.length].id);
   });
-  addEventListener("resize", () => { rletzt = null; rzeichne(Math.round(rd.pos)); kopffarbe(); });
+  addEventListener("resize", () => { rletzt = null; rzeichne(Math.round(rd.pos), rd.pos); kopffarbe(); });
   const anfang = location.hash.slice(1);
   if (nach[anfang]) setTimeout(() => oeffne(anfang), 50);
 

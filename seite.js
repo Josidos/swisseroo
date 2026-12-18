@@ -3,8 +3,18 @@
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const $ = s => document.querySelector(s);
 
+  const breite = m => m.naturalWidth || m.width, hoehe = m => m.naturalHeight || m.height;
+  // Bild fertig entschlüsselt und höchstens so gross wie nötig: iPhone-Safari entschlüsselt <img> sonst bei jedem Zeichnen neu
+  function vorbereiten(m, ziel, fertig) {
+    if (!window.createImageBitmap) return fertig(m);
+    const r = ziel && ziel.clientWidth ? [ziel.clientWidth, ziel.clientHeight] : [innerWidth, innerHeight];
+    const q = Math.min(devicePixelRatio || 1, 1.5), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
+    const o = s < 0.98 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "high" } : {};
+    createImageBitmap(m, o).then(fertig, () => fertig(m));
+  }
+
   // Bildserie: lädt zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
-  function serie(ordner, n) {
+  function serie(ordner, n, ziel) {
     const bild = Array(n).fill(null);
     let gestartet = false;
     return {
@@ -14,8 +24,8 @@
         gestartet = true;
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
-        // auf dem Handy und bei Datensparen nur jedes zweite Bild
-        const sparen = innerWidth < 700 || (navigator.connection && navigator.connection.saveData);
+        // lange Serien auf dem Handy und bei Datensparen nur jedes zweite Bild, das Überblenden füllt die Lücke
+        const sparen = (n > 60 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
         const liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
         let k = 0, erst = true;
         const hol = () => {
@@ -23,8 +33,8 @@
           const i = liste[k++], m = new Image();
           // Bild 0 lädt allein, erst danach sechs Bilder gleichzeitig
           const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
-          const ok = () => { bild[i] = m; fertig(); weiter(); };
-          m.onload = () => (m.decode ? m.decode().then(ok, ok) : ok());
+          const ok = b => { b.nr = i; bild[i] = b; fertig(); weiter(); };
+          m.onload = () => vorbereiten(m, ziel, ok);
           m.onerror = weiter;
           m.src = BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp";
         };
@@ -41,32 +51,41 @@
   }
 
   function malen(c, m, deckung = 1) {
-    const r = c.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.round(r.width * q), h = Math.round(r.height * q);
+    const q = Math.min(devicePixelRatio || 1, 1.5);
+    const w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const x = c.getContext("2d"), s = Math.max(w / m.naturalWidth, h / m.naturalHeight);
-    const bw = m.naturalWidth * s, bh = m.naturalHeight * s;
-    x.imageSmoothingQuality = "high";
+    const x = c.getContext("2d"), s = Math.max(w / breite(m), h / hoehe(m));
+    const bw = breite(m) * s, bh = hoehe(m) * s;
     x.globalAlpha = deckung;
     x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh);
     x.globalAlpha = 1;
+  }
+
+  // Zwischenbild: Nachbarbilder nach Bruchteil überblenden, damit nichts ruckelt
+  function mischen(c, s, p, weit = 14) {
+    const a = Math.floor(p), f = p - a, m0 = s.bei(a, weit);
+    if (!m0) return null;
+    malen(c, m0);
+    const m1 = f > 0.03 ? s.bei(Math.min(s.n - 1, a + 1), 1) : null;
+    if (m1 && m1 !== m0) malen(c, m1, f);
+    return m0;
   }
 
   // ---------- Bildfahrt beim Scrollen: einmal für das Haus, einmal für die Uhr ----------
   function fahrt(ort, sofort) {
     const leinwand = ort.querySelector("canvas"), balken = ort.querySelector(".fortschritt");
     const sprueche = [...ort.querySelectorAll(".spruch")];
-    const quer = serie(ort.dataset.quer, 120), hoch = serie(ort.dataset.hoch, 120);
+    const quer = serie(ort.dataset.quer, 120, leinwand), hoch = serie(ort.dataset.hoch, 120, leinwand);
     const satz = () => (innerWidth / innerHeight < 0.8 ? hoch : quer);
     let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, bereit = sofort;
 
     function schritt(t) {
       // zeitbasiert, damit langsame Geräte nicht hinterherhinken
-      ist += (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 95));
+      ist += (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
-      const s = satz(), m = s.bei(Math.round(ist * (s.n - 1)), 14);
-      if (m && m !== letztes) { malen(leinwand, m); letztes = m; }
+      const s = satz(), p = ist * (s.n - 1), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth;
+      if (sig !== letztes && mischen(leinwand, s, p)) letztes = sig;
       balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
         const o = Math.max(0, Math.min(1, (ist - e.dataset.von) / 0.05, (e.dataset.bis - ist) / 0.05));
@@ -108,15 +127,14 @@
 
   // ---------- Drehansicht ----------
   const feld = $("#drehbild"), drehcanvas = $("#drehcanvas"), punkt = $(".drehleiste i");
-  const sets = { tag: serie("dreh-tag", 60), abend: serie("dreh-abend", 60) };
+  const sets = { tag: serie("dreh-tag", 60, drehcanvas), abend: serie("dreh-abend", 60, drehcanvas) };
   let art = "tag", vorher = null, misch = 1, pos = 22, zug = null, tempo = 0;
 
   function zeig() {
     const i = Math.round(pos), m = sets[art].bei(i);
     if (!m) return;
     const a = misch < 1 && vorher ? sets[vorher].bei(i) : null;
-    if (a) malen(drehcanvas, a);
-    malen(drehcanvas, m, a ? misch : 1);
+    if (a) { malen(drehcanvas, a); malen(drehcanvas, m, misch); } else mischen(drehcanvas, sets[art], pos, 60);
     punkt.style.left = (pos / 59) * 100 + "%";
     feld.setAttribute("aria-valuenow", i);
   }

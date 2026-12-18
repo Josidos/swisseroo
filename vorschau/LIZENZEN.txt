@@ -1,2 +1,3 @@
 onnxruntime-web 1.31.1, Microsoft Corporation, MIT License, https://github.com/microsoft/onnxruntime
 Depth Anything V2 Small (ONNX-Fassung onnx-community/depth-anything-v2-small, Stand 4472b73), Apache License 2.0, https://huggingface.co/depth-anything/Depth-Anything-V2-Small
+Geprüft 18.12.2026: tiefe.onnx = onnx/model_quantized.onnx (identisch model_uint8.onnx), SHA256 fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d, Lizenz laut Modellkarten apache-2.0.

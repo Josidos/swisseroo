@@ -145,7 +145,9 @@
       if (dir && document.documentElement.style.overflow !== "hidden" && schub(dir)) e.preventDefault();
     });
     addEventListener("resize", () => { letztes = null; if (bereit) satz().start(weck); weck(); });
-    if (sofort) satz().start(weck);
+    // Flugbilder erst nach dem Logo-Intro anfordern, damit das Intro schnell lädt
+    const h0 = document.documentElement;
+    if (sofort) { if (h0.classList.contains("mitintro") && !h0.classList.contains("intro-aus")) addEventListener("intro-ende", () => satz().start(weck), { once: true }); else satz().start(weck); }
     else new IntersectionObserver((e, o) => {
       if (!e[0].isIntersecting) return;
       o.disconnect();
@@ -173,7 +175,7 @@
     const taste = e => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") { e.preventDefault(); ende(); } };
     const ende = () => {
       if (zu) return; zu = true; html.classList.add("intro-aus"); html.style.overflow = ""; for (const x of hinten) x.inert = false;
-      removeEventListener("keydown", taste); setTimeout(() => el.remove(), 1000);
+      removeEventListener("keydown", taste); dispatchEvent(new Event("intro-ende")); setTimeout(() => el.remove(), 1000);
     };
     el.addEventListener("click", ende);
     const knopf = el.querySelector(".weiter"); if (knopf) knopf.focus({ preventScroll: true });
@@ -204,7 +206,8 @@
       m.onload = () => vorbereiten(m, c, b => { bild[i] = b; fertig(); }); m.onerror = fertig;
       if (window.BILD) { if (window.BILD[p]) m.src = window.BILD[p]; else fertig(); } else m.src = BILDER + p + ".webp";
     }
-    setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 1500);   // langsame Verbindung: nach 1.5 s mit dem, was da ist
+    setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 1200);
+    setTimeout(() => { if (!zu) ende(); }, Math.max(0, 5000 - performance.now()));   // harte Obergrenze: 5 s nach Ladebeginn   // langsame Verbindung: nach 1.5 s mit dem, was da ist
   })();
 
   fahrt($("#flug"), true);

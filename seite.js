@@ -154,6 +154,55 @@
     }, { rootMargin: "1500px" }).observe(ort);
     weck();
   }
+  // ---------- Logo-Intro: spielt bei jedem Laden, ein Tipp überspringt ----------
+  (function intro() {
+    const el = $("#intro"), html = document.documentElement;
+    if (!el || !html.classList.contains("mitintro")) return;
+    if (ruhig) { html.classList.add("intro-aus"); el.remove(); return; }
+    const hinten = [...document.querySelectorAll("header, main, footer")];
+    html.style.overflow = "hidden"; for (const x of hinten) x.inert = true;
+    const c = el.querySelector("canvas"), hoch = innerWidth / innerHeight < 0.8, ordner = hoch ? "logo-hoch" : "logo", N = 72;
+    const schritt = innerWidth < 700 || window.BILD ? 2 : 1, liste = [];
+    for (let i = 0; i < N; i += schritt) liste.push(i);
+    if (liste[liste.length - 1] !== N - 1) liste.push(N - 1);
+    const da = ((window.OBJ || {}).da || {})[ordner];
+    if (da) { for (let j = liste.length - 1; j >= 0; j--) if (!da.includes(liste[j])) liste.splice(j, 1); }
+    if (!liste.length) { html.classList.add("intro-aus"); el.remove(); return; }
+    let zu = false, geladen = 0;
+    const bild = {};
+    const taste = e => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") { e.preventDefault(); ende(); } };
+    const ende = () => {
+      if (zu) return; zu = true; html.classList.add("intro-aus"); html.style.overflow = ""; for (const x of hinten) x.inert = false;
+      removeEventListener("keydown", taste); setTimeout(() => el.remove(), 1000);
+    };
+    el.addEventListener("click", ende);
+    addEventListener("keydown", taste);
+    const zeigen = i => { if (bild[i]) malen(c, bild[i]); };
+    const spielen = () => {
+      if (zu) return;
+      el.classList.add("spielt");
+      const da = liste.filter(i => bild[i]);
+      if (!da.length) return ende();
+      if (ruhig) { zeigen(da[da.length - 1]); el.classList.add("fertig"); return setTimeout(ende, 1600); }
+      const t0 = performance.now(), dauer = 2600;
+      requestAnimationFrame(function f(t) {
+        if (zu) return;
+        const u = Math.min(1, (t - t0) / dauer), soll = u * (N - 1);
+        let best = da[0], nachher = null; for (const i of da) { if (i <= soll) best = i; else if (nachher === null) nachher = i; }
+        zeigen(best);
+        if (nachher !== null && bild[nachher]) malen(c, bild[nachher], (soll - best) / (nachher - best));
+        if (u < 1) requestAnimationFrame(f); else { el.classList.add("fertig"); setTimeout(ende, 1500); }
+      });
+    };
+    for (const i of liste) {
+      const m = new Image(), p = ordner + "/" + String(i).padStart(3, "0");
+      const fertig = () => { geladen++; el.style.setProperty("--anteil", geladen / liste.length); if (geladen === liste.length) spielen(); };
+      m.onload = () => vorbereiten(m, c, b => { bild[i] = b; fertig(); }); m.onerror = fertig;
+      if (window.BILD) { if (window.BILD[p]) m.src = window.BILD[p]; else fertig(); } else m.src = BILDER + p + ".webp";
+    }
+    setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 4000);   // langsame Verbindung: nach 6 s mit dem, was da ist
+  })();
+
   fahrt($("#flug"), true);
   fahrt($("#uhr"), false);
 

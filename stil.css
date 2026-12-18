@@ -143,3 +143,18 @@ a.knopf{display:inline-block;text-decoration:none}
 .referenz h2{font-size:clamp(1.9rem,3.6vw,3rem)}.referenz p{margin-top:.8rem;max-width:34rem;color:#d9e2e4}
 .refknoepfe{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;margin-top:1.6rem!important}.refknoepfe a:not(.knopf){color:#f6f4f7}
 @media(max-width:52rem){.referenz{grid-template-columns:minmax(0,1fr)}}
+
+/* Logo-Intro: spielt bei jedem Laden, ein Tipp überspringt */
+.intro{display:none}
+.mitintro .intro{display:block;position:fixed;inset:0;z-index:20;background:#1b1826;cursor:pointer;transition:opacity .9s ease,visibility 0s linear .9s;animation:notaus .6s ease 11s forwards}
+@keyframes notaus{to{opacity:0;visibility:hidden}}
+.mitintro.intro-aus .intro{opacity:0;visibility:hidden;pointer-events:none}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%}
+.intro .wort{position:absolute;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font-weight:700;letter-spacing:.32em;text-indent:.32em;font-size:clamp(1.4rem,3.6vw,2.6rem);opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
+.intro .claim{position:absolute;left:1rem;right:1rem;bottom:calc(11vh - 2.6rem + env(safe-area-inset-bottom));margin:0;text-align:center;color:var(--glut);font-size:clamp(.95rem,1.6vw,1.15rem);opacity:0;transition:opacity .8s ease .35s}
+.intro.fertig .wort{opacity:1;transform:none}
+.intro.fertig .claim{opacity:1}
+.intro .lade{position:absolute;left:50%;top:50%;width:min(14rem,40vw);height:2px;margin-left:max(-7rem,-20vw);background:#ffffff26;overflow:hidden}
+.intro .lade::after{content:"";position:absolute;inset:0;background:var(--glut);transform:scaleX(var(--anteil,0));transform-origin:0 0;transition:transform .2s}
+.intro.spielt .lade{display:none}
+@media (prefers-reduced-motion:reduce){.mitintro .intro{display:none}}

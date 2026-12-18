@@ -25,7 +25,7 @@
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
         // lange Serien auf dem Handy und bei Datensparen nur jedes zweite Bild, das Überblenden füllt die Lücke
-        const sparen = (n > 60 && n < 480 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
+        const sparen = (n > 60 && n < 400 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
         const da = ((window.OBJ || {}).da || {})[ordner.split("/").pop()];
         let liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
         if (da) liste = liste.filter(i => da.includes(i));

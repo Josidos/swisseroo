@@ -306,4 +306,14 @@
     for (const k of vknoepfe) k.addEventListener("click", () => { art = k.dataset.variante; for (const j of vknoepfe) j.setAttribute("aria-pressed", j === k); satz(art).start(zeig); zeig(); });
     addEventListener("resize", zeig);
   }
+
+  // ---------- Menü am Handy: Knopf öffnet alle Abschnitte, ein Link oder Esc schliesst ----------
+  (() => {
+    const mk = document.querySelector(".menue"), hn = document.querySelector("#hauptnav"), h = document.documentElement;
+    if (!mk || !hn) return;
+    const zu = () => { h.classList.remove("menue-offen"); mk.setAttribute("aria-expanded", "false"); };
+    mk.addEventListener("click", () => mk.setAttribute("aria-expanded", h.classList.toggle("menue-offen")));
+    hn.addEventListener("click", e => { if (e.target.closest("a")) zu(); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && h.classList.contains("menue-offen")) { zu(); mk.focus(); } });
+  })();
 })();

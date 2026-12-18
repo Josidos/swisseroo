@@ -158,3 +158,9 @@ a.knopf{display:inline-block;text-decoration:none}
 .intro .lade::after{content:"";position:absolute;inset:0;background:var(--glut);transform:scaleX(var(--anteil,0));transform-origin:0 0;transition:transform .2s}
 .intro.spielt .lade{display:none}
 @media (prefers-reduced-motion:reduce){.mitintro .intro{display:none}}
+
+/* Abos */
+.abo-titel{font-size:clamp(1.5rem,3vw,2.2rem);margin-top:clamp(3rem,7vw,5rem)}
+.abo-text{max-width:42rem;color:var(--leise);margin-top:.6rem}
+.abos{margin-top:1.5rem}
+.abos .betrag{font-size:clamp(1.6rem,3vw,2.4rem);white-space:normal;line-height:1.1}

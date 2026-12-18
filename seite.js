@@ -288,4 +288,22 @@
   });
 
   kopffarbe();
+
+  // ---------- Beispiel mit Varianten (Musteruhr): ziehen zum Drehen, Knopf wählt die Variante ----------
+  for (const vfeld of document.querySelectorAll(".variantenbild")) {
+    const c = vfeld.querySelector("canvas"), vknoepfe = [...vfeld.closest("section").querySelectorAll("[data-variante]")], vpunkt = vfeld.querySelector(".drehleiste i");
+    const n = +vfeld.dataset.n || 60, vsets = {};
+    let art = vknoepfe[0].dataset.variante, pos = +vfeld.dataset.start || 0, zug = null, tempo = 0;
+    const satz = a => (vsets[a] ||= serie(a, n, c));
+    const zeig = () => { const m = satz(art).bei(Math.round(pos) % n); if (m) malen(c, m); vpunkt.style.left = (pos / (n - 1)) * 100 + "%"; vfeld.setAttribute("aria-valuenow", Math.round(pos)); };
+    const dreh = p => { pos = ((p % n) + n) % n; zeig(); };   // ganze Drehung, läuft ringsum
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); satz(art).start(zeig); } }, { rootMargin: "700px" }).observe(vfeld);
+    vfeld.addEventListener("pointerdown", e => { zug = { x: e.clientX, p: pos }; tempo = 0; vfeld.setPointerCapture(e.pointerId); });
+    vfeld.addEventListener("pointermove", e => { if (!zug) return; const v = pos; dreh(zug.p - ((e.clientX - zug.x) / vfeld.clientWidth) * 70); tempo = pos - v; });
+    const los = () => { if (!zug) return; zug = null; if (ruhig) return; (function aus() { if (zug || Math.abs(tempo) < 0.05) return; dreh(pos + tempo); tempo *= 0.93; requestAnimationFrame(aus); })(); };
+    vfeld.addEventListener("pointerup", los); vfeld.addEventListener("pointercancel", los);
+    vfeld.addEventListener("keydown", e => { const d = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2, Home: -99, End: 99 }[e.key]; if (d) { e.preventDefault(); dreh(pos + d); } });
+    for (const k of vknoepfe) k.addEventListener("click", () => { art = k.dataset.variante; for (const j of vknoepfe) j.setAttribute("aria-pressed", j === k); satz(art).start(zeig); zeig(); });
+    addEventListener("resize", zeig);
+  }
 })();

@@ -35,7 +35,8 @@
           const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
           const ok = b => { b.nr = i; bild[i] = b; fertig(); weiter(); };
           m.onload = () => vorbereiten(m, ziel, ok);
-          m.onerror = weiter;
+          let nochmal = true;
+          m.onerror = () => { if (nochmal) { nochmal = false; const q = m.src; setTimeout(() => { m.src = q + (q.includes("?") ? "&" : "?") + "w=1"; }, 1000); } else weiter(); };   // 503 von GitHub: einmal wiederholen
           m.src = BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp";
         };
         hol();

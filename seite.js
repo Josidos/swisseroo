@@ -25,7 +25,7 @@
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
         // lange Serien auf dem Handy und bei Datensparen nur jedes zweite Bild, das Überblenden füllt die Lücke
-        const sparen = (n > 60 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
+        const sparen = (n > 60 && n < 400 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
         const liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
         let k = 0, erst = true;
         const hol = () => {
@@ -73,7 +73,7 @@
   function fahrt(ort, sofort) {
     const leinwand = ort.querySelector("canvas"), balken = ort.querySelector(".fortschritt");
     const sprueche = [...ort.querySelectorAll(".spruch")];
-    const quer = serie(ort.dataset.quer, 120, leinwand), hoch = serie(ort.dataset.hoch, 120, leinwand);
+    const quer = serie(ort.dataset.quer, +ort.dataset.nq || 120, leinwand), hoch = serie(ort.dataset.hoch, +ort.dataset.nh || 120, leinwand);
     const satz = () => (innerWidth / innerHeight < 0.8 ? hoch : quer);
     let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, bereit = sofort;
 

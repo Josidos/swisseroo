@@ -283,12 +283,9 @@
       auf.addEventListener("click", () => { klein(false); k.focus(); });
     }
     if (zu && auf) try { if (sessionStorage.getItem("musterKlein")) klein(true); } catch (x) {}
-    // Q-026: erst nach dem ersten Scrollen einblenden, damit sie im Startbild keinen Knopf verdeckt
-    if (scrollY < 40) {
-      hinweis.classList.add("wartet");
-      const zeig = () => { if (scrollY < 40) return; hinweis.classList.remove("wartet"); removeEventListener("scroll", zeig); };
-      addEventListener("scroll", zeig, { passive: true });
-    }
+    // Q-026: nur sichtbar, wenn mehr als 200 px gescrollt ist; darunter wieder weg. Kein Zeitgeber.
+    const lage = () => { const weg = scrollY <= 200; if (weg && k.getAttribute("aria-expanded") === "true") setze(false); hinweis.classList.toggle("wartet", weg); };
+    addEventListener("scroll", lage, { passive: true }); lage();
   }
   }
 

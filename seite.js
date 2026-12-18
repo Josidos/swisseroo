@@ -160,7 +160,9 @@
   (function intro() {
     const el = $("#intro"), html = document.documentElement;
     if (!el || !html.classList.contains("mitintro")) return;
-    if (ruhig) { html.classList.add("intro-aus"); el.remove(); return; }
+    // nur beim ersten Betreten in dieser Sitzung (Wunsch Joss: nicht jedes Mal überspringen müssen)
+    let schon = false; try { schon = sessionStorage.getItem("intro-gesehen") === "1"; sessionStorage.setItem("intro-gesehen", "1"); } catch (e) {}
+    if (ruhig || schon) { html.classList.add("intro-aus"); el.remove(); dispatchEvent(new Event("intro-ende")); return; }
     const hinten = [...document.querySelectorAll("header, main, footer")];
     html.style.overflow = "hidden"; for (const x of hinten) x.inert = true;
     const c = el.querySelector("canvas"), hoch = innerWidth / innerHeight < 0.8, ordner = hoch ? "logo-hoch" : "logo", N = 72;
@@ -190,14 +192,14 @@
       const da = liste.filter(i => bild[i]);
       if (!da.length) return ende();
       if (ruhig) { zeigen(da[da.length - 1]); el.classList.add("fertig"); return setTimeout(ende, 1600); }
-      const t0 = performance.now(), dauer = 2200;
+      const t0 = performance.now(), dauer = 1700;
       requestAnimationFrame(function f(t) {
         if (zu) return;
         const u = Math.min(1, (t - t0) / dauer), soll = u * (N - 1);
         let best = da[0], nachher = null; for (const i of da) { if (i <= soll) best = i; else if (nachher === null) nachher = i; }
         zeigen(best);
         if (nachher !== null && bild[nachher]) passen(bild[nachher], (soll - best) / (nachher - best));
-        if (u < 1) requestAnimationFrame(f); else { el.classList.add("fertig"); setTimeout(ende, 900); }
+        if (u < 1) requestAnimationFrame(f); else { el.classList.add("fertig"); setTimeout(ende, 500); }
       });
     };
     for (const i of liste) {
@@ -207,7 +209,7 @@
       if (window.BILD) { if (window.BILD[p]) m.src = window.BILD[p]; else fertig(); } else m.src = BILDER + p + ".webp";
     }
     setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 1200);
-    setTimeout(() => { if (!zu) ende(); }, Math.max(0, 5000 - performance.now()));   // harte Obergrenze: 5 s nach Ladebeginn   // langsame Verbindung: nach 1.5 s mit dem, was da ist
+    setTimeout(() => { if (!zu) ende(); }, Math.max(0, 3500 - performance.now()));   // harte Obergrenze: 3.5 s nach Ladebeginn   // langsame Verbindung: nach 1.5 s mit dem, was da ist
   })();
 
   fahrt($("#flug"), true);

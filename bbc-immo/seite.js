@@ -85,7 +85,7 @@
 
     function schritt(t) {
       // zeitbasiert, damit langsame Geräte nicht hinterherhinken
-      ist += (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 95));
+      ist += (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
       const s = satz(), p = ist * (s.n - 1), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth;

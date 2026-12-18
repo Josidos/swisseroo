@@ -25,7 +25,7 @@
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
         // lange Serien auf dem Handy und bei Datensparen nur jedes zweite Bild, das Überblenden füllt die Lücke
-        const sparen = (n > 60 && n < 400 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
+        const sparen = (n > 60 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
         const liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
         let k = 0, erst = true;
         const hol = () => {
@@ -110,7 +110,7 @@
       return k === undefined ? null : oben + k * lang;
     };
     function fahrZu(y) {
-      const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(2400, 900 + Math.abs(d) / lang * 2800), t0 = performance.now();
+      const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(1800, 700 + Math.abs(d) / lang * 2200), t0 = performance.now();
       auto = true; weck();
       requestAnimationFrame(function f(t) {
         const u = Math.min(1, (t - t0) / dauer), e = u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
@@ -151,7 +151,7 @@
       o.disconnect();
       bereit = true;
       satz().start(weck);
-    }, { rootMargin: "1500px" }).observe(ort);
+    }, { rootMargin: "700px" }).observe(ort);
     weck();
   }
   // ---------- Logo-Intro: spielt bei jedem Laden, ein Tipp überspringt ----------
@@ -176,6 +176,7 @@
       removeEventListener("keydown", taste); setTimeout(() => el.remove(), 1000);
     };
     el.addEventListener("click", ende);
+    const knopf = el.querySelector(".weiter"); if (knopf) knopf.focus({ preventScroll: true });
     addEventListener("keydown", taste);
     const zeigen = i => { if (bild[i]) malen(c, bild[i]); };
     const spielen = () => {
@@ -200,7 +201,7 @@
       m.onload = () => vorbereiten(m, c, b => { bild[i] = b; fertig(); }); m.onerror = fertig;
       if (window.BILD) { if (window.BILD[p]) m.src = window.BILD[p]; else fertig(); } else m.src = BILDER + p + ".webp";
     }
-    setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 4000);   // langsame Verbindung: nach 6 s mit dem, was da ist
+    setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 1500);   // langsame Verbindung: nach 1.5 s mit dem, was da ist
   })();
 
   fahrt($("#flug"), true);
@@ -235,7 +236,6 @@
     if (!e[0].isIntersecting) return;
     o.disconnect();
     sets.tag.start(zeig);
-    setTimeout(() => sets.abend.start(zeig), 1200);
   }, { rootMargin: "900px" }).observe(feld);
 
   feld.addEventListener("pointerdown", e => { zug = { x: e.clientX, p: pos }; tempo = 0; feld.setPointerCapture(e.pointerId); });

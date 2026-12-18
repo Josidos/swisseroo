@@ -61,13 +61,11 @@
     x.globalAlpha = 1;
   }
 
-  // Zwischenbild: Nachbarbilder nach Bruchteil überblenden, damit nichts ruckelt
+  // Bild zur Position: das nächstgelegene ganze Bild
   function mischen(c, s, p, weit = 14) {
-    const a = Math.floor(p), f = p - a, m0 = s.bei(a, weit);
-    if (!m0) return null;
-    malen(c, m0);
-    const m1 = f > 0.03 ? s.bei(Math.min(s.n - 1, a + 1), 1) : null;
-    if (m1 && m1 !== m0) malen(c, m1, f);
+    // immer ein ganzes, scharfes Bild: Überblenden zweier Bilder wirkt verschwommen (Rückmeldung Joss 18.12.)
+    const m0 = s.bei(Math.round(p), weit);
+    if (m0) malen(c, m0);
     return m0;
   }
 

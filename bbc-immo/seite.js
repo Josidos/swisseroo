@@ -3,8 +3,18 @@
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const $ = s => document.querySelector(s);
 
+  const breite = m => m.naturalWidth || m.width, hoehe = m => m.naturalHeight || m.height;
+  // Bild fertig entschlüsselt und höchstens so gross wie nötig: iPhone-Safari entschlüsselt <img> sonst bei jedem Zeichnen neu
+  function vorbereiten(m, ziel, fertig) {
+    if (!window.createImageBitmap) return fertig(m);
+    const r = ziel && ziel.clientWidth ? [ziel.clientWidth, ziel.clientHeight] : [innerWidth, innerHeight];
+    const q = Math.min(devicePixelRatio || 1, 1.5), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
+    const o = s < 0.98 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "high" } : {};
+    createImageBitmap(m, o).then(fertig, () => fertig(m));
+  }
+
   // Bildserie: lädt zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
-  function serie(ordner, n) {
+  function serie(ordner, n, ziel) {
     const bild = Array(n).fill(null);
     let gestartet = false;
     return {
@@ -14,8 +24,8 @@
         gestartet = true;
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
-        // auf dem Handy und bei Datensparen nur jedes zweite Bild
-        const sparen = !!(navigator.connection && navigator.connection.saveData);
+        // lange Serien auf dem Handy und bei Datensparen nur jedes zweite Bild, das Überblenden füllt die Lücke
+        const sparen = (n > 60 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
         const da = ((window.OBJ || {}).da || {})[ordner.split("/").pop()];
         let liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
         if (da) liste = liste.filter(i => da.includes(i));
@@ -25,8 +35,8 @@
           const i = liste[k++], m = new Image();
           // Bild 0 lädt allein, erst danach sechs Bilder gleichzeitig
           const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
-          const ok = () => { m.nr = i; bild[i] = m; fertig(); weiter(); };
-          m.onload = () => (m.decode ? m.decode().then(ok, ok) : ok());
+          const ok = b => { b.nr = i; bild[i] = b; fertig(); weiter(); };
+          m.onload = () => vorbereiten(m, ziel, ok);
           m.onerror = weiter;
           const p = ordner + "/" + String(i).padStart(3, "0");
           if (window.BILD && !window.BILD[p]) return weiter();  // Vorschau in einer Datei: nur jedes zweite Bild
@@ -45,12 +55,11 @@
   }
 
   function malen(c, m, deckung = 1) {
-    const r = c.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.round(r.width * q), h = Math.round(r.height * q);
+    const q = Math.min(devicePixelRatio || 1, 1.5);
+    const w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const x = c.getContext("2d"), s = Math.max(w / m.naturalWidth, h / m.naturalHeight);
-    const bw = m.naturalWidth * s, bh = m.naturalHeight * s;
-    x.imageSmoothingQuality = "high";
+    const x = c.getContext("2d"), s = Math.max(w / breite(m), h / hoehe(m));
+    const bw = breite(m) * s, bh = hoehe(m) * s;
     x.globalAlpha = deckung;
     x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh);
     x.globalAlpha = 1;
@@ -70,7 +79,7 @@
   function fahrt(ort, sofort) {
     const leinwand = ort.querySelector("canvas"), balken = ort.querySelector(".fortschritt");
     const sprueche = [...ort.querySelectorAll(".spruch")];
-    const quer = serie("flug", 120), hoch = serie("flug-hoch", 120);
+    const quer = serie("flug", 120, leinwand), hoch = serie("flug-hoch", 120, leinwand);
     const satz = () => (innerWidth / innerHeight < 0.8 && (window.OBJ || {}).flughoch ? hoch : quer);
     let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, bereit = sofort;
 
@@ -115,7 +124,7 @@
     const hinten = [...document.querySelectorAll("header, main, footer")];
     html.style.overflow = "hidden"; for (const x of hinten) x.inert = true;
     const c = el.querySelector("canvas"), hoch = innerWidth / innerHeight < 0.8, ordner = hoch ? "logo-hoch" : "logo", N = 72;
-    const schritt = window.BILD ? 2 : 1, liste = [];
+    const schritt = innerWidth < 700 || window.BILD ? 2 : 1, liste = [];
     for (let i = 0; i < N; i += schritt) liste.push(i);
     if (liste[liste.length - 1] !== N - 1) liste.push(N - 1);
     const da = ((window.OBJ || {}).da || {})[ordner];
@@ -150,7 +159,7 @@
     for (const i of liste) {
       const m = new Image(), p = ordner + "/" + String(i).padStart(3, "0");
       const fertig = () => { geladen++; el.style.setProperty("--anteil", geladen / liste.length); if (geladen === liste.length) spielen(); };
-      m.onload = () => { bild[i] = m; fertig(); }; m.onerror = fertig;
+      m.onload = () => vorbereiten(m, c, b => { bild[i] = b; fertig(); }); m.onerror = fertig;
       if (window.BILD) { if (window.BILD[p]) m.src = window.BILD[p]; else fertig(); } else m.src = BILDER + p + ".webp";
     }
     setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 4000);   // langsame Verbindung: nach 6 s mit dem, was da ist
@@ -169,8 +178,8 @@
 
   // Bildort eines 3D-Punkts auf einer Leinwand mit "cover"-Zuschnitt
   function lage(c, m) {
-    const w = c.clientWidth, h = c.clientHeight, s = Math.max(w / m.naturalWidth, h / m.naturalHeight);
-    const bw = m.naturalWidth * s, bh = m.naturalHeight * s;
+    const w = c.clientWidth, h = c.clientHeight, s = Math.max(w / breite(m), h / hoehe(m));
+    const bw = breite(m) * s, bh = hoehe(m) * s;
     return (x, y) => [(w - bw) / 2 + x * bw, (h - bh) / 2 + y * bh, w, h];
   }
   function punkte(knoepfe, daten, i, c, m, rand = 10) {
@@ -238,14 +247,14 @@
 
   // ---------- Karte: das Seeland als Modell ----------
   const kfeld = $("#karte"), kc = kfeld.querySelector("canvas"), orte = [...kfeld.querySelectorAll(".ort")];
-  const karte = serie("karte", 60), weit = serie("karteweit", 60);
+  const karte = serie("karte", 60, kc), weit = serie("karteweit", 60, kc);
   for (const k of orte) k.hidden = true;
   // v: 0 = nah (Biel bis Grenchen), 1 = weit (ganzes Seeland und Lausanne). Dazwischen nur während des Zooms.
   let kletzt = null, v = 0, vziel = 0;
   function lagen(c, m, deckung, s) {
-    const r = c.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, 2), w = c.width, h = c.height;
-    const x = c.getContext("2d"), f = Math.max(w / m.naturalWidth, h / m.naturalHeight) * s, bw = m.naturalWidth * f, bh = m.naturalHeight * f;
-    x.imageSmoothingQuality = "high"; x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh); x.globalAlpha = 1;
+    const w = c.width, h = c.height;
+    const x = c.getContext("2d"), f = Math.max(w / breite(m), h / hoehe(m)) * s, bw = breite(m) * f, bh = hoehe(m) * f;
+    x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh); x.globalAlpha = 1;
   }
   const kzeichne = (i, p = i) => {
     const a = karte.bei(Math.floor(p)), b = weit.bei(Math.floor(p));
@@ -253,7 +262,7 @@
     const sig = `${p.toFixed(2)}|${a && a.nr}|${b && b.nr}|${v.toFixed(3)}|${kc.clientWidth}x${kc.clientHeight}`;
     if (sig !== kletzt) {
       kletzt = sig;
-      const r = kc.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, 2), w = Math.round(r.width * q), h = Math.round(r.height * q);
+      const q = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(kc.clientWidth * q), h = Math.round(kc.clientHeight * q);
       if (kc.width !== w || kc.height !== h) { kc.width = w; kc.height = h; } else kc.getContext("2d").clearRect(0, 0, w, h);
       const e = v * v * (3 - 2 * v), j = Math.floor(p), f = p - j;
       // eine Ebene mit Überblendung zum nächsten Bild
@@ -311,7 +320,7 @@
   const raum = $("#raum"), rbild = raum.querySelector(".raumbild"), rc = rbild.querySelector("canvas"), infos = raum.querySelector(".infos");
   const knoepfe = [...raum.querySelectorAll("[data-licht]")], cache = {};
   let jetzt = null, licht = "abend", rletzt = null, hinweise = [];
-  const satzvon = (o, z) => (cache[o.serie + z] ||= serie(o.serie + "-" + z, 60));
+  const satzvon = (o, z) => (cache[o.serie + z] ||= serie(o.serie + "-" + z, 60, rc));
   function rzeichne(i, p = i) {
     if (!jetzt) return;
     const s = satzvon(jetzt, licht), m = s.bei(i);

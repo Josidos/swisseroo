@@ -84,7 +84,7 @@
       if (sig !== letztes && mischen(leinwand, s, p)) { letztes = sig; ort.classList.add("bereit"); }
       if (balken) balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
-        const o = Math.max(0, Math.min(1, (ist - e.dataset.von) / 0.05, (e.dataset.bis - ist) / 0.05));
+        const w = +e.dataset.weich || 0.05, o = Math.max(0, Math.min(1, (ist - e.dataset.von) / w, (e.dataset.bis - ist) / w));
         e.style.opacity = o; e.style.transform = `translateY(${(1 - o) * 18}px)`; e.style.visibility = o ? "visible" : "hidden";
       }
       if (ist !== soll) requestAnimationFrame(schritt); else laeuft = false;
@@ -100,7 +100,7 @@
     weck();
     if (ruhig) return;
     // Jeder Wisch fährt flüssig zum nächsten Text (wie auf der BBC-Seite)
-    const halte = [...new Set([0, 1, ...sprueche.map(e => +e.dataset.von < 0 ? 0 : +e.dataset.bis > 1 ? 1 : (+e.dataset.von + +e.dataset.bis) / 2)])].sort((a, b) => a - b);
+    const halte = [...new Set([0, 1, ...sprueche.map(e => e.dataset.halt ? +e.dataset.halt : +e.dataset.von < 0 ? 0 : +e.dataset.bis > 1 ? 1 : (+e.dataset.von + +e.dataset.bis) / 2)])].sort((a, b) => a - b);
     const masse = () => { const r = ort.getBoundingClientRect(); return { oben: scrollY + r.top, lang: Math.max(1, r.height - innerHeight), r }; };
     const drin = () => { const { r } = masse(); return r.top <= 2 && r.bottom >= innerHeight - 2; };
     const ziel = dir => {

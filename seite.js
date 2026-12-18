@@ -331,4 +331,7 @@
     try { await navigator.clipboard.writeText(k.dataset.kopie); } catch { const t = document.createElement("textarea"); t.value = k.dataset.kopie; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
     const alt = k.textContent; k.textContent = k.dataset.ok; setTimeout(() => (k.textContent = alt), 1800);
   });
+
+  // Abos: am Computer gleich offen, am Handy eingeklappt
+  const ak = document.querySelector(".aboklappe"); if (ak && innerWidth >= 700) ak.open = true;
 })();

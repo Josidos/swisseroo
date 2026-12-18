@@ -194,3 +194,10 @@ main{overflow-x:clip}
 .schnellband{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:center;padding:1.1rem var(--rand);background:var(--tinte);color:#fff;font-weight:600}
 .schnellband a{color:inherit;text-decoration:none;border-bottom:1px solid var(--glut);padding:.4rem 0}
 .schnellband a:hover{color:var(--glut)}
+
+/* Abos am Handy eingeklappt, am Computer offen */
+.aboklappe summary{list-style:none;cursor:pointer;margin-top:clamp(3rem,7vw,5rem)}
+.aboklappe summary::-webkit-details-marker{display:none}
+.aboklappe .abo-titel{display:block;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:600;margin:0}
+.aboklappe .abo-auf{display:inline-block;margin-top:.8rem;font-weight:600;color:var(--holz);border-bottom:1px solid currentColor}
+.aboklappe[open] .abo-auf{display:none}

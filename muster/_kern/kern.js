@@ -15,6 +15,23 @@
     createImageBitmap(m, o).then(fertig, () => fertig(m));
   }
 
+  // Alle Bildanfragen der Seite in einer Schlange: höchstens 6 gleichzeitig, ein Fehler wird einmal nach 1 s wiederholt (Q-027, GitHub Pages 503)
+  const schlange = [];
+  let aktiv = 0;
+  function holeBild(src, ok, fehler) { schlange.push({ src, ok, fehler, versuch: 0 }); pumpe(); }
+  function pumpe() {
+    while (aktiv < 6 && schlange.length) {
+      const a = schlange.shift(), m = new Image(); aktiv++;
+      m.onload = () => { aktiv--; a.ok(m); pumpe(); };
+      m.onerror = () => {
+        aktiv--;
+        if (a.versuch++ < 1) setTimeout(() => { schlange.unshift(a); pumpe(); }, 1000); else a.fehler();
+        pumpe();
+      };
+      m.src = a.src;
+    }
+  }
+
   // Bildserie: zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
   function serie(ordner, n, ziel) {
     const bild = Array(n).fill(null);
@@ -31,11 +48,9 @@
         let k = 0, erst = true;
         const hol = () => {
           if (k >= liste.length) return;
-          const i = liste[k++], m = new Image();
+          const i = liste[k++];
           const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
-          m.onload = () => vorbereiten(m, ziel, b => { b.nr = i; bild[i] = b; fertig(); weiter(); });
-          m.onerror = weiter;
-          m.src = BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp";
+          holeBild(BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp", m => vorbereiten(m, ziel, b => { b.nr = i; bild[i] = b; fertig(); weiter(); }), weiter);
         };
         hol();
       },
@@ -252,8 +267,9 @@
   });
 
   // ---------- Musterhinweis unten: aufklappbar, nie ganz weg ----------
+  function musterleiste() {
   const hinweis = $(".muster");
-  if (hinweis) {
+  if (hinweis && $(".muster-knopf", hinweis)) {
     const k = $(".muster-knopf", hinweis), b = $(".muster-blatt", hinweis);
     const em = $("em", k), offen = em.textContent;
     const setze = auf => { k.setAttribute("aria-expanded", auf); b.hidden = !auf; em.textContent = auf ? hinweis.dataset.zu : offen; };
@@ -262,15 +278,27 @@
     // Verkleinern (Q-022): bleibt als kleines Schild «Muster» sichtbar, Wahl gilt für die Sitzung
     const zu = $(".muster-zu", hinweis), auf = $(".muster-auf", hinweis);
     const klein = an => { hinweis.classList.toggle("klein", an); setze(false); try { sessionStorage.setItem("musterKlein", an ? "1" : ""); } catch (x) {} };
-    zu.addEventListener("click", () => { klein(true); auf.focus(); });
-    auf.addEventListener("click", () => { klein(false); k.focus(); });
-    try { if (sessionStorage.getItem("musterKlein")) klein(true); } catch (x) {}
+    if (zu && auf) {
+      zu.addEventListener("click", () => { klein(true); auf.focus(); });
+      auf.addEventListener("click", () => { klein(false); k.focus(); });
+    }
+    if (zu && auf) try { if (sessionStorage.getItem("musterKlein")) klein(true); } catch (x) {}
+    // Q-026: erst nach dem ersten Scrollen einblenden, damit sie im Startbild keinen Knopf verdeckt
+    if (scrollY < 40) {
+      hinweis.classList.add("wartet");
+      const zeig = () => { if (scrollY < 40) return; hinweis.classList.remove("wartet"); removeEventListener("scroll", zeig); };
+      addEventListener("scroll", zeig, { passive: true });
+    }
+  }
   }
 
-  intro();
-  kopf();
-  const flug = $("[data-fahrt]"); if (flug && M.fahrt) fahrt(flug);
-  const dfeld = $("[data-dreh]"); if (dfeld && M.dreh) drehansicht(dfeld);
-  for (const w of $$("[data-wahl]")) wahl(w);
+  // Jedes Teil einzeln: ein Fehler in einem Teil darf das Intro und den Rest nicht aufhalten (Q-025)
+  const sicher = f => { try { f(); } catch (x) { console.error(x); } };
+  sicher(intro);
+  sicher(musterleiste);
+  sicher(kopf);
+  sicher(() => { const flug = $("[data-fahrt]"); if (flug && M.fahrt) fahrt(flug); });
+  sicher(() => { const dfeld = $("[data-dreh]"); if (dfeld && M.dreh) drehansicht(dfeld); });
+  sicher(() => { for (const w of $$("[data-wahl]")) wahl(w); });
   window.Kern = { serie, malen, dreher, ruhig };
 })();

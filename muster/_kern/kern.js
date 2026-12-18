@@ -208,7 +208,10 @@
   function intro() {
     const el = $("#intro"), html = document.documentElement;
     if (!el) return;
-    if (ruhig || !window.gsap || /ohneintro/.test(location.search)) { el.remove(); html.classList.add("intro-aus"); return; }
+    // Entscheid Joss 18.12.: Intro nur beim ersten Betreten der Seite
+    const schluessel = "intro:" + location.pathname.replace(/fr\/$/, "");
+    let gesehen = false; try { gesehen = !!localStorage.getItem(schluessel); localStorage.setItem(schluessel, "1"); } catch (x) {}
+    if (ruhig || gesehen || !window.gsap || /ohneintro/.test(location.search)) { el.remove(); html.classList.add("intro-aus"); return; }
     const hinten = $$("header, main, footer, .muster");
     html.style.overflow = "hidden"; for (const x of hinten) x.inert = true;
     let zu = false;

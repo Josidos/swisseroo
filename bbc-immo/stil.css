@@ -235,3 +235,4 @@ main{overflow-x:clip}
 /* Hausansicht: lange Titel trennen, Punkte erst mit dem Bild */
 .raum h2{hyphens:auto;overflow-wrap:break-word}
 .raumbild:not(.bereit) .info{visibility:hidden}
+.raum h2{overflow-wrap:anywhere}

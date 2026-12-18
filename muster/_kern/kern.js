@@ -74,7 +74,7 @@
   function fahrt(ort) {
     const leinwand = $("canvas", ort), balken = $(".fortschritt", ort), sprueche = $$(".spruch", ort);
     const F = M.fahrt, quer = serie(...F.quer, leinwand), hoch = F.hoch ? serie(...F.hoch, leinwand) : quer;
-    const satz = () => (innerWidth / innerHeight < 0.8 ? hoch : quer);
+    const satz = () => (innerWidth / innerHeight <= 0.8 ? hoch : quer);
     let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, auto = false;
     function schritt(t) {
       ist = auto ? soll : ist + (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));

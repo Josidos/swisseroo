@@ -39,6 +39,6 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:.85rem;color:var(--leise);
 .autofuss p{max-width:34rem;font-size:.95rem}
 @media(max-width:52rem){.autofuss{grid-template-columns:1fr}.fakten-auto{grid-template-columns:repeat(2,auto);justify-content:start}}
 .teil{display:grid;gap:.35rem;min-width:11rem}.legende{font-size:.85rem;color:var(--leise)}
-.fest{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;border:1px solid #ffffff40;border-radius:999px;padding:.55rem 1rem;justify-self:start}
+.fest{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:1.1rem;justify-self:start}
 .fest i{width:.9rem;height:.9rem;border-radius:50%;border:1px solid #ffffff59}.fest small{font-weight:400;color:var(--leise);font-size:.8rem}
 .anfrage{font-size:.88rem}

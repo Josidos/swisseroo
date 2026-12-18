@@ -35,4 +35,4 @@
 .karte-halt~.wisch{max-width:58%}
 .objektkopf .beispiel{grid-column:1/-1;color:var(--leise-dunkel);font-size:.9rem;margin-top:.8rem}
 @media(max-width:52rem){.karte-halt{bottom:calc(7.6rem + env(safe-area-inset-bottom))}}
-@media(max-aspect-ratio:4/5){#rundgang .still{object-position:50% 30%}}
+@media(max-aspect-ratio:4/5){#rundgang .still{object-position:50% 40%}}

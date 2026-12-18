@@ -26,3 +26,10 @@
 .lage .gross{font-size:1.15rem;margin-top:1rem;max-width:28rem}.lage table{min-width:0}.lage td{text-align:right}
 @media(max-width:48rem){.lage{grid-template-columns:1fr}}
 .berater{display:flex;align-items:center;gap:1rem;margin-top:2rem}.berater svg{width:56px;height:56px}
+.objektkopf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+.objektkopf>*{grid-column:1}.objektkopf .kopfbild{grid-column:2;grid-row:1/span 6;aspect-ratio:4/3;margin-right:calc(var(--rand)*-1);align-self:stretch}
+.objektkopf .eck{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:1.6rem}
+@media(max-width:52rem){.objektkopf{grid-template-columns:1fr}.objektkopf .kopfbild{grid-column:1;grid-row:auto;margin:1rem calc(var(--rand)*-1) 0;aspect-ratio:16/10}.objektkopf .eck{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:30rem){.objektkopf .eck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Q-021: Hinweis nicht ins Schild «Visualisierung» */
+.karte-halt~.wisch{max-width:58%}

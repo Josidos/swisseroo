@@ -256,6 +256,12 @@
     const setze = auf => { k.setAttribute("aria-expanded", auf); b.hidden = !auf; em.textContent = auf ? hinweis.dataset.zu : offen; };
     k.addEventListener("click", () => setze(k.getAttribute("aria-expanded") !== "true"));
     addEventListener("keydown", e => { if (e.key === "Escape" && !b.hidden) { setze(false); k.focus(); } });
+    // Verkleinern (Q-022): bleibt als kleines Schild «Muster» sichtbar, Wahl gilt für die Sitzung
+    const zu = $(".muster-zu", hinweis), auf = $(".muster-auf", hinweis);
+    const klein = an => { hinweis.classList.toggle("klein", an); setze(false); try { sessionStorage.setItem("musterKlein", an ? "1" : ""); } catch (x) {} };
+    zu.addEventListener("click", () => { klein(true); auf.focus(); });
+    auf.addEventListener("click", () => { klein(false); k.focus(); });
+    try { if (sessionStorage.getItem("musterKlein")) klein(true); } catch (x) {}
   }
 
   intro();

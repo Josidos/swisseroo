@@ -15,7 +15,7 @@
   let von = null;
   function oeffne(nr, knopf) {
     const d = D[nr]; von = knopf;
-    dlg.querySelector("h2").textContent = nr;
+    dlg.querySelector("h2").textContent = document.querySelector(".einheitkopf span").textContent + " " + nr;
     dlg.querySelector(".eunter").textContent = knopf.querySelector(".zi").textContent + " · " + knopf.querySelector(".g").textContent;
     const st = dlg.querySelector(".ekopf .st"); st.className = "st " + d.st; st.textContent = d.st_t;
     dlg.querySelector(".m2").textContent = d.m2 + " m²"; dlg.querySelector(".pr").textContent = d.pr;

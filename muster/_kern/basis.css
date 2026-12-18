@@ -105,6 +105,14 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer strong{co
 /* Hinweis «Musterseite von Swisseroo» */
 .muster{position:fixed;z-index:9;left:50%;bottom:calc(.8rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 1.6rem),30rem);font:500 .92rem/1.4 Archivo,system-ui,sans-serif;font-stretch:100%;letter-spacing:0;color:#0e2326;font-variant-numeric:tabular-nums}
 .muster-knopf{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#f7faf9;color:#0e2326;border:0;border-radius:999px;padding:.55rem .6rem .55rem 1rem;min-height:48px;cursor:pointer;box-shadow:0 6px 24px #0003,0 1px 3px #0002;text-align:left}
+.muster-knopf{padding-right:3.4rem}
+.muster-zu{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;color:#41595c;cursor:pointer;display:grid;place-items:center}
+.muster-zu svg{width:16px;height:16px}.muster-zu:hover{background:#0f52571a}
+.muster-knopf em{margin-right:.1rem}
+.muster-auf{display:none}
+.muster.klein{left:auto;right:.8rem;transform:none;width:auto}
+.muster.klein .muster-knopf,.muster.klein .muster-zu,.muster.klein .muster-blatt{display:none}
+.muster.klein .muster-auf{display:block;min-height:44px;padding:.5rem 1rem;border:0;border-radius:999px;background:#0f5257;color:#fff;font:600 .85rem/1 Archivo,system-ui,sans-serif;box-shadow:0 6px 20px #0003;cursor:pointer}
 .muster-knopf b{font-weight:700}.muster-knopf span{display:block;font-size:.8rem;color:#41595c}
 .muster-knopf em{font-style:normal;flex:none;background:#0f5257;color:#fff;border-radius:999px;padding:.45rem .85rem;font-size:.85rem;font-weight:600}
 .muster-knopf[aria-expanded=true] em{background:#0e2326}

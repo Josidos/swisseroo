@@ -31,3 +31,4 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:.85rem;color:var(--leise);
 .ausstattung .ende{margin-left:0;justify-items:start;text-align:left;width:100%}.ausstattung .ende .knopf{width:100%}}
 @media(max-width:40rem){.buehne-auto{aspect-ratio:auto;min-height:24rem;align-items:start;padding-top:1rem}.platz{margin-bottom:0}.teller{bottom:-.5rem;width:150%;left:-25%}}
 @media(prefers-reduced-motion:reduce){.lauf{animation:none}}
+@media(max-width:26rem){.marke{font-stretch:100%;letter-spacing:.03em;font-size:.86rem}}

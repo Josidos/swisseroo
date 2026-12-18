@@ -80,8 +80,9 @@
       ist = auto ? soll : ist + (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
-      const s = satz(), p = ist * (s.n - 1), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth;
-      if (sig !== letztes && mischen(leinwand, s, p, 14, s === hoch && F.hochY != null ? F.hochY : 0.5)) { letztes = sig; ort.classList.add("bereit"); }
+      // Kennung mit Bildnummer: ist das Zielbild noch nicht geladen, wird es nach dem Laden ersetzt
+      const s = satz(), p = ist * (s.n - 1), m = s.bei(Math.round(p), 14), sig = (s === hoch ? "h" : "q") + (m && m.nr) + ":" + p.toFixed(2) + ":" + innerWidth + "x" + innerHeight;
+      if (m && sig !== letztes) { malen(leinwand, m, 1, s === hoch && F.hochY != null ? F.hochY : 0.5); letztes = sig; ort.classList.add("bereit"); }
       if (balken) balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
         const w = +e.dataset.weich || 0.05, o = Math.max(0, Math.min(1, (ist - e.dataset.von) / w, (e.dataset.bis - ist) / w));
@@ -178,18 +179,22 @@
   // ---------- Drehansicht mit Varianten (Tag/Abend, Zifferblatt, Material) ----------
   function drehansicht(feld) {
     const D = M.dreh, c = $("canvas", feld), knoepfe = $$("[data-variante]", feld.closest("section") || document);
-    const cache = {}, satzvon = v => (cache[v] ||= serie(D.varianten[v], D.n, c));
+    // Optional eigene Hochformat-Serien (D.hoch) für schmale Bildschirme, gleiche Grenze wie im CSS
+    const schmal = D.hoch ? matchMedia("(max-width:40rem)") : null;
+    const ordner = v => (schmal && schmal.matches && D.hoch[v]) || D.varianten[v];
+    const cache = {}, satzvon = v => (cache[ordner(v)] ||= serie(ordner(v), D.n, c));
     let jetzt = D.standard, letzt = null;
     const leiste = $(".drehleiste i", feld);
     function zeichne(i, p = i) {
       const s = satzvon(jetzt), m = s.bei(i, D.n);
       if (!m) return;
-      const sig = jetzt + p.toFixed(2) + c.clientWidth + "x" + c.clientHeight;
+      const sig = ordner(jetzt) + ":" + m.nr + ":" + p.toFixed(2) + ":" + c.clientWidth + "x" + c.clientHeight;
       if (sig !== letzt) { malen(c, m); letzt = sig; feld.classList.add("bereit"); }
       if (leiste) leiste.style.left = (i / (D.n - 1)) * 100 + "%";
     }
     const d = dreher(feld, D.n, D.start || 0, zeichne, !!D.rund);
-    const laden = () => { letzt = null; satzvon(jetzt).start(() => zeichne(Math.round(d.pos) % D.n, d.pos)); };
+    // start() läuft pro Serie nur einmal (Vorladen); deshalb nach dem Wechsel sofort selbst zeichnen
+    const laden = () => { letzt = null; satzvon(jetzt).start(() => zeichne(Math.round(d.pos) % D.n, d.pos)); zeichne(Math.round(d.pos) % D.n, d.pos); };
     for (const k of knoepfe) k.addEventListener("click", () => {
       jetzt = k.dataset.variante;
       for (const j of knoepfe) j.setAttribute("aria-pressed", j === k);
@@ -197,6 +202,7 @@
       document.dispatchEvent(new CustomEvent("variante", { detail: jetzt }));
     });
     addEventListener("resize", () => { letzt = null; zeichne(Math.round(d.pos) % D.n, d.pos); });
+    if (schmal) schmal.addEventListener("change", () => { if (feld.classList.contains("bereit")) laden(); });
     new IntersectionObserver((e, o) => {
       if (!e[0].isIntersecting) return; o.disconnect(); laden();
       // andere Varianten leise vorladen, damit der Wechsel sofort sitzt

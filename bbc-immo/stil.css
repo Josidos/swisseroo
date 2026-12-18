@@ -226,7 +226,7 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 /* Handy: nichts breiter als der Bildschirm, Hinweis nicht über den Zoom-Knöpfen */
 main{overflow-x:clip}
 @media (max-width:30rem){main h2{font-size:clamp(1.6rem,8vw,2.3rem)!important;hyphens:auto}}
-@media (max-width:52rem){.zieh{top:.8rem;bottom:auto}}
+@media (max-width:52rem){.zieh{top:.3rem;bottom:auto}}
 
 /* Intro: Bildrand weich in den Hintergrund auslaufen lassen */
 .intro canvas{-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 60% 55% at 50% 45%,#000 60%,transparent 100%)}

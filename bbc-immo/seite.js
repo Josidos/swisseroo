@@ -182,21 +182,24 @@
     el.addEventListener("click", ende);
     const knopf = el.querySelector(".weiter"); if (knopf) knopf.focus({ preventScroll: true });
     addEventListener("keydown", taste);
-    const zeigen = i => { if (bild[i]) malen(c, bild[i]); };
+    // ganzes Logo zeigen (einpassen statt beschneiden), auch am Handy
+    const passen = (m, d = 1) => { const q = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const x = c.getContext("2d"), s = Math.min(w / breite(m), h / hoehe(m)) * 0.94, bw = breite(m) * s, bh = hoehe(m) * s; if (d === 1) x.clearRect(0, 0, w, h); x.globalAlpha = d; x.drawImage(m, (w - bw) / 2, (h - bh) / 2.4, bw, bh); x.globalAlpha = 1; };
+    const zeigen = i => { if (bild[i]) passen(bild[i]); };
     const spielen = () => {
       if (zu) return;
       el.classList.add("spielt");
       const da = liste.filter(i => bild[i]);
       if (!da.length) return ende();
       if (ruhig) { zeigen(da[da.length - 1]); el.classList.add("fertig"); return setTimeout(ende, 1600); }
-      const t0 = performance.now(), dauer = 2600;
+      const t0 = performance.now(), dauer = 2200;
       requestAnimationFrame(function f(t) {
         if (zu) return;
         const u = Math.min(1, (t - t0) / dauer), soll = u * (N - 1);
         let best = da[0], nachher = null; for (const i of da) { if (i <= soll) best = i; else if (nachher === null) nachher = i; }
         zeigen(best);
-        if (nachher !== null && bild[nachher]) malen(c, bild[nachher], (soll - best) / (nachher - best));
-        if (u < 1) requestAnimationFrame(f); else { el.classList.add("fertig"); setTimeout(ende, 1500); }
+        if (nachher !== null && bild[nachher]) passen(bild[nachher], (soll - best) / (nachher - best));
+        if (u < 1) requestAnimationFrame(f); else { el.classList.add("fertig"); setTimeout(ende, 900); }
       });
     };
     for (const i of liste) {

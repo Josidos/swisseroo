@@ -33,3 +33,5 @@
 @media(max-width:30rem){.objektkopf .eck{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Q-021: Hinweis nicht ins Schild «Visualisierung» */
 .karte-halt~.wisch{max-width:58%}
+.objektkopf .beispiel{grid-column:1/-1;color:var(--leise-dunkel);font-size:.9rem;margin-top:.8rem}
+@media(max-width:52rem){.karte-halt{bottom:calc(7.6rem + env(safe-area-inset-bottom))}}

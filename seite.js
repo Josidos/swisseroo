@@ -75,11 +75,11 @@
     const sprueche = [...ort.querySelectorAll(".spruch")];
     const quer = serie(ort.dataset.quer, +ort.dataset.nq || 120, leinwand), hoch = serie(ort.dataset.hoch, +ort.dataset.nh || 120, leinwand);
     const satz = () => (innerWidth / innerHeight < 0.8 ? hoch : quer);
-    let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, bereit = sofort;
+    let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, bereit = sofort, auto = false;
 
     function schritt(t) {
       // zeitbasiert, damit langsame Geräte nicht hinterherhinken
-      ist += (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));
+      ist = auto ? soll : ist + (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));   // bei der Fahrt zum nächsten Text exakt mitlaufen
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
       const s = satz(), p = ist * (s.n - 1), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth;
@@ -100,6 +100,50 @@
     }
     if (ruhig) return;
     addEventListener("scroll", weck, { passive: true });
+    // Halt nur bei den Texten: jeder Wisch fährt flüssig zum nächsten Text, dazwischen kann man nicht anhalten (Wunsch Joss 18.12.)
+    const halte = [...new Set([0, 1, ...sprueche.map(e => +e.dataset.von < 0 ? 0 : +e.dataset.bis > 1 ? 1 : (+e.dataset.von + +e.dataset.bis) / 2)])].sort((a, b) => a - b);
+    const masse = () => { const r = ort.getBoundingClientRect(); return { oben: scrollY + r.top, lang: Math.max(1, r.height - innerHeight), r }; };
+    const drin = () => { const { r } = masse(); return r.top <= 2 && r.bottom >= innerHeight - 2; };
+    const ziel = dir => {
+      const { oben, lang } = masse(), p = (scrollY - oben) / lang;
+      const k = dir > 0 ? halte.find(h => h > p + .004) : [...halte].reverse().find(h => h < p - .004);
+      return k === undefined ? null : oben + k * lang;
+    };
+    function fahrZu(y) {
+      const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(2400, 900 + Math.abs(d) / lang * 2800), t0 = performance.now();
+      auto = true; weck();
+      requestAnimationFrame(function f(t) {
+        const u = Math.min(1, (t - t0) / dauer), e = u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+        scrollTo({ top: y0 + d * e, behavior: "instant" });
+        if (u < 1) requestAnimationFrame(f); else setTimeout(() => (auto = false), 120);
+      });
+    }
+    const schub = dir => { if (auto) return true; if (!drin()) return false; const y = ziel(dir); if (y === null) return false; fahrZu(y); return true; };
+    let rad = 0, radZeit = 0;
+    addEventListener("wheel", e => {
+      if (e.ctrlKey || !drin()) return;
+      if (auto) return e.preventDefault();
+      const dir = Math.sign(e.deltaY); if (!dir || ziel(dir) === null) return;
+      e.preventDefault();
+      const t = performance.now(); if (t - radZeit > 250) rad = 0; radZeit = t; rad += e.deltaY;
+      if (Math.abs(rad) > 25) { rad = 0; schub(dir); }
+    }, { passive: false });
+    let fy = null, gefahren = false;
+    addEventListener("touchstart", e => { fy = drin() || auto ? e.touches[0].clientY : null; gefahren = false; }, { passive: true });
+    addEventListener("touchmove", e => {
+      if (fy === null || e.touches.length > 1) return;
+      const dy = fy - e.touches[0].clientY, dir = Math.sign(dy);
+      if (auto || gefahren) return e.preventDefault();
+      if (!dir || ziel(dir) === null) return;
+      e.preventDefault();
+      if (Math.abs(dy) > 14) { gefahren = true; schub(dir); }
+    }, { passive: false });
+    addEventListener("touchend", () => { fy = null; }, { passive: true });
+    addEventListener("keydown", e => {
+      if (e.target.closest && e.target.closest("input,textarea,select,[role=slider]")) return;
+      const dir = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (dir && document.documentElement.style.overflow !== "hidden" && schub(dir)) e.preventDefault();
+    });
     addEventListener("resize", () => { letztes = null; if (bereit) satz().start(weck); weck(); });
     if (sofort) satz().start(weck);
     else new IntersectionObserver((e, o) => {

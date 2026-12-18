@@ -16,11 +16,12 @@
   // Bildserie: lädt zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
   function serie(ordner, n, ziel) {
     const bild = Array(n).fill(null);
-    let gestartet = false;
+    let gestartet = false, pausiert = false, ruhend = 0, wieder = () => {};
     return {
       n,
+      pause() { pausiert = true; },
       start(fertig) {
-        if (gestartet) return;
+        if (gestartet) { if (pausiert) { pausiert = false; const r = ruhend; ruhend = 0; for (let j = 0; j < r; j++) wieder(); } return; }
         gestartet = true;
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
@@ -32,6 +33,7 @@
         let k = 0, erst = true;
         const hol = () => {
           if (k >= liste.length) return;
+          if (pausiert) { ruhend++; return; }   // anderes Haus geöffnet: dieses wartet
           const i = liste[k++], m = new Image();
           // Bild 0 lädt allein, erst danach sechs Bilder gleichzeitig
           const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
@@ -43,6 +45,7 @@
           if (window.BILD && !window.BILD[p]) return weiter();  // Vorschau in einer Datei: nur jedes zweite Bild
           m.src = window.BILD ? window.BILD[p] : BILDER + p + ".webp";
         };
+        wieder = hol;
         hol();
       },
       bei(i, weit = n) {
@@ -387,7 +390,9 @@
     rletzt = null; rbild.classList.remove("bereit");
     rc.getContext("2d").clearRect(0, 0, rc.width, rc.height);
     if (!jetzt.hat.tag && !jetzt.hat.abend) return;
-    satzvon(jetzt, licht).start(() => rzeichne(Math.round(rd.pos), rd.pos));
+    const neu = satzvon(jetzt, licht);
+    for (const s of Object.values(cache)) if (s !== neu) s.pause();
+    neu.start(() => rzeichne(Math.round(rd.pos), rd.pos));
   }
   function oeffne(id) {
     jetzt = nach[id];

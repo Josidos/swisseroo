@@ -231,3 +231,7 @@ main{overflow-x:clip}
 /* Intro: Bildrand weich in den Hintergrund auslaufen lassen */
 .intro canvas{-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 45%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 60% 55% at 50% 45%,#000 60%,transparent 100%)}
 @media (max-width:52rem){.vis{left:var(--rand);text-align:right}}
+
+/* Hausansicht: lange Titel trennen, Punkte erst mit dem Bild */
+.raum h2{hyphens:auto;overflow-wrap:break-word}
+.raumbild:not(.bereit) .info{visibility:hidden}

@@ -65,13 +65,11 @@
     x.globalAlpha = 1;
   }
 
-  // Zwischenbild: Nachbarbilder nach Bruchteil überblenden, damit nichts ruckelt
+  // Bild zur Position: das nächstgelegene ganze Bild
   function mischen(c, s, p, weit = 14) {
-    const a = Math.floor(p), f = p - a, m0 = s.bei(a, weit);
-    if (!m0) return null;
-    malen(c, m0);
-    const m1 = f > 0.03 ? s.bei(Math.min(s.n - 1, a + 1), 1) : null;
-    if (m1 && m1 !== m0) malen(c, m1, f);
+    // immer ein ganzes, scharfes Bild: Überblenden zweier Bilder wirkt verschwommen (Rückmeldung Joss 18.12.)
+    const m0 = s.bei(Math.round(p), weit);
+    if (m0) malen(c, m0);
     return m0;
   }
 
@@ -257,7 +255,7 @@
     x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh); x.globalAlpha = 1;
   }
   const kzeichne = (i, p = i) => {
-    const a = karte.bei(Math.floor(p)), b = weit.bei(Math.floor(p));
+    const a = karte.bei(Math.round(p)), b = weit.bei(Math.round(p));
     if (!a && !b) return;
     const sig = `${p.toFixed(2)}|${a && a.nr}|${b && b.nr}|${v.toFixed(3)}|${kc.clientWidth}x${kc.clientHeight}`;
     if (sig !== kletzt) {
@@ -266,7 +264,7 @@
       if (kc.width !== w || kc.height !== h) { kc.width = w; kc.height = h; } else kc.getContext("2d").clearRect(0, 0, w, h);
       const e = v * v * (3 - 2 * v), j = Math.floor(p), f = p - j;
       // eine Ebene mit Überblendung zum nächsten Bild
-      const ebene = (s, m, d, z) => { lagen(kc, m, d, z); const n = f > 0.03 ? s.bei(Math.min(59, j + 1), 1) : null; if (n && n !== m) lagen(kc, n, d * f, z); };
+      const ebene = (s, m, d, z) => lagen(kc, m, d, z);
       if (b && e > 0) ebene(weit, b, a ? Math.min(1, e * 1.6) : 1, 1 + 0.75 * (1 - e));
       if (a && e < 1) ebene(karte, a, b ? 1 - e : 1, 1 - 0.45 * e);
       kfeld.classList.add("bereit");

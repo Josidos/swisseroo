@@ -137,3 +137,9 @@ a.knopf{display:inline-block;text-decoration:none}
 .probier .knopf{margin:0;background:var(--tinte);color:#fff}
 .probier .knopf:hover{background:#322d45}
 @media(max-width:52rem){.probe,.probier{grid-template-columns:minmax(0,1fr)}.probewahl{grid-column:1}.probier .knopf{justify-self:start}}
+
+.referenz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2rem clamp(2rem,5vw,5rem);align-items:center;background:#041619;color:#f6f4f7}
+.referenz img{width:100%;height:auto;display:block;border-radius:3px}.referenz .ober{color:var(--glut);font-weight:600;margin-bottom:.6rem}
+.referenz h2{font-size:clamp(1.9rem,3.6vw,3rem)}.referenz p{margin-top:.8rem;max-width:34rem;color:#d9e2e4}
+.refknoepfe{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;margin-top:1.6rem!important}.refknoepfe a:not(.knopf){color:#f6f4f7}
+@media(max-width:52rem){.referenz{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4f7">
+  <meta name="description" content="Branding mit 3D-Logo von Swisseroo. Wir überarbeiten Ihr Logo, gestalten es in 3D und animieren es für Ihre Website und Social Media.">
+  <title>Branding mit 3D-Logo | Swisseroo</title>
+
+  <style>
+    @font-face {
+      font-family: Familjen;
+      src: url("/schrift/familjen-grotesk-latin.woff2") format("woff2");
+      font-weight: 400 700;
+      font-display: swap;
+    }
+
+    :root {
+      --tinte: #1b1826;
+      --beton: #e8e5ea;
+      --hell: #f6f4f7;
+      --holz: #a8481a;
+      --glut: #ffb37a;
+      --leise: #575263;
+      --linie: #c9c4cf;
+      --rand: clamp(1.15rem, 4.5vw, 4.5rem);
+      --abschnitt: clamp(3.5rem, 8vw, 7.5rem);
+      --breite: 82rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--hell);
+      color: var(--tinte);
+      font-family: Familjen, Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body,
+    h1,
+    h2,
+    p,
+    ul,
+    ol,
+    figure {
+      margin: 0;
+    }
+
+    body {
+      font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      line-height: 1.5;
+    }
+
+    ::selection {
+      background: var(--glut);
+      color: var(--tinte);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--holz);
+      outline-offset: 6px;
+    }
+
+    h1,
+    h2 {
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.045em;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: clamp(3.5rem, 10.5vw, 9rem);
+    }
+
+    h2 {
+      font-size: clamp(2.25rem, 5vw, 4.5rem);
+    }
+
+    .inhalt {
+      width: 100%;
+      max-width: calc(var(--breite) + 2 * var(--rand));
+      margin-inline: auto;
+      padding-inline: var(--rand);
+    }
+
+    .sprunglink {
+      position: absolute;
+      top: 1rem;
+      left: var(--rand);
+      z-index: 1;
+      padding: 0.75rem 1rem;
+      background: var(--hell);
+      color: var(--tinte);
+      transform: translateY(-200%);
+    }
+
+    .sprunglink:focus {
+      transform: translateY(0);
+    }
+
+    /* Kopf */
+
+    .kopfzeile {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      padding-block: 1.5rem;
+      border-bottom: 1px solid var(--linie);
+    }
+
+    .marke {
+      font-size: 1.625rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .angebot {
+      color: var(--leise);
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+
+    .einstieg {
+      padding-top: var(--abschnitt);
+      padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .akzent {
+      color: var(--holz);
+      white-space: nowrap;
+    }
+
+    .einleitung {
+      max-width: 33em;
+      margin-top: clamp(1.5rem, 3vw, 2.5rem);
+      color: var(--leise);
+      font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      text-wrap: pretty;
+    }
+
+    /* Platz für das spätere Video oder die Bildfolge */
+
+    .vorschau {
+      display: grid;
+      min-height: 14rem;
+      aspect-ratio: 16 / 9;
+      place-items: center;
+      padding: 1.5rem;
+      border: 1px solid var(--linie);
+      background: var(--beton);
+    }
+
+    .beispiel { display: block; aspect-ratio: auto; min-height: 0; padding: 0; background: #041619; border: 0; }
+    .beispiel canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    .vorschau.beispiel figcaption { padding: .9rem 0 0; background: var(--hell); color: var(--leise); display: block; }
+    .preis-fuss { margin-top: .6rem; color: var(--beton); font-size: 1rem; }
+    .marke { text-decoration: none; }
+    .angebot a { color: inherit; }
+    .vorschau figcaption {
+      display: grid;
+      justify-items: center;
+      gap: 1rem;
+      color: var(--leise);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .vorschau svg {
+      width: clamp(3rem, 6vw, 5rem);
+      height: auto;
+      color: var(--holz);
+    }
+
+    /* Leistungen */
+
+    .leistungen {
+      display: grid;
+      gap: clamp(2rem, 5vw, 5rem);
+      padding-block: var(--abschnitt);
+    }
+
+    .leistungsliste {
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--linie);
+    }
+
+    .leistungsliste li {
+      display: grid;
+      grid-template-columns: 1.5rem 1fr;
+      align-items: baseline;
+      gap: 0.875rem;
+      padding-block: 1.125rem;
+      border-bottom: 1px solid var(--linie);
+      font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+    }
+
+    .leistungsliste li::before {
+      content: "";
+      width: 1rem;
+      height: 0.55rem;
+      margin-left: 0.125rem;
+      border-bottom: 2px solid var(--holz);
+      border-left: 2px solid var(--holz);
+      transform: translateY(-0.2em) rotate(-45deg);
+    }
+
+    /* Ablauf */
+
+    .ablauf {
+      padding-block: var(--abschnitt);
+      background: var(--beton);
+    }
+
+    .schritte {
+      display: grid;
+      gap: 1.75rem;
+      margin-top: clamp(2.5rem, 5vw, 4.5rem);
+      padding: 0;
+      list-style: none;
+    }
+
+    .schritte li {
+      display: grid;
+      grid-template-columns: 3.5rem 1fr;
+      align-items: baseline;
+      gap: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--linie);
+    }
+
+    .nummer {
+      color: var(--holz);
+      font-size: 1.125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .schritt {
+      font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.035em;
+    }
+
+    /* Preis und Kontakt */
+
+    .abschluss {
+      padding-block: var(--abschnitt);
+      background: var(--tinte);
+      color: var(--hell);
+    }
+
+    .abschluss-inhalt {
+      display: grid;
+      justify-items: start;
+      align-items: end;
+      gap: 2.5rem;
+    }
+
+    .preis-titel {
+      margin-bottom: 0.875rem;
+      color: var(--glut);
+      font-size: 1.125rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .preis {
+      font-size: clamp(2.75rem, 7.5vw, 6.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .kontakt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.25rem;
+      min-height: 3.5rem;
+      max-width: 100%;
+      padding: 1rem 1.5rem;
+      border: 2px solid var(--glut);
+      border-radius: 100rem;
+      background: var(--glut);
+      color: var(--tinte);
+      font-size: 1.125rem;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .kontakt svg {
+      flex-shrink: 0;
+      width: 1.375rem;
+      height: 1.375rem;
+    }
+
+    .kontakt:hover {
+      border-color: var(--hell);
+      background: var(--hell);
+    }
+
+    .kontakt:focus-visible {
+      outline-color: var(--hell);
+    }
+
+    /* Grössere Bildschirme */
+
+    @media (min-width: 42rem) {
+      .kopfzeile {
+        padding-block: 2rem;
+      }
+
+      .schritte {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.5rem;
+      }
+
+      .schritte li {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        padding-top: 1.25rem;
+      }
+
+      .abschluss-inhalt {
+        grid-template-columns: 1fr auto;
+      }
+
+      .kontakt {
+        padding-inline: 2rem;
+      }
+    }
+
+    @media (min-width: 60rem) {
+      .leistungen {
+        grid-template-columns: 5fr 7fr;
+        align-items: start;
+      }
+
+      .schritte {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(1.5rem, 3vw, 3rem);
+      }
+    }
+
+    /* Bewegung nur bei entsprechender Systemeinstellung */
+
+    @media (prefers-reduced-motion: no-preference) {
+      .kontakt {
+        transition:
+          background-color 160ms ease,
+          border-color 160ms ease;
+      }
+
+      .kontakt svg {
+        transition: transform 160ms ease;
+      }
+
+      .kontakt:hover svg {
+        transform: translateX(0.2rem);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .kontakt,
+      .vorschau {
+        border: 2px solid currentColor;
+      }
+
+      .leistungsliste li::before {
+        border-color: currentColor;
+      }
+
+      a:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a class="sprunglink" href="#hauptinhalt">Zum Inhalt</a>
+
+  <header class="inhalt">
+    <div class="kopfzeile">
+      <a class="marke" href="/">swisseroo</a>
+      <p class="angebot">Branding mit 3D-Logo · <a href="/fr/branding/" hreflang="fr" lang="fr">Français</a></p>
+    </div>
+  </header>
+
+  <main id="hauptinhalt">
+    <div class="inhalt">
+      <section class="einstieg" aria-labelledby="titel">
+        <h1 id="titel">Ihr Logo, <span class="akzent">in 3D.</span></h1>
+        <p class="einleitung">
+          Wir zeichnen Ihr Logo nach, bauen es als 3D-Modell und lassen
+          es beim Laden Ihrer Website erscheinen.
+        </p>
+      </section>
+
+      <figure class="vorschau beispiel">
+        <canvas width="1280" height="720" role="img" aria-label="Beispiel: Das Logo von BBC Immo zeichnet sich als Licht und wird zu einem räumlichen Rahmen"></canvas>
+        <figcaption>Beispiel: <a href="/bbc-immo/">BBC Immo, Biel</a>. Das Logo spielt bei jedem Laden ihrer Website.</figcaption>
+      </figure>
+
+      <section class="leistungen" aria-labelledby="leistungen-titel">
+        <h2 id="leistungen-titel">Das ist dabei</h2>
+
+        <ul class="leistungsliste" role="list">
+          <li>Logo nachzeichnen oder überarbeiten</li>
+          <li>Farben und Schrift festlegen</li>
+          <li>Logo als 3D-Modell</li>
+          <li>Animation beim Laden der Website (rund 3 Sekunden)</li>
+          <li>Fassung für Social Media</li>
+          <li>Dateien für den Druck</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="ablauf" aria-labelledby="ablauf-titel">
+      <div class="inhalt">
+        <h2 id="ablauf-titel">So läuft es ab</h2>
+
+        <ol class="schritte" role="list">
+          <li>
+            <span class="nummer" aria-hidden="true">01</span>
+            <span class="schritt">Logo schicken</span>
+          </li>
+          <li>
+            <span class="nummer" aria-hidden="true">02</span>
+            <span class="schritt">Erstes Bild prüfen</span>
+          </li>
+          <li>
+            <span class="nummer" aria-hidden="true">03</span>
+            <span class="schritt">Animation freigeben</span>
+          </li>
+          <li>
+            <span class="nummer" aria-hidden="true">04</span>
+            <span class="schritt">Einbauen</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="abschluss" aria-labelledby="preis-titel">
+      <div class="inhalt abschluss-inhalt">
+        <div>
+          <h2 class="preis-titel" id="preis-titel">Preis</h2>
+          <p class="preis">CHF&nbsp;990</p>
+          <p class="preis-fuss">Swisseroo ist nicht mehrwertsteuerpflichtig, es kommt keine MWST dazu.</p>
+        </div>
+
+        <a class="kontakt" href="https://swisseroo.ch/#kontakt">
+          Kontakt aufnehmen
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 12H20M13 5L20 12 13 19"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+  </main>
+<script>
+(() => {
+  const c = document.querySelector(".beispiel canvas"), x = c.getContext("2d"), ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const nr = []; for (let i = 0; i < 72; i += 2) nr.push(i); nr.push(71);
+  const bild = []; let da = 0;
+  const zeig = m => { x.drawImage(m, 0, 0, c.width, c.height); };
+  const los = () => {
+    if (ruhig) return zeig(bild[bild.length - 1]);
+    let i = 0;
+    const tick = () => { zeig(bild[i]); i++; if (i < bild.length) setTimeout(tick, 72); else setTimeout(() => { i = 0; tick(); }, 2600); };
+    tick();
+  };
+  new IntersectionObserver((e, o) => {
+    if (!e[0].isIntersecting) return; o.disconnect();
+    nr.forEach((n, k) => { const m = new Image(); m.onload = () => { bild[k] = m; if (++da === nr.length) los(); }; m.onerror = () => { if (++da === nr.length && bild.filter(Boolean).length) { bild.splice(0, bild.length, ...bild.filter(Boolean)); los(); } }; m.src = "/bbc-immo/bilder/logo/" + String(n).padStart(3, "0") + ".webp"; });
+  }, { rootMargin: "300px" }).observe(c);
+})();
+</script>
+</body>
+</html>

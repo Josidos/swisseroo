@@ -31,3 +31,4 @@
 .referenz .knopf{background:#0f5257;color:#fff;border-radius:999px}
 .pause{position:absolute;z-index:3;right:var(--rand);bottom:calc(5.2rem + env(safe-area-inset-bottom));background:#0008;color:#fff;border:1px solid #fff6;border-radius:999px;padding:.5rem 1rem;min-height:44px;font-size:.85rem;cursor:pointer}
 @media(max-width:44rem){.pause{top:calc(var(--kopf) + 2.6rem + env(safe-area-inset-top));bottom:auto;left:var(--rand);right:auto}}
+.objektlink{display:flex;width:max-content;margin-top:.6rem}

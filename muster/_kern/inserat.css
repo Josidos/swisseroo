@@ -1,0 +1,28 @@
+.objektkopf{background:var(--dunkel);color:var(--auf-dunkel);padding:calc(var(--kopf) + clamp(1.5rem,5vw,3.5rem)) var(--rand) clamp(2.5rem,6vw,4rem)}
+.zurueck{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--leise-dunkel);font-size:.95rem}.zurueck:hover{text-decoration:underline}
+.objektkopf .art{color:var(--leise-dunkel);margin-top:1rem}
+.objektkopf h1{font-size:clamp(2.4rem,6.5vw,5.4rem);line-height:.98;margin:.3rem 0 clamp(1.6rem,4vw,2.6rem);max-width:16ch}
+.eck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem 1.6rem;border-top:1px solid #ffffff30;padding-top:1.2rem}
+.eck dt{font-size:.85rem;color:var(--leise-dunkel)}.eck dd{margin:.15rem 0 0;font-size:clamp(1.1rem,1.8vw,1.45rem);font-weight:600;font-stretch:105%}
+.eck div:first-child dd{color:#fff}
+.objektkopf .taten{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:clamp(1.6rem,4vw,2.4rem)}
+.objektkopf .knopf.leer{color:var(--auf-dunkel)}
+.klein{font-size:.85rem;margin-top:1rem}
+@media(max-width:52rem){.eck{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:30rem){.eck{grid-template-columns:repeat(2,minmax(0,1fr))}.objektkopf .knopf{flex:1 1 auto}}
+
+.karte-halt{left:var(--rand);right:auto;width:min(24rem,calc(100% - 2*var(--rand)));background:#f7f4f0f2;color:var(--tinte);border-radius:12px;padding:1.1rem 1.25rem 1.15rem;box-shadow:0 10px 34px #0005,0 2px 6px #0003}
+.karte-halt .nr{font-size:.8rem;color:var(--akzent);font-weight:600;letter-spacing:.02em;margin:0}
+.karte-halt h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:.15rem 0 .6rem}
+.karte-halt ul{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}
+.karte-halt li{display:flex;gap:.6rem;align-items:baseline;font-size:1rem;line-height:1.35}
+.karte-halt li::before{content:"";flex:none;width:.45rem;height:.45rem;border-radius:50%;background:var(--akzent);transform:translateY(-.1rem)}
+.wisch{position:absolute;z-index:2;left:0;right:0;bottom:calc(5.2rem + env(safe-area-inset-bottom));text-align:center;font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;pointer-events:none}
+.karte-halt~.wisch{bottom:auto;top:calc(var(--kopf) + .9rem + env(safe-area-inset-top));left:var(--rand);text-align:left;right:auto}
+@media(min-width:52rem){.karte-halt{bottom:clamp(3rem,9vh,5rem)}}
+
+.raeume td:last-child{text-align:right;white-space:nowrap}
+.lage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2rem clamp(2rem,7vw,7rem);align-items:start}
+.lage .gross{font-size:1.15rem;margin-top:1rem;max-width:28rem}.lage table{min-width:0}.lage td{text-align:right}
+@media(max-width:48rem){.lage{grid-template-columns:1fr}}
+.berater{display:flex;align-items:center;gap:1rem;margin-top:2rem}.berater svg{width:56px;height:56px}

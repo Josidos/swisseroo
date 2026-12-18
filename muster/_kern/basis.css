@@ -115,7 +115,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer strong{co
 .muster-blatt p{color:#41595c;font-size:.86rem}
 .muster-blatt .wege{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
 .muster-blatt .wege a{flex:1 1 auto;text-align:center;text-decoration:none;font-weight:600;border-radius:999px;padding:.65rem 1rem;box-shadow:inset 0 0 0 1.5px #0f5257;color:#0f5257}
-.muster-blatt .wege a:first-child{background:#0f5257;color:#fff}
+.muster-blatt .wege a.drei.drei{background:none;color:#0f5257;box-shadow:inset 0 0 0 1.5px #0f5257}.muster-blatt .wege a:first-child{background:#0f5257;color:#fff}
 .muster :focus-visible{outline:3px solid #0f5257;outline-offset:2px}
 
 /* Logo-Intro */

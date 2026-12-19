@@ -1,5 +1,5 @@
 @font-face{font-family:Archivo;src:url(schrift/archivo-latin.woff2) format("woff2");font-weight:400 800;font-stretch:62% 125%;font-display:swap}
-:root{--nacht:#0b2b2f;--petrol:#0f5257;--hell:#e6edec;--weiss:#f7faf9;--tinte:#0e2326;--leise:#41595c;--linie:#b5c7c6;--licht:#ffc98a;--rand:clamp(1.15rem,4.5vw,4.5rem)}
+:root{--schatten:#0b2b2f;--nacht:#0b2b2f;--petrol:#0f5257;--hell:#e6edec;--weiss:#f7faf9;--tinte:#0e2326;--leise:#41595c;--linie:#b5c7c6;--licht:#ffc98a;--rand:clamp(1.15rem,4.5vw,4.5rem)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--petrol) var(--hell)}
 body{font:400 1.0625rem/1.6 Archivo,system-ui,sans-serif;color:var(--tinte);background:var(--hell);-webkit-tap-highlight-color:transparent}
@@ -27,8 +27,8 @@ nav{display:flex;align-items:center;gap:clamp(.9rem,2.4vw,2.1rem)}nav a{text-dec
 .buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .buehne canvas,.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b2b2f99,transparent 20%,transparent 45%,#0b2b2fe6);pointer-events:none}
-.vis{position:absolute;z-index:2;right:var(--rand);top:calc(4.9rem + env(safe-area-inset-top));font-size:.9rem;text-shadow:0 1px .5rem #000a}
-.spruch{position:absolute;z-index:1;left:var(--rand);right:var(--rand);bottom:calc(clamp(2rem,7vh,4.5rem) + env(safe-area-inset-bottom));max-width:54rem}
+.vis{position:absolute;z-index:2;right:var(--rand);top:calc(4.9rem + env(safe-area-inset-top));font-size:.9rem;text-shadow:0 1px .5rem #0b2b2fa6;text-shadow:0 1px .5rem color-mix(in srgb,var(--schatten) 65%,transparent)}
+.spruch{position:absolute;z-index:1;left:var(--rand);right:var(--rand);bottom:calc(clamp(2rem,7vh,4.5rem) + env(safe-area-inset-bottom));bottom:calc(clamp(2rem,7svh,4.5rem) + env(safe-area-inset-bottom));max-width:54rem}
 .spruch h1{font-size:clamp(2.6rem,7.4vw,5.9rem);line-height:.96;letter-spacing:-.038em}
 .spruch h2{font-size:clamp(2.1rem,5vw,4.2rem)}
 .spruch p{margin-top:1rem;font-size:clamp(1.08rem,1.6vw,1.3rem);max-width:36rem}
@@ -57,7 +57,7 @@ nav{display:flex;align-items:center;gap:clamp(.9rem,2.4vw,2.1rem)}nav a{text-dec
 .licht{display:flex;border:1px solid #ffffff73;border-radius:4px;padding:3px}
 .licht button{font:inherit;color:inherit;background:none;border:0;border-radius:2px;padding:.6rem 1.3rem;min-height:44px;cursor:pointer}
 .licht button[aria-pressed=true]{background:#fff;color:var(--nacht)}
-.drehbild{position:relative;aspect-ratio:16/9;max-height:88vh;width:100%;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#14393d;overflow:hidden}
+.drehbild{position:relative;aspect-ratio:16/9;max-height:88vh;max-height:88svh;width:100%;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#14393d;overflow:hidden}
 .drehbild:active{cursor:grabbing}.drehbild:focus-visible{outline-offset:-6px}
 .drehbild canvas{position:absolute;inset:0;width:100%;height:100%}
 .drehleiste{position:absolute;left:50%;bottom:1.2rem;width:min(16rem,50%);transform:translateX(-50%);height:3px;background:#ffffff80}
@@ -67,7 +67,7 @@ nav{display:flex;align-items:center;gap:clamp(.9rem,2.4vw,2.1rem)}nav a{text-dec
 .projekte{background:var(--weiss)}
 .ptext p:last-child{max-width:34rem}
 .p1 .fenster{margin:0 calc(var(--rand)*-1);overflow:hidden}
-.p1 .fenster img{width:100%;max-height:100vh;object-fit:cover}
+.p1 .fenster img{width:100%;max-height:100vh;max-height:100svh;object-fit:cover}
 .p1 .ptext,.p3{display:grid;grid-template-columns:minmax(0,1.3fr) 8rem minmax(0,1fr);gap:.4rem 2rem;align-items:baseline;padding-top:1.5rem}
 .p1 .datum,.p3 .datum{margin:0}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
@@ -148,14 +148,14 @@ dialog.raum::backdrop{background:#04161a}
 .laedt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#cfe0df;animation:atmen 1.6s ease-in-out infinite alternate}
 .raumbild.bereit .laedt{display:none}@keyframes atmen{to{opacity:.35}}
 .raumbild .drehleiste{bottom:5.6rem}
-.info i{background:#fff;box-shadow:0 0 0 5px #ffffff40,0 2px 10px #0008;width:14px;height:14px;left:-7px;top:-7px}
-.info b{position:absolute;left:16px;top:-.85rem;white-space:nowrap;font-size:.95rem;font-weight:600;background:#f7faf9eb;color:var(--tinte);padding:.3rem .7rem;border-radius:3px;box-shadow:0 .4rem 1.2rem #0006}
+.info i{background:#fff;box-shadow:0 0 0 5px #ffffff40,0 2px 10px #0b2b2f99;box-shadow:0 0 0 5px #ffffff40,0 2px 10px color-mix(in srgb,var(--schatten) 60%,transparent);width:14px;height:14px;left:-7px;top:-7px}
+.info b{position:absolute;left:16px;top:-.85rem;white-space:nowrap;font-size:.95rem;font-weight:600;background:#f7faf9eb;color:var(--tinte);padding:.3rem .7rem;border-radius:3px;box-shadow:0 .4rem 1.2rem #0b2b2f80;box-shadow:0 .4rem 1.2rem color-mix(in srgb,var(--schatten) 45%,transparent)}
 .raumkopf{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:auto 1fr auto;align-items:start;gap:1rem 2rem;padding:calc(1rem + env(safe-area-inset-top)) var(--rand) 4rem;background:linear-gradient(#0b2b2fd9,#0b2b2f00);pointer-events:none}
 .raumkopf>*{pointer-events:auto}
 .zurueck{font:inherit;font-weight:600;color:var(--nacht);background:var(--licht);border:0;border-radius:3px;padding:.65rem 1.1rem;min-height:46px;cursor:pointer}
 .zurueck::before{content:"\2190  "}
 .raumtitel .status{color:var(--licht);font-weight:600;font-size:.95rem}
-.raumtitel h2{font-size:clamp(1.7rem,3.4vw,3rem);margin-top:.2rem;text-shadow:0 2px 1.2rem #0009}
+.raumtitel h2{font-size:clamp(1.7rem,3.4vw,3rem);margin-top:.2rem;text-shadow:0 2px 1.2rem #0b2b2fb3;text-shadow:0 2px 1.2rem color-mix(in srgb,var(--schatten) 60%,transparent)}
 .raum .licht{display:flex;border:1px solid #ffffff73;border-radius:4px;padding:3px;background:#0b2b2f99}
 .raum .licht button{font:inherit;color:inherit;background:none;border:0;border-radius:2px;padding:.55rem 1.1rem;min-height:42px;cursor:pointer}
 .raum .licht button[aria-pressed=true]{background:#fff;color:var(--nacht)}.raum .licht button[hidden]{display:none}.raum .licht:not(:has(button:not([hidden]))){display:none}
@@ -195,8 +195,8 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 @keyframes notaus{to{opacity:0;visibility:hidden}}
 .mitintro.intro-aus .intro{opacity:0;visibility:hidden;pointer-events:none}
 .intro canvas{position:absolute;inset:0;width:100%;height:100%}
-.intro .wort{position:absolute;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:800;font-stretch:125%;letter-spacing:.32em;text-indent:.32em;font-size:clamp(1.4rem,3.6vw,2.6rem);opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
-.intro .claim{position:absolute;left:0;right:0;bottom:calc(11vh - 2.4rem + env(safe-area-inset-bottom));text-align:center;color:#ffc98a;font-size:clamp(.95rem,1.6vw,1.15rem);opacity:0;transition:opacity .8s ease .35s}
+.intro .wort{position:absolute;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));bottom:calc(11svh + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:800;font-stretch:125%;letter-spacing:.32em;text-indent:.32em;font-size:clamp(1.4rem,3.6vw,2.6rem);opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
+.intro .claim{position:absolute;left:0;right:0;bottom:calc(11vh - 2.4rem + env(safe-area-inset-bottom));bottom:calc(11svh - 2.4rem + env(safe-area-inset-bottom));text-align:center;color:#ffc98a;font-size:clamp(.95rem,1.6vw,1.15rem);opacity:0;transition:opacity .8s ease .35s}
 .intro.fertig .wort{opacity:1;transform:none}.intro.fertig .claim{opacity:1}
 .intro .lade{position:absolute;left:50%;top:50%;width:min(14rem,40vw);height:2px;margin-left:max(-7rem,-20vw);background:#ffffff26;overflow:hidden}
 .intro .lade::after{content:"";position:absolute;inset:0;background:#ffc98a;transform:scaleX(var(--anteil,0));transform-origin:0 0;transition:transform .2s}
@@ -236,3 +236,13 @@ main{overflow-x:clip}
 .raum h2{hyphens:auto;overflow-wrap:break-word}
 .raumbild:not(.bereit) .info{visibility:hidden}
 .raum h2{overflow-wrap:anywhere}
+
+/* Regeln Joss (19.12.2026): Knopftext bricht nie um, bei wenig Platz eher kleinere Schrift */
+.knopf,.zurueck,.licht button,.raum .licht button,.liste button,.menue,.weiter,.zoom button,.raumfuss button,button{white-space:nowrap}
+/* Ausnahme: Listenzeilen mit Ort, Titel und Status sind Karten, kein Knopftext */
+.liste button{white-space:normal}.liste button b,.liste button span{white-space:normal}
+.knopf,.zurueck{font-size:clamp(.86rem,3.9vw,1rem)}
+.licht button,.raum .licht button{font-size:clamp(.86rem,3.9vw,1rem)}
+@media(max-width:26rem){.knopf{padding-inline:1.2rem}.licht button{padding-inline:.9rem}.raum .licht button{padding-inline:.8rem}}
+/* Hängende Anführungszeichen für das Zitat */
+blockquote{hanging-punctuation:first}

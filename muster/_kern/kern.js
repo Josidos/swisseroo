@@ -150,7 +150,16 @@
         // D1: nur Deckkraft, nie visibility (Screenreader sollen alle Sprüche finden); Gruppe: alle Sprüche blenden am Ende gemeinsam aus
         e.style.opacity = o * aus; e.style.transform = ruhig ? "" : `translateY(${(1 - o) * 18}px)`;
         e.style.pointerEvents = o * aus > 0.05 ? "" : "none";
-        if (bedien.has(e)) e.inert = o === 0;
+        if (bedien.has(e)) {
+          // inert wirft den Fokus auf body (h1 nach dem Intro, Link im Spruch): vorher auf die Bühne setzen; Tab geht von dort zum sichtbaren Spruch.
+          // Ring an der Bühne nur, wenn das bisherige Ziel einen zeigte (Link per Tab), nicht beim h1 nach dem Intro (data-still). Beim Verlassen tabindex wieder weg (sonst fokussiert ein Mausklick die Bühne)
+          const a = document.activeElement;
+          if (o === 0 && !e.inert && e.contains(a)) {
+            if (a.hasAttribute("data-still") || !a.matches(":focus-visible")) ort.dataset.still = "";
+            ort.tabIndex = -1; ort.addEventListener("blur", () => { delete ort.dataset.still; ort.removeAttribute("tabindex"); }, { once: true }); ort.focus({ preventScroll: true });
+          }
+          e.inert = o === 0;
+        }
       }
       if (ist !== soll) requestAnimationFrame(schritt); else laeuft = false;
     }

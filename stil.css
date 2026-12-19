@@ -169,9 +169,10 @@ a.knopf{display:inline-block;text-decoration:none}
 
 /* Logo-Intro: spielt bei jedem Laden, ein Tipp überspringt */
 .intro{display:none}
-.mitintro .intro{display:block;position:fixed;inset:0;z-index:20;background:#0a0915;cursor:pointer;transition:opacity .9s ease,visibility 0s linear .9s;animation:notaus .6s ease 11s forwards}
+.mitintro .intro{display:block;position:fixed;inset:0;z-index:20;background:#0a0915;cursor:pointer;transition:opacity .5s ease,visibility 0s linear .5s;animation:notaus .6s ease 11s forwards}
 @keyframes notaus{to{opacity:0;visibility:hidden}}
 .mitintro.intro-aus .intro{opacity:0;visibility:hidden;pointer-events:none}
+.mitintro.intro-aus .intro canvas{-webkit-mask-image:none;mask-image:none}
 .intro canvas{position:absolute;inset:0;width:100%;height:100%}
 .intro .wort{position:absolute;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));bottom:calc(11svh + env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font-weight:700;letter-spacing:.32em;text-indent:.32em;font-size:clamp(1.4rem,3.6vw,2.6rem);opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
 .intro .claim{position:absolute;left:1rem;right:1rem;bottom:calc(11vh - 2.6rem + env(safe-area-inset-bottom));bottom:calc(11svh - 2.6rem + env(safe-area-inset-bottom));margin:0;text-align:center;color:var(--glut);font-size:clamp(.95rem,1.6vw,1.15rem);opacity:0;transition:opacity .8s ease .35s}

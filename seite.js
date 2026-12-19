@@ -12,7 +12,10 @@
     const r = ziel && ziel.clientWidth ? [ziel.clientWidth, ziel.clientHeight] : [innerWidth, innerHeight];
     const q = Math.min(devicePixelRatio || 1, qmax), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
     const o = s < 0.9 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "low" } : {};   // fast Zielgrösse: nicht verkleinern
-    createImageBitmap(m, o).then(fertig, () => fertig(m));
+    // Entschlüsseln aus dem Blob läuft neben dem Hauptfaden (aus dem <img> blockiert es je Bild 35 bis 70 ms); die Datei kommt aus dem Cache. Schlägt fetch oder der Blob-Weg fehl: wie bisher aus dem <img>
+    const ausImg = () => createImageBitmap(m, o).then(fertig, () => fertig(m));
+    if (!window.fetch) return ausImg();
+    fetch(m.currentSrc || m.src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b, o)).then(fertig, ausImg);
   }
 
   // Speicherfenster überall (auch Safari ohne deviceMemory): lange Folgen halten nur das grobe Raster plus ein Fenster um die aktuelle Stelle.
@@ -25,9 +28,9 @@
   const freigabe = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { nachLoad = true; alle.forEach(x => x.anstossen()); }, { timeout: 1500 });
   if (document.readyState === "complete") freigabe(); else addEventListener("load", freigabe, { once: true });
   // Während aktiven Scrollens nichts nachladen oder dekodieren: erst nach 150 ms Ruhe
-  let scrollZeit = 0, scrollMerk = false; const beiScroll = [];
+  let scrollZeit = 0, scrollMerk = false, bewegt = false; const beiScroll = [];
   // ein einziger Scroll-Lauscher: merkt sich nur die Zeit, die Arbeit läuft einmal pro Bild in requestAnimationFrame
-  addEventListener("scroll", () => { scrollZeit = performance.now(); if (!scrollMerk) { scrollMerk = true; requestAnimationFrame(() => { scrollMerk = false; for (const f of beiScroll) f(); }); } }, { passive: true });
+  addEventListener("scroll", () => { scrollZeit = performance.now(); bewegt = true; if (!scrollMerk) { scrollMerk = true; requestAnimationFrame(() => { scrollMerk = false; for (const f of beiScroll) f(); }); } }, { passive: true });
   // erst nach 150 ms Scroll-Ruhe und im Leerlauf starten
   const spaeter = f => { const t = () => performance.now() - scrollZeit < 150 ? setTimeout(t, 160) : (window.requestIdleCallback || (g => setTimeout(g, 50)))(f, { timeout: 1500 }); t(); };
   const einmal = f => { let a = false; return () => { if (!a) { a = true; requestAnimationFrame(() => { a = false; f(); }); } }; };   // höchstens ein Malen pro Bild
@@ -82,7 +85,7 @@
       // Bild 0 lädt allein, erst danach sechs Bilder gleichzeitig
       // Fenster-Serien: ist das grobe Raster da, kommen die feinen Bilder nur noch zu zweit nach, damit das Scrollen nicht ruckelt
       if (fenster && !grobDa) grobDa = liste.every(i => !grob(i) || bild[i] || fehl.has(i));
-      const maximal = erst ? 1 : fenster && grobDa ? 2 : 6;
+      const maximal = erst ? 1 : fenster && grobDa ? 2 : bewegt ? 6 : 2;   // erst nach Wisch/Scrollen sechs gleichzeitig, sonst ruckelt der Seiteneinstieg
       while (g === gen && laufend < maximal) { const i = naechstes(); if (i === undefined) return; laden(i, g); }
     }
     Object.assign(s, {
@@ -259,17 +262,20 @@
     addEventListener("resize", () => {
       letztes = null;
       const s = satz(); (s === hoch ? quer : hoch).freigeben();   // die Serie, die nicht gebraucht wird, gibt ihren Speicher zurück
-      if (bereit) s.start(weck);
+      if (bereit && frei) s.start(weck);
       weck();
     });
     // Flugbilder erst nach dem Logo-Intro anfordern, damit das Intro schnell lädt
     const h0 = document.documentElement;
-    if (sofort) { if (h0.classList.contains("mitintro") && !h0.classList.contains("intro-aus")) addEventListener("intro-ende", () => satz().start(weck), { once: true }); else satz().start(weck); }
+    let frei = !(h0.classList.contains("mitintro") && !h0.classList.contains("intro-aus"));   // false, solange das Intro läuft
+    // Flugbilder erst nach der Überblendung des Intros laden (auch über resize und den Beobachter), sonst ruckelt sie auf dem Handy
+    if (!frei) addEventListener("intro-ende", () => setTimeout(() => { frei = true; if (bereit) satz().start(weck); }, 600), { once: true });
+    if (sofort) { if (frei) satz().start(weck); }
     else new IntersectionObserver((e, o) => {
       if (!e[0].isIntersecting) return;
       o.disconnect();
       bereit = true;
-      satz().start(weck);
+      if (frei) satz().start(weck);
     }, { rootMargin: "700px" }).observe(ort);
     weck();
   }

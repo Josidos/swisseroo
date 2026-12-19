@@ -286,7 +286,7 @@
     const el = $("#intro"), html = document.documentElement;
     if (!el || !html.classList.contains("mitintro")) return;
     // nur beim ersten Betreten in dieser Sitzung (Wunsch Joss: nicht jedes Mal überspringen müssen)
-    let schon = false; try { schon = sessionStorage.getItem("intro-gesehen") === "1"; sessionStorage.setItem("intro-gesehen", "1"); } catch (e) {}
+    let schon = false; try { schon = sessionStorage.getItem("bbc-intro-gesehen") === "1"; sessionStorage.setItem("bbc-intro-gesehen", "1"); } catch (e) {}
     if (ruhig || schon) { html.classList.add("intro-aus"); el.remove(); dispatchEvent(new Event("intro-ende")); return; }
     const hinten = [...document.querySelectorAll("header, main, footer")];
     html.style.overflow = "hidden"; for (const x of hinten) x.inert = true;

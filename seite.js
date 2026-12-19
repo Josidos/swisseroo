@@ -303,7 +303,8 @@
     const c = vfeld.querySelector("canvas"), vknoepfe = [...vfeld.closest("section").querySelectorAll("[data-variante]")], vpunkt = vfeld.querySelector(".drehleiste i");
     const n = +vfeld.dataset.n || 60, vsets = {};
     let art = vknoepfe[0].dataset.variante, pos = +vfeld.dataset.start || 0, zug = null, tempo = 0;
-    const satz = a => (vsets[a] ||= serie(a, n, c));
+    const quadrat = () => c.clientWidth / Math.max(1, c.clientHeight) < 1.3;   // Handy: quadratische Fläche, eigene Serie mit mittiger Uhr
+    const satz = a => { const s = quadrat() ? a + "-q" : a; return (vsets[s] ||= serie(s, n, c)); };
     const zeig = () => { const m = satz(art).bei(Math.round(pos) % n); if (m) malen(c, m); vpunkt.style.left = (pos / (n - 1)) * 100 + "%"; vfeld.setAttribute("aria-valuenow", Math.round(pos)); };
     const dreh = p => { pos = ((p % n) + n) % n; zeig(); };   // ganze Drehung, läuft ringsum
     new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); satz(art).start(zeig); } }, { rootMargin: "700px" }).observe(vfeld);

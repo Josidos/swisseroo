@@ -1,22 +1,29 @@
-﻿// PrÃ¼fskript fÃ¼r swisseroo.ch: startet einen lokalen statischen Server
-// (python -m http.server) und prÃ¼ft alle Seiten in drei Breiten.
+// Prüfskript für swisseroo.ch: startet einen lokalen statischen Server
+// (python3 -m http.server) und prüft alle Seiten in drei Breiten.
 // Aufruf: node .github/pruefung/pruefen.mjs   (aus dem Repository-Stamm)
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { existsSync, appendFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createServer } from 'node:net';
 
 const WURZEL = resolve(process.cwd());
-const PORT = Number(process.env.PRUEF_PORT || 8765);
+// Freien Port suchen, damit kein fremder Server auf einem festen Port stört.
+const freierPort = () => new Promise((ok, nein) => {
+  const t = createServer();
+  t.once('error', nein);
+  t.listen(0, '127.0.0.1', () => { const p = t.address().port; t.close(() => ok(p)); });
+});
+const PORT = Number(process.env.PRUEF_PORT) || await freierPort();
 const BASIS = `http://127.0.0.1:${PORT}`;
-const BREITEN = [320, 375, 1280];
+const BREITEN = [320, 375, 768, 1280];
 const EIGENE_HOSTS = new Set(['swisseroo.ch', 'www.swisseroo.ch', `127.0.0.1:${PORT}`]);
 
-// Deutsche Seiten; die Fassung in /fr/ wird danach automatisch ergÃ¤nzt.
+// Deutsche Seiten; die Fassung in /fr/ wird danach automatisch ergänzt.
 const DE = ['/', '/bbc-immo/', '/branding/',
   ...['makler', 'projekt', 'inserat', 'firma', 'uhren', 'kueche', 'auto'].map(n => `/muster/${n}/`)];
 
-// FranzÃ¶sische Fassung suchen: <pfad>fr/ oder /fr<pfad> (je nachdem, was im Repo liegt).
+// Französische Fassung suchen: <pfad>fr/ oder /fr<pfad> (je nachdem, was im Repo liegt).
 function frVon(p) {
   if (p === '/') return '/fr/';
   const kandidaten = [p + 'fr/', '/fr' + p];
@@ -30,15 +37,27 @@ for (const p of DE) {
   if (fr) SEITEN.push(fr); else fehlendeFr.push(p);
 }
 
-const zeilen = [];            // Tabellenzeilen fÃ¼r die Zusammenfassung
+const zeilen = [];            // Tabellenzeilen für die Zusammenfassung
 const probleme = [];          // alle Fehler, einzeln
 const linkCache = new Map();  // Ziel-URL -> Statuscode
 
 function melde(seite, breite, text) { probleme.push({ seite, breite, text }); }
 
 // Server starten und warten, bis er antwortet.
-const server = spawn('python', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'],
-  { cwd: WURZEL, stdio: 'ignore' });
+const PYTHON = process.platform === 'win32' ? 'python' : 'python3';
+let server;
+function starteServer() {
+  server = spawn(PYTHON, ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1'],
+    { cwd: WURZEL, stdio: 'ignore' });
+}
+starteServer();
+// Antwortet der Server nicht mehr, neu starten (der einfache Server stirbt gelegentlich).
+async function serverLebt() {
+  try { await fetch(BASIS + '/', { signal: AbortSignal.timeout(3000) }); return; } catch { /* tot */ }
+  try { server.kill(); } catch { /* egal */ }
+  starteServer();
+  await warteAufServer();
+}
 async function warteAufServer() {
   for (let i = 0; i < 50; i++) {
     try { const r = await fetch(BASIS + '/'); if (r.status) return; } catch { /* noch nicht bereit */ }
@@ -47,7 +66,7 @@ async function warteAufServer() {
   throw new Error('Lokaler Server startet nicht');
 }
 
-// ZugehÃ¶rige URL (gleiche Domain) zu lokaler URL umbauen; null = fremd/ignorieren.
+// Zugehörige URL (gleiche Domain) zu lokaler URL umbauen; null = fremd/ignorieren.
 function lokal(roh, seitenUrl) {
   if (!roh) return null;
   roh = roh.trim();
@@ -61,15 +80,36 @@ function lokal(roh, seitenUrl) {
 
 async function pruefeZiel(url) {
   if (linkCache.has(url)) return linkCache.get(url);
-  let status;
-  try { status = (await fetch(url, { redirect: 'follow' })).status; } catch { status = 0; }
-  linkCache.set(url, status);
+  let status = 0;
+  for (let versuch = 0; versuch < 2 && status !== 200; versuch++) {
+    try { status = (await fetch(url, { redirect: 'follow' })).status; } catch { status = 0; }
+  }
+  if (status === 200) linkCache.set(url, status);   // nur Erfolge merken
   return status;
 }
 
+const VORUEBERGEHEND = /ERR_CONNECTION|ERR_EMPTY_RESPONSE|Timeout|Laden fehlgeschlagen|crashed/;
+
+// Prüft eine Seite; bei Verbindungsproblemen des einfachen Servers einmal wiederholen.
 async function pruefeSeite(browser, pfad, breite) {
+  for (let versuch = 1; ; versuch++) {
+    const vorher = probleme.length;
+    await serverLebt();
+    let n;
+    try { n = await pruefeSeiteEinmal(browser, pfad, breite); }
+    catch (e) { melde(pfad, breite, 'Laden fehlgeschlagen: ' + e.message.split('\n')[0]); n = 1; }
+    const neu = probleme.slice(vorher);
+    if (versuch < 3 && neu.some(p => VORUEBERGEHEND.test(p.text))) {
+      probleme.length = vorher;   // erster Versuch verwerfen
+      continue;
+    }
+    return n;
+  }
+}
+
+async function pruefeSeiteEinmal(browser, pfad, breite) {
   const kontext = await browser.newContext({ viewport: { width: breite, height: 800 } });
-  // Intro Ã¼berspringen
+  // Intro überspringen
   await kontext.addInitScript(() => { try { sessionStorage.setItem('intro-gesehen', '1'); } catch {} });
   const seite = await kontext.newPage();
   const konsole = [];
@@ -87,7 +127,7 @@ async function pruefeSeite(browser, pfad, breite) {
     const breiten = await seite.evaluate(() => ({ s: document.documentElement.scrollWidth, b: document.body.scrollWidth, f: window.innerWidth }));
     if (Math.max(breiten.s, breiten.b) > breiten.f + 1) f(`Waagrechtes Scrollen (Inhalt ${Math.max(breiten.s, breiten.b)} px > Fenster ${breiten.f} px)`);
 
-    // KnÃ¶pfe einzeilig: HÃ¶he darf hÃ¶chstens 1,6 Zeilen betragen.
+    // Knöpfe einzeilig: Höhe darf höchstens 1,6 Zeilen betragen.
     const knoepfe = await seite.evaluate(() => {
       const sel = '.knopf, .knopf-hinein, button, [role="button"], a[class*="btn"], a[class*="knopf"]';
       const out = [];
@@ -95,16 +135,24 @@ async function pruefeSeite(browser, pfad, breite) {
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
         if (r.width === 0 || r.height === 0 || cs.visibility === 'hidden' || cs.display === 'none') continue;
-        const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.3;
-        const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-        const inhalt = r.height - pad;
-        if (inhalt > lh * 1.6) out.push((el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50));
+        const text = (el.textContent || '').trim().replace(/\s+/g, ' ');
+        // Nur kurze Beschriftungen gelten als Knopf; Karten mit viel Inhalt sind keine.
+        if (!text || text.length > 40) continue;
+        // Zeilen zählen: Textrechtecke mit deutlich verschiedener Oberkante.
+        const bereich = document.createRange();
+        bereich.selectNodeContents(el);
+        const oben = [];
+        for (const rc of bereich.getClientRects()) {
+          if (rc.width < 1 || rc.height < 1) continue;
+          if (!oben.some(o => Math.abs(o - rc.top) < rc.height * 0.6)) oben.push(rc.top);
+        }
+        if (oben.length > 1) out.push(text);
       }
       return out;
     });
-    for (const t of knoepfe) f(`Knopf mehrzeilig: Â«${t}Â»`);
+    for (const t of knoepfe) f(`Knopf mehrzeilig: «${t}»`);
 
-    // Meta-Angaben fÃ¼r Vorschau beim Teilen
+    // Meta-Angaben für Vorschau beim Teilen
     const meta = await seite.evaluate(() => {
       const g = n => (document.querySelector(`meta[property="${n}"]`)?.content || '').trim();
       return { t: g('og:title'), d: g('og:description'), i: g('og:image') };
@@ -146,7 +194,7 @@ async function pruefeSeite(browser, pfad, breite) {
 let exitCode = 0;
 try {
   await warteAufServer();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
   for (const pfad of SEITEN) {
     const zelle = [];
     for (const b of BREITEN) {
@@ -164,10 +212,10 @@ try {
 }
 
 // Zusammenfassung ausgeben (GitHub-Job-Summary, sonst Konsole)
-let md = '## SeitenprÃ¼fung swisseroo.ch\n\n';
-md += `Ergebnis: **${probleme.length === 0 ? 'bestanden' : probleme.length + ' Fehler'}** Â· ${SEITEN.length} Seiten Â· Breiten ${BREITEN.join(', ')} px Â· ${linkCache.size} Links und Bilder geprÃ¼ft\n\n`;
+let md = '## Seitenprüfung swisseroo.ch\n\n';
+md += `Ergebnis: **${probleme.length === 0 ? 'bestanden' : probleme.length + ' Fehler'}** · ${SEITEN.length} Seiten · Breiten ${BREITEN.join(', ')} px · ${linkCache.size} Links und Bilder geprüft\n\n`;
 md += `| Seite | ${BREITEN.join(' px | ')} px |\n|---|${BREITEN.map(() => '---').join('|')}|\n${zeilen.join('\n')}\n`;
-if (fehlendeFr.length) md += `\nHinweis: keine franzÃ¶sische Fassung gefunden fÃ¼r ${fehlendeFr.map(p => '`' + p + '`').join(', ')}.\n`;
+if (fehlendeFr.length) md += `\nHinweis: keine französische Fassung gefunden für ${fehlendeFr.map(p => '`' + p + '`').join(', ')}.\n`;
 if (probleme.length) {
   md += '\n### Fehler\n\n';
   for (const p of probleme) md += `- \`${p.seite}\` (${p.breite} px): ${p.text}\n`;

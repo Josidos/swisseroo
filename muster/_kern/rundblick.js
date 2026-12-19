@@ -44,7 +44,7 @@
   const plan = $(".rb-plan"), planBild = $(".rb-plan img"), punkte = $(".rb-punkte"), schnitt = $(".rb-schnitt"), wahl = $(".rb-wahl select");
   const pano = $(".rb-pano"), lw = $(".rb-pano canvas"), ersatz = $(".rb-ersatz"), laedt = $(".rb-laedt"), flugLw = $(".rb-flug");
   const kompass = $(".rb-kompass"), kegel = $(".rb-kegel"), grad = $(".rb-kompass span"), zu = $(".rb-zu");
-  let einheit = 0, raum = -1, ausloeser = null, herkunft = null, fliegt = false, abbruch = false, schliesst = false;
+  let einheit = 0, raum = -1, ausloeser = null, herkunft = null, fliegt = false, abbruch = false, schliesst = false, geoeffnet = 0;
 
   // ---------- Ebene 2: Schnitt mit Punkten ----------
   function zeigeEinheit(i) {
@@ -248,7 +248,7 @@
   // ---------- Öffnen, Schliessen, Fokus ----------
   async function oeffne(ei = 0, von = null) {
     ausloeser = von || document.activeElement;
-    ebene.hidden = false; document.documentElement.classList.add("rb-offen");
+    ebene.hidden = false; document.documentElement.classList.add("rb-offen"); geoeffnet = performance.now();
     pano.hidden = true; schnitt.hidden = false; zu.setAttribute("aria-label", T.hinaus); zeigeEinheit(ei);
     zu.focus({ preventScroll: true });
     if (herkunft) { schnitt.style.opacity = 0; await flug(true, EIN[ei]); }
@@ -260,10 +260,13 @@
     if (schliesst || ebene.hidden) return;
     schliesst = true; ladeNr++;
     if (!sofort && herkunft) { zumPlan(false); schnitt.style.opacity = 0; await flug(false, EIN[einheit]); schnitt.style.opacity = ""; }
+    abbruch = false;
     ebene.hidden = true; document.documentElement.classList.remove("rb-offen"); herkunft = null; schliesst = false;
     // Befund 3: nie ein verstecktes Element fokussieren
     if (!sofort && ausloeser && ausloeser.focus && ausloeser.isConnected && ausloeser.offsetParent !== null && !ausloeser.closest("[hidden]")) ausloeser.focus({ preventScroll: true });
   }
+  // Der Klick nach dem Antippen der Drehansicht trifft sonst die frisch geöffnete Ebene (z. B. einen Raumpunkt)
+  ebene.addEventListener("click", e => { if (performance.now() - geoeffnet < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && fliegt && !ebene.hidden) { e.preventDefault(); abbruch = true; } }, true);
   ebene.addEventListener("keydown", e => {
     if (e.key === "Escape" && fliegt) return;

@@ -222,7 +222,14 @@
     const bilder = $$("img[data-wert]", feld), knoepfe = $$("[data-wert]", feld.closest("section")).filter(k => k.tagName === "BUTTON");
     for (const k of knoepfe) k.addEventListener("click", () => {
       for (const j of knoepfe) j.setAttribute("aria-pressed", j === k);
-      for (const b of bilder) b.classList.toggle("an", b.dataset.wert === k.dataset.wert);
+      // W-004: neues Bild blendet über dem alten ein; das alte bleibt sichtbar, bis das neue deckt
+      const alt = bilder.find(b => b.classList.contains("an")), neu = bilder.find(b => b.dataset.wert === k.dataset.wert);
+      if (neu && neu !== alt) {
+        for (const b of bilder) if (b !== alt && b !== neu) b.classList.remove("an", "war");
+        if (alt) { alt.classList.remove("an"); alt.classList.add("war"); }
+        neu.classList.remove("war"); void neu.offsetWidth; neu.classList.add("an");
+        clearTimeout(feld.__weg); feld.__weg = setTimeout(() => { for (const b of bilder) b.classList.remove("war"); }, 800);
+      }
       document.dispatchEvent(new CustomEvent("variante", { detail: k.dataset.wert }));
     });
   }

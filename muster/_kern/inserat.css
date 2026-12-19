@@ -11,15 +11,15 @@
 @media(max-width:52rem){.eck{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:30rem){.eck{grid-template-columns:repeat(2,minmax(0,1fr))}.objektkopf .knopf{flex:1 1 auto}}
 
-.karte-halt{left:var(--rand);right:auto;width:min(24rem,calc(100% - 2*var(--rand)));background:#f7f4f0f2;color:var(--tinte);border-radius:12px;padding:1.1rem 1.25rem 1.15rem;box-shadow:0 10px 34px #0005,0 2px 6px #0003}
+.karte-halt{left:var(--rand);right:auto;width:min(24rem,calc(100% - 2*var(--rand)));background:#f7f4f0f2;color:var(--tinte);border-radius:12px;padding:1.1rem 1.25rem 1.15rem;box-shadow:0 10px 34px #0005,0 2px 6px #0003;box-shadow:0 10px 34px color-mix(in srgb,var(--schatten) 33%,transparent),0 2px 6px color-mix(in srgb,var(--schatten) 20%,transparent)}
 .karte-halt .nr{font-size:.8rem;color:var(--akzent);font-weight:600;letter-spacing:.02em;margin:0}
 .karte-halt h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:.15rem 0 .6rem}
 .karte-halt ul{list-style:none;padding:0;margin:0;display:grid;gap:.35rem}
 .karte-halt li{display:flex;gap:.6rem;align-items:baseline;font-size:1rem;line-height:1.35}
 .karte-halt li::before{content:"";flex:none;width:.45rem;height:.45rem;border-radius:50%;background:var(--akzent);transform:translateY(-.1rem)}
-.wisch{position:absolute;z-index:2;left:0;right:0;bottom:calc(5.2rem + env(safe-area-inset-bottom));text-align:center;font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;pointer-events:none}
+.wisch{position:absolute;z-index:2;left:0;right:0;bottom:calc(5.2rem + env(safe-area-inset-bottom));text-align:center;font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none}
 .karte-halt~.wisch{bottom:auto;top:calc(var(--kopf) + .9rem + env(safe-area-inset-top));left:var(--rand);text-align:left;right:auto}
-@media(min-width:52rem){.karte-halt{bottom:clamp(3rem,9vh,5rem)}}
+@media(min-width:52rem){.karte-halt{bottom:clamp(3rem,9vh,5rem);bottom:clamp(3rem,9svh,5rem)}}
 
 .raeume td:last-child{text-align:right;white-space:nowrap}
 .lage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2rem clamp(2rem,7vw,7rem);align-items:start}
@@ -37,3 +37,7 @@
 @media(max-width:52rem){.karte-halt{bottom:calc(7.6rem + env(safe-area-inset-bottom))}}
 @media(max-aspect-ratio:4/5){#rundgang .still{object-position:50% 40%}}
 @media(max-aspect-ratio:4/5) and (min-aspect-ratio:10/17){.karte-halt:not(.spaeter){top:calc(var(--kopf) + 3.6rem);bottom:auto}}
+
+/* M-006: Schild «Muster» im ersten Bildschirm oben, damit es die Eckdaten (Bezug «nach Vereinbarung») nicht verdeckt */
+.muster.wartet{top:calc(var(--kopf) + env(safe-area-inset-top) + .6rem);bottom:auto}
+.objektkopf>a:first-child{justify-self:start;width:fit-content}

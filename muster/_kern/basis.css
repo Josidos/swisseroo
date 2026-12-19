@@ -3,7 +3,7 @@
 @font-face{font-family:"Instrument Sans";src:url(schrift/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
 /* Jede Seite setzt ihre Farben und Schriften in :root (inhalt.py, "farben") */
 :root{--grund:#f4f1ec;--flaeche:#fff;--tinte:#1c1b19;--leise:#5b574f;--linie:#d6d0c4;--akzent:#a14a24;--auf-akzent:#fff;--dunkel:#141412;--auf-dunkel:#f4f1ec;--leise-dunkel:#c9c3b8;
---text:"Instrument Sans",system-ui,sans-serif;--titel:var(--text);--titel-gewicht:600;--titel-breite:100%;--titel-zug:-.03em;--rund:4px;--rand:clamp(1.15rem,4.5vw,4.5rem);--kopf:3.6rem}
+--text:"Instrument Sans",system-ui,sans-serif;--titel:var(--text);--titel-gewicht:600;--titel-breite:100%;--titel-zug:-.03em;--rund:4px;--rand:clamp(1.15rem,4.5vw,4.5rem);--kopf:3.6rem;--schatten:var(--dunkel)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scrollbar-color:var(--akzent) var(--grund);scroll-padding-top:calc(var(--kopf) + 1rem)}
@@ -32,13 +32,13 @@ button{font:inherit;color:inherit}
 .knopf.leer{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 
 /* Scroll-Flug */
-.flug{height:560vh;position:relative;background:var(--dunkel)}
+.flug{height:560vh;height:560svh;position:relative;background:var(--dunkel)}
 .buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .buehne canvas,.buehne .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .flug.bereit .still{visibility:hidden}
-.buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,transparent 22%,transparent 46%,#000c);pointer-events:none}
-.vis{position:absolute;z-index:2;right:var(--rand);top:calc(var(--kopf) + .9rem + env(safe-area-inset-top));font-size:.82rem;letter-spacing:.02em;color:#fff;text-shadow:0 1px .5rem #000b}
-.spruch{position:absolute;z-index:1;left:var(--rand);right:var(--rand);bottom:calc(clamp(5.2rem,11vh,6.5rem) + env(safe-area-inset-bottom));max-width:52rem}
+.buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#00000082 5%,#00000052 11%,#00000024 17%,transparent 22%,transparent 46%,#00000017 55%,#00000047 64%,#00000085 76%,#000000b0 88%,#000c);pointer-events:none}
+.vis{position:absolute;z-index:2;right:var(--rand);top:calc(var(--kopf) + .9rem + env(safe-area-inset-top));font-size:.82rem;letter-spacing:.02em;color:#fff;text-shadow:0 1px .5rem #000b;text-shadow:0 1px .5rem color-mix(in srgb,var(--schatten) 73%,transparent)}
+.spruch{position:absolute;z-index:1;left:var(--rand);right:var(--rand);bottom:calc(clamp(5.2rem,11vh,6.5rem) + env(safe-area-inset-bottom));bottom:calc(clamp(5.2rem,11svh,6.5rem) + env(safe-area-inset-bottom));max-width:52rem}
 .spruch h1{font-size:clamp(2.5rem,7.2vw,5.8rem);line-height:.97;letter-spacing:calc(var(--titel-zug) - .008em)}
 .spruch h2{font-size:clamp(2rem,5vw,4.1rem)}
 .spruch p{margin-top:1rem;font-size:clamp(1.06rem,1.6vw,1.28rem);max-width:34rem}
@@ -61,15 +61,15 @@ button{font:inherit;color:inherit}
 .bild .vis{top:auto;bottom:.7rem;right:.8rem}
 
 /* Drehansicht */
-.dreh{position:relative;aspect-ratio:var(--verh,16/9);width:100%;max-height:86vh;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--dreh-grund,var(--dunkel));overflow:hidden}
+.dreh{position:relative;aspect-ratio:var(--verh,16/9);width:100%;max-height:86vh;max-height:86svh;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--dreh-grund,var(--dunkel));overflow:hidden}
 .dreh:active{cursor:grabbing}.dreh canvas{position:absolute;inset:0;width:100%;height:100%}
 .dreh canvas:focus-visible{outline:3px solid var(--auf-dunkel);outline-offset:-6px}
 .dreh .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.dreh.bereit .still{visibility:hidden}
 .dreh .vis{top:.8rem;right:.9rem}
 @media(max-width:40rem){.dreh{aspect-ratio:var(--verh-handy,4/3)}}
 .drehleiste{position:absolute;left:50%;bottom:1.1rem;width:min(14rem,46%);transform:translateX(-50%);height:2px;background:#ffffff70;pointer-events:none}
-.drehleiste i{position:absolute;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;left:37%}
-.zieh{position:absolute;left:0;right:0;bottom:2.1rem;text-align:center;font-size:.85rem;color:#fff;text-shadow:0 1px .4rem #000a;pointer-events:none;transition:opacity .4s}
+.drehleiste i{position:absolute;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;box-shadow:0 1px 4px color-mix(in srgb,var(--schatten) 40%,transparent);left:37%}
+.zieh{position:absolute;left:0;right:0;bottom:2.1rem;text-align:center;font-size:.85rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .4s}
 .gezogen .zieh{opacity:0}
 
 /* Umschalter (Tag/Abend, Zifferblatt, Material) */
@@ -77,7 +77,7 @@ button{font:inherit;color:inherit}
 .schalter button{background:none;border:0;border-radius:var(--rund);padding:.55rem 1.1rem;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:.55rem}
 .schalter button[aria-pressed=true]{background:var(--tinte);color:var(--grund)}
 .dunkel .schalter button[aria-pressed=true]{background:var(--auf-dunkel);color:var(--dunkel)}
-.schalter i{width:1.1rem;height:1.1rem;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;flex:none}
+.schalter i{width:1.1rem;height:1.1rem;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--schatten) 20%,transparent);flex:none}
 
 /* Liste mit Linien */
 .zeilen{list-style:none;padding:0;border-top:1px solid var(--linie)}
@@ -103,8 +103,8 @@ footer{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;padding:2rem var(--rand) cal
 footer a{min-height:44px;display:inline-flex;align-items:center}footer strong{color:var(--tinte);font-weight:600}
 
 /* Hinweis «Musterseite von Swisseroo» */
-.muster{position:fixed;z-index:9;left:50%;bottom:calc(.8rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 1.6rem),30rem);font:500 .92rem/1.4 Archivo,system-ui,sans-serif;font-stretch:100%;letter-spacing:0;color:#0e2326;font-variant-numeric:tabular-nums}
-.muster-knopf{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#f7faf9;color:#0e2326;border:0;border-radius:999px;padding:.55rem .6rem .55rem 1rem;min-height:48px;cursor:pointer;box-shadow:0 6px 24px #0003,0 1px 3px #0002;text-align:left}
+.muster{--schatten:#06282b;position:fixed;z-index:9;left:50%;bottom:calc(.8rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 1.6rem),30rem);font:500 .92rem/1.4 Archivo,system-ui,sans-serif;font-stretch:100%;letter-spacing:0;color:#0e2326;font-variant-numeric:tabular-nums}
+.muster-knopf{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#f7faf9;color:#0e2326;border:0;border-radius:999px;padding:.55rem .6rem .55rem 1rem;min-height:48px;cursor:pointer;box-shadow:0 6px 24px #0003,0 1px 3px #0002;box-shadow:0 6px 24px color-mix(in srgb,var(--schatten) 20%,transparent),0 1px 3px color-mix(in srgb,var(--schatten) 13%,transparent);text-align:left}
 .muster-knopf{padding-right:3.4rem}
 .muster-zu{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;color:#41595c;cursor:pointer;display:grid;place-items:center}
 .muster-zu svg{width:16px;height:16px}.muster-zu:hover{background:#0f52571a}
@@ -112,11 +112,11 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer strong{co
 .muster-auf{display:none}
 .muster:is(.klein,.wartet){left:auto;right:.8rem;transform:none;width:auto}
 .muster:is(.klein,.wartet) .muster-knopf,.muster:is(.klein,.wartet) .muster-zu,.muster:is(.klein,.wartet) .muster-blatt{display:none}
-.muster:is(.klein,.wartet) .muster-auf{display:block;min-height:44px;padding:.5rem 1rem;border:0;border-radius:999px;background:#0f5257;color:#fff;font:600 .85rem/1 Archivo,system-ui,sans-serif;box-shadow:0 6px 20px #0003;cursor:pointer}
+.muster:is(.klein,.wartet) .muster-auf{display:block;min-height:44px;padding:.5rem 1rem;border:0;border-radius:999px;background:#0f5257;color:#fff;font:600 .85rem/1 Archivo,system-ui,sans-serif;box-shadow:0 6px 20px #0003;box-shadow:0 6px 20px color-mix(in srgb,var(--schatten) 20%,transparent);cursor:pointer}
 .muster-knopf b{font-weight:700}.muster-knopf span{display:block;font-size:.8rem;color:#41595c}
 .muster-knopf em{font-style:normal;flex:none;background:#0f5257;color:#fff;border-radius:999px;padding:.45rem .85rem;font-size:.85rem;font-weight:600}
 .muster-knopf[aria-expanded=true] em{background:#0e2326}
-.muster-blatt{position:absolute;left:0;right:0;bottom:calc(100% + .5rem);background:#f7faf9;border-radius:14px;padding:1.2rem 1.2rem 1.1rem;box-shadow:0 12px 40px #0004}
+.muster-blatt{position:absolute;left:0;right:0;bottom:calc(100% + .5rem);background:#f7faf9;border-radius:14px;padding:1.2rem 1.2rem 1.1rem;box-shadow:0 12px 40px #0004;box-shadow:0 12px 40px color-mix(in srgb,var(--schatten) 27%,transparent)}
 .muster-blatt h2{font:700 1.15rem/1.2 Archivo,system-ui,sans-serif;font-stretch:110%;letter-spacing:-.01em}
 .muster-blatt .preis{font-size:1.5rem;font-weight:700;font-stretch:112%;margin:.35rem 0 .6rem;color:#0f5257}
 .muster-blatt .einzeln{font-weight:600;color:#0e2326;margin:-.3rem 0 .5rem}.muster-blatt ul{padding-left:1.1rem;margin:.2rem 0 .9rem;color:#41595c}.muster-blatt li+li{margin-top:.2rem}
@@ -174,7 +174,7 @@ address{font-style:normal;display:grid;justify-items:start;gap:.35rem;margin-top
 @media(max-height:28rem){.spruch h1{font-size:clamp(1.8rem,5vw,2.6rem)}.spruch h2{font-size:clamp(1.6rem,4.4vw,2.3rem)}.spruch p{margin-top:.5rem;font-size:1rem}.spruch .taten{margin-top:.8rem}}
 /* ---------- Rundblick: Hineinschauen (Schnitt, Raumpunkte, 360°) ---------- */
 html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
-.rb{position:fixed;inset:0;z-index:20;background:#0d0e10;color:#f3f1ec;display:flex;flex-direction:column;font-family:var(--text)}
+.rb{--schatten:#000;position:fixed;inset:0;z-index:20;background:#0d0e10;color:#f3f1ec;display:flex;flex-direction:column;font-family:var(--text)}
 .rb-kopf{display:flex;align-items:center;gap:.8rem;padding:calc(.5rem + env(safe-area-inset-top)) var(--rand) .5rem;min-height:3.6rem}
 .rb-titel{font-weight:650;font-size:1rem;margin-right:auto}
 .rb-reiter{display:flex;border:1px solid #ffffff40;border-radius:999px;padding:3px;margin-right:auto}
@@ -183,12 +183,12 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-weg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rb-wahl select{min-height:44px;max-width:16rem;border-radius:999px;border:1px solid #ffffff40;background:#0d0e10;color:#f3f1ec;font:500 .88rem/1 var(--text);padding:0 2rem 0 .9rem}
 .rb-anfrage{min-height:44px;display:inline-flex;align-items:center;padding:0 1.1rem;border-radius:999px;background:#f3f1ec;color:#0d0e10;font:650 .88rem/1 var(--text);text-decoration:none;white-space:nowrap}
-.rb-kompass{position:absolute;left:var(--rand);top:2.4rem;display:flex;align-items:center;gap:.45rem;color:#fff;font:600 .85rem/1 var(--text);text-shadow:0 1px .4rem #000a;pointer-events:none}.rb-kompass svg{width:38px;height:38px;filter:drop-shadow(0 1px 3px #0008)}
-.rb-flug{position:fixed;inset:0;width:100vw;height:100vh;z-index:21;pointer-events:none}
+.rb-kompass{position:absolute;left:var(--rand);top:2.4rem;display:flex;align-items:center;gap:.45rem;color:#fff;font:600 .85rem/1 var(--text);text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none}.rb-kompass svg{width:38px;height:38px;filter:drop-shadow(0 1px 3px #0008)}
+.rb-flug{position:fixed;inset:0;width:100%;height:100vh;height:100svh;z-index:21;pointer-events:none}
 .rb-hl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.rb-schild{position:absolute;z-index:2;transform:translateX(-50%);min-height:44px;padding:.5rem .95rem;border:0;border-radius:999px;background:#f3f1ecf2;color:#0d0e10;font:500 .9rem/1.2 var(--text);box-shadow:0 6px 22px #0006;cursor:pointer;white-space:nowrap}
+.rb-schild{position:absolute;z-index:2;transform:translateX(-50%);min-height:44px;padding:.5rem .95rem;border:0;border-radius:999px;background:#f3f1ecf2;color:#0d0e10;font:500 .9rem/1.2 var(--text);box-shadow:0 6px 22px #0006;box-shadow:0 6px 22px color-mix(in srgb,var(--schatten) 40%,transparent);cursor:pointer;white-space:nowrap}
 .rb-schild span{margin-left:.2rem;font-weight:700}
-.rb-antippen{position:absolute;z-index:1;left:.9rem;bottom:.8rem;font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;pointer-events:none;transition:opacity .3s}
+.rb-antippen{position:absolute;z-index:1;left:.9rem;bottom:.8rem;font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .3s}
 .rb-ueber .rb-antippen{opacity:0}
 .rb-zu{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1a;color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}.rb-zu svg{width:20px;height:20px}
 .rb button:focus-visible,.rb canvas:focus-visible,.rb-ersatz:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
@@ -198,24 +198,43 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-plan .vis{position:absolute;top:.5rem;right:.6rem}
 .rb-tipp{margin-top:.8rem;font-size:.92rem;color:#c9c5bd;text-align:center}
 .rb-punkt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.3rem;background:none;border:0;color:#fff;cursor:pointer;min-width:44px;min-height:44px;padding:0}
-.rb-punkt i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #ffffff40,0 2px 10px #0008;transition:transform .2s}
+.rb-punkt i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #ffffff40,0 2px 10px #0008;box-shadow:0 0 0 6px #ffffff40,0 2px 10px color-mix(in srgb,var(--schatten) 53%,transparent);transition:transform .2s}
 .rb-punkt span{font:600 .82rem/1.2 var(--text);background:#0d0e10d9;padding:.25rem .55rem;border-radius:999px;white-space:nowrap}
 .rb-punkt:hover i,.rb-punkt:focus-visible i{transform:scale(1.18)}
 @media(prefers-reduced-motion:no-preference){.rb-punkt i{animation:rb-puls 2.4s ease-in-out infinite}}
-@keyframes rb-puls{50%{box-shadow:0 0 0 11px #ffffff1f,0 2px 10px #0008}}
+@keyframes rb-puls{50%{box-shadow:0 0 0 11px #ffffff1f,0 2px 10px #0008;box-shadow:0 0 0 11px #ffffff1f,0 2px 10px color-mix(in srgb,var(--schatten) 53%,transparent)}}
 .rb-pano{position:relative;flex:1;min-height:0}
 .rb-pano canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;display:block}
 .rb-pano canvas:active{cursor:grabbing}
 .rb-ersatz{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden}.rb-ersatz img{height:100%;width:auto;max-width:none;display:block}
 .rb-pano .vis{position:absolute;top:.6rem;right:var(--rand)}
 .rb-laedt{position:absolute;inset:auto 0 50%;text-align:center;color:#c9c5bd}
-.rb-hinweis{position:absolute;top:.6rem;left:var(--rand);font-size:.85rem;color:#fff;text-shadow:0 1px .4rem #000a;transition:opacity .4s}
+.rb-hinweis{position:absolute;top:.6rem;left:var(--rand);font-size:.85rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);transition:opacity .4s}
 .rb-bewegt .rb-hinweis{opacity:0}
 .rb-unten{position:absolute;left:0;right:0;bottom:calc(4.2rem + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:.6rem;padding:0 var(--rand);pointer-events:none}
 .rb-unten>*{pointer-events:auto}
-.rb-vor,.rb-nach{width:48px;height:48px;border-radius:50%;border:0;background:#f3f1ecf2;color:#0d0e10;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 18px #0006}.rb-vor svg,.rb-nach svg{width:22px;height:22px}
-.rb-karte{background:#f3f1ecf2;color:#0d0e10;border-radius:12px;padding:.75rem 1.1rem;min-width:0;width:min(24rem,100%);box-shadow:0 8px 30px #0006}
+.rb-vor,.rb-nach{width:48px;height:48px;border-radius:50%;border:0;background:#f3f1ecf2;color:#0d0e10;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 18px #0006;box-shadow:0 4px 18px color-mix(in srgb,var(--schatten) 40%,transparent)}.rb-vor svg,.rb-nach svg{width:22px;height:22px}
+.rb-karte{background:#f3f1ecf2;color:#0d0e10;border-radius:12px;padding:.75rem 1.1rem;min-width:0;width:min(24rem,100%);box-shadow:0 8px 30px #0006;box-shadow:0 8px 30px color-mix(in srgb,var(--schatten) 40%,transparent)}
 .rb-wo{font-size:.78rem;color:#5b5750;margin:0}.rb-karte h2{font-size:1.3rem;margin:.1rem 0 .2rem;line-height:1.15}.rb-fakten{font-size:.92rem;margin:0;color:#2b2925}
 .rb-zurueck{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(.8rem + env(safe-area-inset-bottom));min-height:44px;padding:0 1.3rem;border-radius:999px;border:1px solid #ffffff59;background:#0d0e10cc;color:#f3f1ec;font:600 .9rem/1 var(--text);cursor:pointer}
 .knopf-hinein{display:inline-flex;align-items:center;gap:.55rem}.knopf-hinein svg{width:20px;height:20px}
 @media(max-width:52rem){.rb-plan{width:min(100%,calc((100vh - 14.5rem) * var(--a,1.7778)));width:min(100%,calc((100svh - 14.5rem) * var(--a,1.7778)))}.rb-kopf{flex-wrap:wrap;row-gap:.5rem}.rb-reiter{order:1}.rb-zu{order:2;margin-left:auto}.rb-wahl{order:3;flex:1 1 9rem}.rb-wahl select{width:100%;max-width:none}.rb-anfrage{order:4}.rb-reiter button{padding:0 .8rem}.rb-titel{order:1}}
+
+/* Regeln Joss (19.12.2026): Knopftext bricht nie um, eher kleinere Schrift */
+.knopf,button,.muster-blatt .wege a,.rb-anfrage{white-space:nowrap}
+/* Ausnahme: ganze Zeilen als Schaltfläche (Einheitenliste), Inhalt ist kein Knopftext */
+.einheiten button{white-space:normal}
+.knopf{font-size:clamp(.86rem,3.9vw,1rem)}
+/* Hängende Anführungszeichen: CSS, wo unterstützt, sonst negativer Einzug (Klasse .haengt setzt bauen.py) */
+p,li,blockquote,h1,h2,h3,figcaption{hanging-punctuation:first allow-end}
+blockquote{quotes:"«" "»" "‹" "›"}
+blockquote::before{content:open-quote}blockquote::after{content:close-quote}
+@supports not (hanging-punctuation:first){blockquote::before{margin-left:-.5em;display:inline-block;width:.5em}.haengt{text-indent:-.5em}}
+:lang(fr) blockquote{quotes:"«\202F" "\202F»" "‹\202F" "\202F›"}
+@supports not (hanging-punctuation:first){:lang(fr) blockquote::before{margin-left:-.75em;width:.75em}}
+
+@media(max-width:52rem) and (orientation:landscape){.rb-zu{order:5;margin-left:0}}
+
+/* Querformat Handy: Spruch lässt rechts Platz für das Schild «Muster» */
+@media(max-height:28rem){.spruch{right:calc(var(--rand) + 6rem)}}
+.muster-blatt .recht{margin-top:.7rem;font-size:.8rem}.muster-blatt .recht a{color:#41595c;display:inline-flex;align-items:center;min-height:44px}

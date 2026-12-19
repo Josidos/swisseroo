@@ -16,7 +16,9 @@ h2{font-size:clamp(2.1rem,5vw,4.1rem)}
 h3{font-size:clamp(1.45rem,2.5vw,2.15rem);line-height:1.12;letter-spacing:-.02em}
 p{text-wrap:pretty}a{color:inherit;text-underline-offset:.25em}img{display:block;max-width:100%;height:auto}
 :focus-visible{outline:3px solid var(--petrol);outline-offset:3px}
-.flug :focus-visible,.drehen :focus-visible,.kontakt :focus-visible,header:not(.fest) :focus-visible{outline-color:var(--licht)}
+.flug :focus-visible,.welt :focus-visible,dialog.raum :focus-visible,footer :focus-visible,.drehen :focus-visible,.kontakt :focus-visible,header:not(.fest) :focus-visible{outline-color:var(--licht)}
+/* Über wechselndem Bild: heller Ring mit dunklem Saum innen und aussen */
+.flug :focus-visible,.zoom button:focus-visible,.zurueck:focus-visible,header:not(.fest) :focus-visible{box-shadow:0 0 0 8px #0b2b2f}
 .sprung{position:absolute;left:-99rem}.sprung:focus{left:1rem;top:1rem;z-index:9;background:var(--weiss);padding:.7rem 1rem}
 section[id]{scroll-margin-top:-4.5rem}   /* Abschnitte landen bündig unter der Kopfzeile wie bisher */
 
@@ -140,7 +142,7 @@ html:not(.js) .weltkopf p{display:none}   /* «tippen Sie auf ein Haus» gilt nu
 .weltkopf h2{font-size:clamp(2.8rem,8vw,6rem);line-height:.95}.weltkopf p{font-size:1.15rem;color:#cfe0df}
 .karte,.raumbild{position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .karte{height:min(100svh,56.25vw);background:#071f22}
-.karte:active,.raumbild:active{cursor:grabbing}.karte:focus-visible,.raumbild:focus-visible{outline:3px solid var(--licht);outline-offset:-6px}
+.karte:active,.raumbild:active{cursor:grabbing}.karte:focus-visible,.raumbild:focus-visible{outline:3px solid var(--licht);outline-offset:-6px}.karte canvas:focus-visible,.raumbild canvas:focus-visible{outline:3px solid var(--licht);outline-offset:-6px;box-shadow:inset 0 0 0 10px #0b2b2f}
 .karte canvas,.karte .still,.raumbild canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .karte.bereit .still{visibility:hidden}
 .orte,.infos{position:absolute;inset:0;pointer-events:none}

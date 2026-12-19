@@ -35,7 +35,7 @@ nav{display:flex;align-items:center;gap:clamp(.9rem,2.4vw,2.1rem)}nav a{text-dec
 .flug{position:relative;background:var(--nacht)}
 .js .flug{height:640vh;height:640svh}   /* Flughöhe nur mit JavaScript, sonst bleibt der Abschnitt normal hoch */
 .buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
-.buehne canvas,.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.buehne canvas,img.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b2b2f99,transparent 20%,transparent 45%,#0b2b2fe6);pointer-events:none}
 .vis{position:absolute;z-index:2;right:var(--rand);top:calc(4.9rem + env(safe-area-inset-top));font-size:.9rem;text-shadow:0 1px .5rem #0b2b2fa6;text-shadow:0 1px .5rem color-mix(in srgb,var(--schatten) 65%,transparent)}
 .spruch{position:absolute;z-index:1;left:var(--rand);right:var(--rand);bottom:calc(clamp(2rem,7vh,4.5rem) + env(safe-area-inset-bottom));bottom:calc(clamp(2rem,7svh,4.5rem) + env(safe-area-inset-bottom));max-width:54rem}
@@ -143,8 +143,8 @@ html:not(.js) .weltkopf p{display:none}   /* «tippen Sie auf ein Haus» gilt nu
 .karte,.raumbild{position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .karte{height:min(100svh,56.25vw);background:#071f22}
 .karte:active,.raumbild:active{cursor:grabbing}.karte:focus-visible,.raumbild:focus-visible{outline:3px solid var(--licht);outline-offset:-6px}.karte canvas:focus-visible,.raumbild canvas:focus-visible{outline:3px solid var(--licht);outline-offset:-6px;box-shadow:inset 0 0 0 10px #0b2b2f}
-.karte canvas,.karte .still,.raumbild canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.karte.bereit .still{visibility:hidden}
+.karte canvas,.karte img.still,.raumbild canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.karte.bereit img.still{visibility:hidden}
 .orte,.infos{position:absolute;inset:0;pointer-events:none}
 .ort,.info{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:none;pointer-events:auto;cursor:pointer;will-change:transform}
 .ort[hidden],.info[hidden]{display:none}
@@ -212,6 +212,7 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 .raum.ohne .raumfakten{position:absolute;width:auto;height:auto;clip-path:none;left:var(--rand);right:var(--rand);top:52%;list-style:none;padding:0;display:grid;justify-items:center;gap:.4rem;font-size:1.15rem}
 @media(max-width:52rem){.raum.ohne .raumfakten{position:static;justify-items:stretch;padding:1.2rem var(--rand) 0}.raum.ohne .ohne{top:40%}}
 
+.ort:not(.still){z-index:1}   /* beschriftete Punkte liegen über der 44-px-Trefferfläche verdeckter Nachbarn */
 .ort.still b,.ort.still span{display:none}.ort.still:hover b,.ort.still:focus-visible b{display:block}
 
 .zoom{position:absolute;right:var(--rand);top:1.2rem;display:grid;gap:.4rem;z-index:2}
@@ -221,9 +222,10 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 
 /* ---------- Logo-Intro beim Laden ---------- */
 .intro{display:none}
-.mitintro .intro{display:block;position:fixed;inset:0;z-index:20;background:#041e22;cursor:pointer;transition:opacity .9s ease,visibility 0s linear .9s;animation:notaus .6s ease 11s forwards}
+.mitintro .intro{display:block;position:fixed;inset:0;z-index:20;background:#041e22;cursor:pointer;transition:opacity .5s ease,visibility 0s linear .5s;animation:notaus .6s ease 11s forwards}
 @keyframes notaus{to{opacity:0;visibility:hidden}}
 .mitintro.intro-aus .intro{opacity:0;visibility:hidden;pointer-events:none}
+.mitintro.intro-aus .intro canvas{-webkit-mask-image:none;mask-image:none}
 .intro canvas{position:absolute;inset:0;width:100%;height:100%}
 .intro .wort{position:absolute;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));bottom:calc(11svh + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:800;font-stretch:125%;letter-spacing:.32em;text-indent:.32em;font-size:clamp(1.4rem,3.6vw,2.6rem);opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
 .intro .claim{position:absolute;left:0;right:0;bottom:calc(11vh - 2.4rem + env(safe-area-inset-bottom));bottom:calc(11svh - 2.4rem + env(safe-area-inset-bottom));text-align:center;color:#ffc98a;font-size:clamp(.95rem,1.6vw,1.15rem);opacity:0;transition:opacity .8s ease .35s}

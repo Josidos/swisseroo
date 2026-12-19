@@ -12,7 +12,10 @@
     const r = ziel && ziel.clientWidth ? [ziel.clientWidth, ziel.clientHeight] : [innerWidth, innerHeight];
     const q = Math.min(devicePixelRatio || 1, qmax), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
     const o = s < 0.9 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "low" } : {};   // fast Zielgrösse: nicht verkleinern
-    createImageBitmap(m, o).then(fertig, () => fertig(m));
+    // Entschlüsseln aus dem Blob läuft neben dem Hauptfaden (aus dem <img> blockiert es je Bild 35 bis 70 ms); die Datei kommt aus dem Cache. Schlägt fetch oder der Blob-Weg fehl: wie bisher aus dem <img>
+    const ausImg = () => createImageBitmap(m, o).then(fertig, () => fertig(m));
+    if (!window.fetch) return ausImg();
+    fetch(m.currentSrc || m.src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b, o)).then(fertig, ausImg);
   }
 
   // Speicherfenster überall (auch Safari ohne deviceMemory): lange Folgen halten nur das grobe Raster plus ein Fenster um die aktuelle Stelle.
@@ -25,9 +28,9 @@
   const freigabe = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { nachLoad = true; alle.forEach(x => x.anstossen()); }, { timeout: 1500 });
   if (document.readyState === "complete") freigabe(); else addEventListener("load", freigabe, { once: true });
   // Während aktiven Scrollens nichts nachladen oder dekodieren: erst nach 150 ms Ruhe
-  let scrollZeit = 0, scrollMerk = false; const beiScroll = [];
+  let scrollZeit = 0, scrollMerk = false, bewegt = false; const beiScroll = [];
   // ein einziger Scroll-Lauscher: merkt sich nur die Zeit, die Arbeit läuft einmal pro Bild in requestAnimationFrame
-  addEventListener("scroll", () => { scrollZeit = performance.now(); if (!scrollMerk) { scrollMerk = true; requestAnimationFrame(() => { scrollMerk = false; for (const f of beiScroll) f(); }); } }, { passive: true });
+  addEventListener("scroll", () => { scrollZeit = performance.now(); bewegt = true; if (!scrollMerk) { scrollMerk = true; requestAnimationFrame(() => { scrollMerk = false; for (const f of beiScroll) f(); }); } }, { passive: true });
   // erst nach 150 ms Scroll-Ruhe und im Leerlauf starten
   const spaeter = f => { const t = () => performance.now() - scrollZeit < 150 ? setTimeout(t, 160) : (window.requestIdleCallback || (g => setTimeout(g, 50)))(f, { timeout: 1500 }); t(); };
   const einmal = f => { let a = false; return () => { if (!a) { a = true; requestAnimationFrame(() => { a = false; f(); }); } }; };   // höchstens ein Malen pro Bild
@@ -35,7 +38,11 @@
   // Bildserie: lädt zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
   // fenster=true (lange Folgen): dauerhaft nur jedes 8. Bild plus ±RADIUS Bilder um die Stelle, an der man gerade ist.
   // Alles andere wird mit close() freigegeben und kommt wieder, sobald man hinscrollt.
+  // Handy-Serien 800x450 (F-006): nur wenn die Leinwand höchstens 800 Bildpunkte breit gezeichnet wird, also gleich scharf, aber 4-mal weniger zu dekodieren
+  const KLEIN = /^(dreh-(tag|abend)|karte|karteweit|(daederiz|postgasse|sonnenblick|orpund|lausanne|evilard|angebaut)-(tag|abend))$/;
+  const klein = (ordner, ziel, qmax) => KLEIN.test(ordner) && !window.BILD && ziel && ziel.clientWidth > 0 && (q => Math.max(ziel.clientWidth * q / 800, ziel.clientHeight * q / 450) <= 1)(Math.min(devicePixelRatio || 1, qmax));   // wie vorbereiten(): klein/ nur, wenn 800x450 für Breite UND Höhe reicht
   function serie(ordner, n, ziel, fenster = false, qmax = 1) {
+    let quelle = BILDER;
     const bild = Array(n).fill(null), laedt = new Set(), fehl = new Set(), sperre = new Map();   // sperre: Bild -> {n Versuche, bis Zeitpunkt}: Wiederholung wartet ohne Ladeplatz
     let warte = 0, grobDa = false, gen = 0, gestartet = false, erst = true, laufend = 0, liste = [], mitte = 0, merk = -99, fertigFn = () => {}, uhr = 0, gemeldet = false;
     const grob = i => i % RASTER === 0 || i === n - 1;
@@ -74,7 +81,7 @@
         if (g === gen) { fehl.add(i); erst = false; pumpe(); }
       };
       const p = ordner + "/" + String(i).padStart(3, "0");
-      m.src = window.BILD ? window.BILD[p] : BILDER + p + ".webp" + (sperre.has(i) ? "?w=" + sperre.get(i).n : "");
+      m.src = window.BILD ? window.BILD[p] : quelle + p + ".webp" + (sperre.has(i) ? "?w=" + sperre.get(i).n : "");
     }
     function pumpe() {
       if (!gestartet) return;
@@ -84,13 +91,14 @@
       // Bild 0 lädt allein, erst danach sechs Bilder gleichzeitig
       // Fenster-Serien: ist das grobe Raster da, kommen die feinen Bilder nur noch zu zweit nach, damit das Scrollen nicht ruckelt
       if (fenster && !grobDa) grobDa = liste.every(i => !grob(i) || bild[i] || fehl.has(i));
-      const maximal = erst ? 1 : fenster && grobDa ? 2 : 6;
+      const maximal = erst ? 1 : fenster && grobDa ? 2 : bewegt ? 6 : 2;   // erst nach Wisch/Scrollen sechs gleichzeitig, sonst ruckelt der Seiteneinstieg
       while (g === gen && laufend < maximal) { const i = naechstes(); if (i === undefined) return; laden(i, g); }
     }
     Object.assign(s, {
       start(fertig) {
         if (gestartet) return;
         gestartet = true; if (fertig) fertigFn = fertig;
+        if (!bild.some(Boolean)) quelle = klein(ordner, ziel, qmax) ? BILDER.replace(/bilder\/$/, "klein/") : BILDER;
         const folge = [0, n - 1];
         for (const st of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += st) if (!folge.includes(i)) folge.push(i);
         // lange Serien auf dem Handy und bei Datensparen nur jedes zweite Bild, das Überblenden füllt die Lücke
@@ -267,17 +275,20 @@
     addEventListener("resize", () => {
       letztes = null;
       const s = satz(); (s === hoch ? quer : hoch).freigeben();   // die Serie, die nicht gebraucht wird, gibt ihren Speicher zurück
-      if (bereit) s.start(weck);
+      if (bereit && frei) s.start(weck);
       weck();
     });
     // Flugbilder erst nach dem Logo-Intro anfordern, damit das Intro schnell lädt
     const h0 = document.documentElement;
-    if (sofort) { if (h0.classList.contains("mitintro") && !h0.classList.contains("intro-aus")) addEventListener("intro-ende", () => satz().start(weck), { once: true }); else satz().start(weck); }
+    let frei = !(h0.classList.contains("mitintro") && !h0.classList.contains("intro-aus"));   // false, solange das Intro läuft
+    // Flugbilder erst nach der Überblendung des Intros laden (auch über resize und den Beobachter), sonst ruckelt sie auf dem Handy
+    if (!frei) addEventListener("intro-ende", () => setTimeout(() => { frei = true; if (bereit) satz().start(weck); }, 600), { once: true });
+    if (sofort) { if (frei) satz().start(weck); }
     else new IntersectionObserver((e, o) => {
       if (!e[0].isIntersecting) return;
       o.disconnect();
       bereit = true;
-      satz().start(weck);
+      if (frei) satz().start(weck);
     }, { rootMargin: "700px" }).observe(ort);
     weck();
   }
@@ -361,25 +372,42 @@
       const d = daten[k.dataset.k];
       if (!d) { k.hidden = true; continue; }
       const [x, y, v] = d[Math.min(i, d.length - 1)], [px, py, w, h] = f(x, y);
-      k.hidden = !(v && px > rand && px < w - rand && py > rand && py < h - rand);
-      k.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
-      if (k.dataset.seite) k.classList.toggle("kipp", k.dataset.seite === "l" ? px < 230 : px > w - 230);
+      const weg = !(v && px > rand && px < w - rand && py > rand && py < h - rand), tr = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
+      if (k.hidden !== weg) k.hidden = weg;
+      if (k._tr !== tr) { k.style.transform = k._tr = tr; } k._x = px; k._y = py;
+      if (k.dataset.seite) { const kp = k.dataset.seite === "l" ? px < 230 : px > w - 230; if (k.classList.contains("kipp") !== kp) k.classList.toggle("kipp", kp); }
     }
   }
 
   // Beschriftungen, die sich überdecken: zuerst auf die andere Seite, sonst nur der Punkt
+  // Die Kasten stehen relativ zum Punkt und ändern sich nur bei Grössenwechsel oder wenn die Schrift nachlädt: je Seite (kipp) einmal messen, nicht in jedem Bild
+  let kmasse = null;
+  const kmasseVergessen = () => { kmasse = null; kletzt = null; kzeichne(Math.round(kd.pos), kd.pos); };   // Signatur leeren: Beschriftungen neu ausrichten
+  addEventListener("resize", kmasseVergessen); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", kmasseVergessen);
   function ausweichen(liste) {
-    const feld = liste[0] && liste[0].closest(".karte"), fr = feld ? feld.getBoundingClientRect() : null, zk = feld && feld.querySelector(".zoom");
-    const fest = zk ? [zk.getBoundingClientRect()] : [], deckt = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-    const raus = r => fr && (r.left < fr.left + 4 || r.right > fr.right - 4);
-    const kasten = k => { const r = k.querySelector("b").getBoundingClientRect(), s = k.querySelector("span"); const t = s && getComputedStyle(s).display !== "none" ? s.getBoundingClientRect() : r; return { left: Math.min(r.left, t.left), right: Math.max(r.right, t.right), top: r.top, bottom: Math.max(r.bottom, t.bottom) }; };
+    const feld = liste[0] && liste[0].closest(".karte"); if (!feld) return;
+    if (!kmasse) { const fr = feld.getBoundingClientRect(), zk = feld.querySelector(".zoom"), z = zk && zk.getBoundingClientRect(); kmasse = { breit: fr.width, zoom: z ? { left: z.left - fr.left, right: z.right - fr.left, top: z.top - fr.top, bottom: z.bottom - fr.top } : null, kasten: new Map() }; }
+    const fest = kmasse.zoom ? [kmasse.zoom] : [], deckt = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const raus = r => r.left < 4 || r.right > kmasse.breit - 4;
+    const kasten = k => {
+      const seite = +k.classList.contains("kipp"), e = kmasse.kasten.get(k) || [];
+      if (!e[seite]) {   // erst messen, wenn diese Seite gebraucht wird (ohne «still», das die Schrift ausblendet)
+        const war = k.classList.contains("still"); if (war) k.classList.remove("still");
+        const fr = feld.getBoundingClientRect(), o = k.getBoundingClientRect(), r = k.querySelector("b").getBoundingClientRect(), s = k.querySelector("span"), t = s && getComputedStyle(s).display !== "none" ? s.getBoundingClientRect() : r;
+        e[seite] = { dl: Math.min(r.left, t.left) - o.left, dr: Math.max(r.right, t.right) - o.left, dt: r.top - o.top, db: Math.max(r.bottom, t.bottom) - o.top, ox: o.left - fr.left - k._x, oy: o.top - fr.top - k._y };
+        kmasse.kasten.set(k, e); if (war) k.classList.add("still");
+      }
+      const m = e[seite], x = m.ox + k._x, y = m.oy + k._y;
+      return { left: x + m.dl, right: x + m.dr, top: y + m.dt, bottom: y + m.db };
+    };
+    // Klassen nur bei echtem Wechsel setzen: jede Änderung macht das Layout der Karte ungültig (F-006, Wischen über #welt)
+    const still = (k, ja) => { if (k.classList.contains("still") !== ja) k.classList.toggle("still", ja); };
     for (const k of liste) {
-      k.classList.remove("still");
-      if (k.hidden) continue;
+      if (k.hidden) { still(k, false); continue; }
       let r = kasten(k);
       if (raus(r) || fest.some(f => deckt(f, r))) { k.classList.toggle("kipp"); r = kasten(k); }
-      if (raus(r) || fest.some(f => deckt(f, r))) { k.classList.add("still"); continue; }
-      fest.push(r);
+      if (raus(r) || fest.some(f => deckt(f, r))) { still(k, true); continue; }
+      still(k, false); fest.push(r);
     }
   }
 
@@ -433,7 +461,7 @@
   const kzeichne = (i, p = i) => {
     const a = karte.bei(Math.round(p)), b = weit.bei(Math.round(p));
     if (!a && !b) return;
-    const sig = `${p.toFixed(2)}|${a && a.nr}|${b && b.nr}|${v.toFixed(3)}|${kc.clientWidth}x${kc.clientHeight}`;
+    const ruhe = v === 0 || v === 1, sig = `${p.toFixed(2)}|${a && a.nr}|${b && b.nr}|${v.toFixed(3)}|${ruhe}|${kc.clientWidth}x${kc.clientHeight}`;
     if (sig !== kletzt) {
       kletzt = sig;
       const q = Math.min(devicePixelRatio || 1, 1), w = Math.round(kc.clientWidth * q), h = Math.round(kc.clientHeight * q);
@@ -443,11 +471,12 @@
       const ebene = (s, m, d, z) => lagen(kc, m, d, z);
       if (b && e > 0) ebene(weit, b, a ? Math.min(1, e * 1.6) : 1, 1 + 0.75 * (1 - e));
       if (a && e < 1) ebene(karte, a, b ? 1 - e : 1, 1 - 0.45 * e);
-      kfeld.classList.add("bereit");
+      if (!kfeld.classList.contains("bereit")) kfeld.classList.add("bereit");
+      // Punkte und Beschriftungen nur, wenn sich das Bild geändert hat (nicht bei jedem nachgeladenen Bild der Serie)
+      const m = v === 1 && b ? b : a || b;
+      if (kfeld.classList.contains("zoomt") === ruhe) kfeld.classList.toggle("zoomt", !ruhe);
+      if (ruhe) { punkte(orte, m === b ? D.kartew : D.karte, m.nr ?? i, kc, m, 4); ausweichen(orte); }
     }
-    const ruhe = v === 0 || v === 1, m = v === 1 && b ? b : a || b;
-    kfeld.classList.toggle("zoomt", !ruhe);
-    if (ruhe) { punkte(orte, m === b ? D.kartew : D.karte, m.nr ?? i, kc, m, 4); ausweichen(orte); }
   };
   function zoome(ziel) {
     if (ziel === vziel || (ziel === 1 && !weit.bei(0, 60))) return;
@@ -489,7 +518,9 @@
   }, { threshold: 0.45 }).observe(kfeld);
 
   const waehle = id => { if (nach[id]) oeffne(id); };
-  for (const k of document.querySelectorAll("[data-id]")) k.addEventListener("click", () => waehle(k.dataset.id));
+  // Kartenpunkte liegen am Handy teils 15 px auseinander, ihre 44-px-Trefferflächen überlappen: ein Tipp auf Punkt oder Fläche (nicht auf den Text) gilt dem nächsten Punkt, auch wenn der Pulsring des Nachbarn darüber liegt
+  const naechster = (e, k) => { let id = k.dataset.id, d0 = Infinity; for (const o of orte) { if (o.hidden || !o.dataset.id) continue; const r = o.querySelector("i").getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY); if (d < d0) { d0 = d; id = o.dataset.id; } } return id; };
+  for (const k of document.querySelectorAll("[data-id]")) k.addEventListener("click", e => waehle(k.classList.contains("ort") && e.detail && !e.target.closest("b,span") ? naechster(e, k) : k.dataset.id));
 
   // ---------- Raum: eine Liegenschaft zum Drehen ----------
   const raum = $("#raum"), rbild = raum.querySelector(".raumbild"), rc = rbild.querySelector("canvas"), infos = raum.querySelector(".infos");

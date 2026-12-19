@@ -222,15 +222,17 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 
 /* ---------- Logo-Intro beim Laden ---------- */
 .intro{display:none}
-.mitintro .intro{display:block;position:fixed;inset:0;z-index:20;background:#041e22;cursor:pointer;transition:opacity .5s ease,visibility 0s linear .5s;animation:notaus .6s ease 11s forwards}
+.mitintro .intro{display:block;position:fixed;inset:0;z-index:20;background:#041e22;cursor:pointer;contain:layout paint;transition:opacity .5s ease,visibility 0s linear .5s;animation:notaus .6s ease 11s forwards}
 @keyframes notaus{to{opacity:0;visibility:hidden}}
 .mitintro.intro-aus .intro{opacity:0;visibility:hidden;pointer-events:none}
 .mitintro.intro-aus .intro canvas{-webkit-mask-image:none;mask-image:none}
+.mitintro:not(.intro-aus) .ort{will-change:auto}
+.mitintro:not(.intro-aus) .ort i::after,.mitintro:not(.intro-aus) .laedt{animation:none}
 .intro canvas{position:absolute;inset:0;width:100%;height:100%}
 .intro .wort{position:absolute;left:0;right:0;bottom:calc(11vh + env(safe-area-inset-bottom));bottom:calc(11svh + env(safe-area-inset-bottom));text-align:center;color:#fff;font-weight:800;font-stretch:125%;letter-spacing:.32em;text-indent:.32em;font-size:clamp(1.4rem,3.6vw,2.6rem);opacity:0;transform:translateY(12px);transition:opacity .8s ease,transform .8s ease}
 .intro .claim{position:absolute;left:0;right:0;bottom:calc(11vh - 2.4rem + env(safe-area-inset-bottom));bottom:calc(11svh - 2.4rem + env(safe-area-inset-bottom));text-align:center;color:#ffc98a;font-size:clamp(.95rem,1.6vw,1.15rem);opacity:0;transition:opacity .8s ease .35s}
 .intro.fertig .wort{opacity:1;transform:none}.intro.fertig .claim{opacity:1}
-.intro .lade{position:absolute;left:50%;top:50%;width:min(14rem,40vw);height:2px;margin-left:max(-7rem,-20vw);background:#ffffff26;overflow:hidden}
+.intro .lade{position:absolute;left:50%;bottom:calc(11vh + env(safe-area-inset-bottom));bottom:calc(11svh + env(safe-area-inset-bottom));width:min(14rem,40vw);height:2px;margin-left:max(-7rem,-20vw);background:#ffffff26;overflow:hidden}
 .intro .lade::after{content:"";position:absolute;inset:0;background:#ffc98a;transform:scaleX(var(--anteil,0));transform-origin:0 0;transition:transform .2s}
 .intro.spielt .lade{display:none}
 
@@ -280,3 +282,24 @@ main{overflow-x:clip}
 @media(max-width:26rem){.raumkopf{grid-template-columns:minmax(0,1fr)}.raum .licht{justify-self:start}}
 /* Hängende Anführungszeichen für das Zitat */
 blockquote{hanging-punctuation:first}
+
+/* Gruppenmarker auf der Karte */
+.ort.in-gruppe{opacity:0;pointer-events:none}
+.ort.in-gruppe i::after{animation:none}
+.ort.in-gruppe:focus-visible{opacity:1;z-index:3}
+.ort.in-gruppe:focus-visible b{display:block}
+.karte.zoomt .gruppe{visibility:hidden}
+#karte .gruppe{position:absolute;left:-22px;top:-22px;z-index:2;width:44px;height:44px;padding:0;border:2px solid #0b2b2fcc;border-radius:50%;background:#8fe0da;color:var(--nacht);font:inherit;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;display:grid;place-items:center;pointer-events:auto;cursor:pointer;will-change:transform;box-shadow:0 0 0 4px #0b2b2f80,0 0 18px #8fe0da;transition:background .15s,color .15s}
+#karte .gruppe:hover,#karte .gruppe[aria-expanded=true]{background:var(--licht);color:var(--nacht)}
+#karte .gruppe:focus-visible{outline:3px solid var(--licht);outline-offset:3px;box-shadow:0 0 0 8px #0b2b2f}
+.gruppenliste{position:absolute;z-index:4;display:grid;gap:.3rem;min-width:11rem;max-width:min(18rem,calc(100% - 16px));max-height:calc(100% - 16px);overflow-y:auto;overflow-x:hidden;padding:.45rem;border:1px solid #2f5d62;border-radius:6px;background:#0b2b2ff2;color:#fff;box-shadow:0 .6rem 1.8rem #04161acc;pointer-events:auto;animation:gruppe-ein .14s ease-out}
+@keyframes gruppe-ein{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.gruppenliste button{display:flex;align-items:center;gap:.65rem;width:100%;min-height:44px;padding:.35rem .65rem;border:1px solid transparent;border-radius:4px;background:#123a3f;color:#fff;font:inherit;font-size:.95rem;font-weight:600;line-height:1.25;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.gruppenliste button:hover{background:#194d54;border-color:var(--licht)}
+.gruppenliste button:focus-visible{outline:3px solid var(--licht);outline-offset:-2px;border-color:var(--licht)}
+.gruppenliste button>span{display:grid;gap:.1rem;min-width:0}
+.gruppenliste button b{font-weight:700}
+.gruppenliste button span span{font-size:.82rem;font-weight:400;color:#cfe0df}
+.gruppenliste img{width:40px;height:40px;flex:none;object-fit:cover;border-radius:3px}
+@media(prefers-reduced-motion:reduce){#karte .gruppe,.gruppenliste,.gruppenliste button{animation:none;transition:none}}
+.gruppenliste b[data-ort]::before{content:attr(data-ort)}

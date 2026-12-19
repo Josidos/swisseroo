@@ -161,6 +161,8 @@
     });
     feld.addEventListener("pointermove", e => {
       if (!zug || !e.isPrimary) return;
+      // Totzone 6 px: Antippen (mit Fingerzittern) dreht nicht
+      if (!zug.weg) { if (Math.abs(e.clientX - zug.x) < 6) return; zug.weg = true; zug.x = e.clientX; }
       const v = pos; dreh(zug.p - ((e.clientX - zug.x) / feld.clientWidth) * n * 1.1);
       tempo = pos - v; if (Math.abs(tempo) > n / 2) tempo = 0;
     });

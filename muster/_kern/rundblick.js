@@ -44,7 +44,7 @@
   const plan = $(".rb-plan"), planBild = $(".rb-plan img"), punkte = $(".rb-punkte"), schnitt = $(".rb-schnitt"), wahl = $(".rb-wahl select");
   const pano = $(".rb-pano"), lw = $(".rb-pano canvas"), ersatz = $(".rb-ersatz"), laedt = $(".rb-laedt"), flugLw = $(".rb-flug");
   const kompass = $(".rb-kompass"), kegel = $(".rb-kegel"), grad = $(".rb-kompass span"), zu = $(".rb-zu");
-  let einheit = 0, raum = -1, ausloeser = null, herkunft = null;
+  let einheit = 0, raum = -1, ausloeser = null, herkunft = null, fliegt = false, abbruch = false, schliesst = false;
 
   // ---------- Ebene 2: Schnitt mit Punkten ----------
   function zeigeEinheit(i) {
@@ -220,12 +220,15 @@
   }
   async function flug(rein, x) {
     if (ruhig || !herkunft) return;
+    fliegt = true; try { await flugIntern(rein, x); } finally { fliegt = false; flugLw.hidden = true; }
+  }
+  async function flugIntern(rein, x) {
     flugLw.width = innerWidth; flugLw.height = innerHeight; flugLw.hidden = false;
     const ctx = flugLw.getContext("2d"), dauer = 650;
     if (x.flug) {
       const bilder = (await holeSerie(x.flug)).filter(Boolean);
       if (bilder.length) {
-        for (let i = 0; i < bilder.length; i++) { deckend(flugLw, bilder[rein ? i : bilder.length - 1 - i]); await new Promise(r => setTimeout(r, 1000 / 30)); }
+        for (let i = 0; i < bilder.length && !abbruch; i++) { deckend(flugLw, bilder[rein ? i : bilder.length - 1 - i]); await new Promise(r => setTimeout(r, 1000 / 30)); }
         flugLw.hidden = true; return;
       }
     }
@@ -237,7 +240,7 @@
       const zx = cx + (innerWidth / 2 - cx) * u, zy = cy + (innerHeight / 2 - cy) * u;
       ctx.fillStyle = "#0d0e10"; ctx.fillRect(0, 0, flugLw.width, flugLw.height);
       ctx.globalAlpha = 1 - u * 0.85; ctx.drawImage(bild, zx - (cx - q.left) * z, zy - (cy - q.top) * z, q.width * z, q.height * z); ctx.globalAlpha = 1;
-      if ((rein && (t - t0) < dauer) || (!rein && (t - t0) < dauer)) requestAnimationFrame(f); else fertig();
+      if (t - t0 < dauer && !abbruch) requestAnimationFrame(f); else fertig();
     }));
     flugLw.hidden = true;
   }
@@ -247,16 +250,23 @@
     ausloeser = von || document.activeElement;
     ebene.hidden = false; document.documentElement.classList.add("rb-offen");
     pano.hidden = true; schnitt.hidden = false; zu.setAttribute("aria-label", T.hinaus); zeigeEinheit(ei);
+    zu.focus({ preventScroll: true });
     if (herkunft) { schnitt.style.opacity = 0; await flug(true, EIN[ei]); }
-    schnitt.style.opacity = ""; zu.focus();
+    schnitt.style.opacity = "";
+    if (abbruch) { abbruch = false; herkunft = null; return schliesse(); }
+    zu.focus({ preventScroll: true });
   }
   async function schliesse(sofort) {
-    ladeNr++;
+    if (schliesst || ebene.hidden) return;
+    schliesst = true; ladeNr++;
     if (!sofort && herkunft) { zumPlan(false); schnitt.style.opacity = 0; await flug(false, EIN[einheit]); schnitt.style.opacity = ""; }
-    ebene.hidden = true; document.documentElement.classList.remove("rb-offen"); herkunft = null;
-    if (!sofort && ausloeser && ausloeser.focus) ausloeser.focus({ preventScroll: true });
+    ebene.hidden = true; document.documentElement.classList.remove("rb-offen"); herkunft = null; schliesst = false;
+    // Befund 3: nie ein verstecktes Element fokussieren
+    if (!sofort && ausloeser && ausloeser.focus && ausloeser.isConnected && ausloeser.offsetParent !== null && !ausloeser.closest("[hidden]")) ausloeser.focus({ preventScroll: true });
   }
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && fliegt && !ebene.hidden) { e.preventDefault(); abbruch = true; } }, true);
   ebene.addEventListener("keydown", e => {
+    if (e.key === "Escape" && fliegt) return;
     if (e.key === "Escape") { e.preventDefault(); pano.hidden ? schliesse() : zumPlan(); return; }
     if (e.key !== "Tab") return;
     const f = [...ebene.querySelectorAll("button,select,a[href],canvas,[tabindex='0']")].filter(x => !x.closest("[hidden]") && x.offsetParent !== null);
@@ -274,35 +284,48 @@
     const schild = document.createElement("button"); schild.type = "button"; schild.className = "rb-schild"; schild.hidden = true;
     const tipp = document.createElement("p"); tipp.className = "rb-antippen"; tipp.textContent = T.antippen;
     feld.append(hl, schild, tipp);
-    const masken = {}, mb = 640, mh = 360;
-    const maske = i => masken[i] || (masken[i] = new Promise(ok => {
-      const b = new Image(); b.onload = () => { const c = document.createElement("canvas"); c.width = mb; c.height = mh; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(b, 0, 0, mb, mh); ok(x.getImageData(0, 0, mb, mh)); };
-      b.onerror = () => ok(null); b.src = `${P}${D.maske.ordner}/${String(i).padStart(3, "0")}.png`;
-    }));
+    // Maske je Drehbild als 1 Byte pro Pixel (Index der Einheit + 1, 0 = nichts), höchstens 12 im Speicher (230 KB je Maske)
+    const masken = new Map(), mb = 640, mh = 360, leser = document.createElement("canvas"); leser.width = mb; leser.height = mh;
+    const lx = leser.getContext("2d", { willReadFrequently: true });
+    const passt = (d, o, f) => Math.abs(d[o] - f[0]) < 24 && Math.abs(d[o + 1] - f[1]) < 24 && Math.abs(d[o + 2] - f[2]) < 24;
+    const maske = i => {
+      if (masken.has(i)) { const v = masken.get(i); masken.delete(i); masken.set(i, v); return v; }
+      const v = new Promise(ok => {
+        const b = new Image();
+        b.onload = () => {
+          lx.clearRect(0, 0, mb, mh); lx.drawImage(b, 0, 0, mb, mh); const d = lx.getImageData(0, 0, mb, mh).data, idx = new Uint8Array(mb * mh);
+          for (let p = 0, o = 0; p < idx.length; p++, o += 4) { if (d[o] + d[o + 1] + d[o + 2] < 60) continue; const k = EIN.findIndex(e => e.farbe && passt(d, o, e.farbe)); if (k >= 0) idx[p] = k + 1; }
+          ok(idx);
+        };
+        b.onerror = () => ok(null); b.src = `${P}${D.maske.ordner}/${String(i).padStart(3, "0")}.png`;
+      });
+      masken.set(i, v); if (masken.size > 12) masken.delete(masken.keys().next().value);
+      return v;
+    };
     const bildNr = () => +(regler && regler.getAttribute("aria-valuenow")) || 0;
     // Bildschirmpunkt -> Maskenpixel (gleiche «cover»-Rechnung wie die Drehansicht)
     const lage = () => { const r = feld.getBoundingClientRect(), s = Math.max(r.width / mb, r.height / mh); return { r, s, ox: (r.width - mb * s) / 2, oy: (r.height - mh * s) / 2 }; };
-    const passt = (d, o, f) => Math.abs(d[o] - f[0]) < 24 && Math.abs(d[o + 1] - f[1]) < 24 && Math.abs(d[o + 2] - f[2]) < 24;
     const einheitBei = async (cx, cy) => {
       const d = await maske(bildNr()); if (!d) return -1;
       const { r, s, ox, oy } = lage(), x = Math.floor((cx - r.left - ox) / s), y = Math.floor((cy - r.top - oy) / s);
       if (x < 0 || y < 0 || x >= mb || y >= mh) return -1;
-      const o = (y * mb + x) * 4;
-      return EIN.findIndex(e => e.farbe && passt(d.data, o, e.farbe));
+      return d[y * mb + x] - 1;
     };
     let aktiv = -1, mitte = [0.5, 0.5];
+    const hlBild = new ImageData(mb, mh), hlLw = document.createElement("canvas"); hlLw.width = mb; hlLw.height = mh;
     const leuchte = async (ei, cx, cy) => {
       aktiv = ei; const { r, s, ox, oy } = lage();
       const q = Math.min(devicePixelRatio || 1, 2); hl.width = Math.round(r.width * q); hl.height = Math.round(r.height * q);
       const x = hl.getContext("2d"); x.clearRect(0, 0, hl.width, hl.height);
       if (ei < 0) { schild.hidden = true; feld.classList.remove("rb-ueber"); return; }
       const d = await maske(bildNr()); if (!d || aktiv !== ei) return;
-      const f = EIN[ei].farbe, off = new ImageData(mb, mh); let sx = 0, sy = 0, n = 0;
-      for (let i = 0; i < d.data.length; i += 4) if (passt(d.data, i, f)) {
-        off.data[i] = 255; off.data[i + 1] = 236; off.data[i + 2] = 200; off.data[i + 3] = 105; const p = i / 4; sx += p % mb; sy += (p / mb) | 0; n++;
+      const o = hlBild.data; let sx = 0, sy = 0, n = 0;
+      for (let p = 0; p < d.length; p++) {
+        const j = p * 4;
+        if (d[p] === ei + 1) { o[j] = 255; o[j + 1] = 236; o[j + 2] = 200; o[j + 3] = 105; sx += p % mb; sy += (p / mb) | 0; n++; } else o[j + 3] = 0;
       }
-      const c = document.createElement("canvas"); c.width = mb; c.height = mh; c.getContext("2d").putImageData(off, 0, 0);
-      x.drawImage(c, ox * q, oy * q, mb * s * q, mh * s * q);
+      hlLw.getContext("2d").putImageData(hlBild, 0, 0);
+      x.drawImage(hlLw, ox * q, oy * q, mb * s * q, mh * s * q);
       if (n) mitte = [(ox + sx / n * s) / r.width, (oy + sy / n * s) / r.height];
       schild.innerHTML = `<b>${esc(EIN[ei].name)}</b> · ${esc(EIN[ei].info)} <span aria-hidden="true">›</span>`;
       schild.setAttribute("aria-label", `${EIN[ei].name}, ${EIN[ei].info}: ${T.hinein}`);
@@ -314,16 +337,19 @@
       const r = feld.getBoundingClientRect(), b = document.createElement("canvas"); b.width = bildLw.width; b.height = bildLw.height;
       b.getContext("2d").drawImage(bildLw, 0, 0);
       herkunft = { rect: r, mitte, bild: b };
-      oeffne(ei, schild.hidden ? regler : schild);
+      oeffne(ei, regler || feld);
     };
     let druck = null, zuletzt = 0;
     feld.addEventListener("pointermove", async e => {
-      if (e.pointerType !== "mouse" || e.buttons) { if (e.buttons && aktiv >= 0) leuchte(-1); return; }
+      if (e.pointerType !== "mouse" || e.buttons) {
+        if (druck && aktiv >= 0 && Math.hypot(e.clientX - druck.x, e.clientY - druck.y) > 8) leuchte(-1);
+        return;
+      }
       const t = performance.now(); if (t - zuletzt < 40) return; zuletzt = t;
       const ei = await einheitBei(e.clientX, e.clientY); if (ei !== aktiv) leuchte(ei, e.clientX, e.clientY);
       feld.style.cursor = ei >= 0 ? "pointer" : "";
     });
-    feld.addEventListener("pointerleave", () => { if (aktiv >= 0) leuchte(-1); feld.style.cursor = ""; });
+    feld.addEventListener("pointerleave", e => { if (e.pointerType !== "mouse") return; if (aktiv >= 0) leuchte(-1); feld.style.cursor = ""; });
     feld.addEventListener("pointerdown", e => { druck = { x: e.clientX, y: e.clientY, t: performance.now() }; });
     feld.addEventListener("pointerup", async e => {
       if (!druck || schild.contains(e.target)) return;
@@ -335,7 +361,8 @@
       else leuchte(ei, e.clientX, e.clientY);
     });
     schild.addEventListener("click", () => { if (aktiv >= 0) hinein(aktiv); });
-    if (regler) new MutationObserver(() => { if (aktiv >= 0) leuchte(-1); }).observe(regler, { attributes: true, attributeFilter: ["aria-valuenow"] });
+    let letzteNr = bildNr();
+    if (regler) new MutationObserver(() => { const n = bildNr(); if (n === letzteNr) return; letzteNr = n; if (aktiv >= 0) leuchte(-1); }).observe(regler, { attributes: true, attributeFilter: ["aria-valuenow"] });
     addEventListener("resize", () => { if (aktiv >= 0) leuchte(-1); });
     new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); maske(bildNr()); } }, { rootMargin: "400px" }).observe(feld);
   }

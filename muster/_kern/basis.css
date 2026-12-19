@@ -68,8 +68,8 @@ button{font:inherit;color:inherit}
 .dreh .vis{top:.8rem;right:.9rem}
 @media(max-width:40rem){.dreh{aspect-ratio:var(--verh-handy,4/3)}}
 .drehleiste{position:absolute;left:50%;bottom:1.1rem;width:min(14rem,46%);transform:translateX(-50%);height:2px;background:#ffffff70;pointer-events:none}
-.drehleiste i{position:absolute;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;box-shadow:0 1px 4px color-mix(in srgb,var(--schatten) 40%,transparent);left:0}
-.zieh{position:absolute;left:0;right:0;bottom:2.1rem;text-align:center;font-size:.85rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .4s}
+.drehleiste i{position:absolute;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px color-mix(in srgb,var(--schatten) 40%,transparent);left:0}
+.zieh{position:absolute;left:0;right:0;bottom:2.1rem;text-align:center;font-size:.85rem;color:#fff;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .4s}
 .gezogen .zieh{opacity:0}
 
 /* Umschalter (Tag/Abend, Zifferblatt, Material) */
@@ -77,7 +77,7 @@ button{font:inherit;color:inherit}
 .schalter button{background:none;border:0;border-radius:var(--rund);padding:.55rem 1.1rem;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:.55rem;transition:scale .16s cubic-bezier(.23,1,.32,1),background-color .2s ease,color .2s ease}
 .schalter button[aria-pressed=true]{background:var(--tinte);color:var(--grund)}
 .dunkel .schalter button[aria-pressed=true]{background:var(--auf-dunkel);color:var(--dunkel)}
-.schalter i{width:1.1rem;height:1.1rem;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--schatten) 20%,transparent);flex:none}
+.schalter i{width:1.1rem;height:1.1rem;border-radius:50%;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--schatten) 20%,transparent);flex:none}
 
 /* Liste mit Linien */
 .zeilen{list-style:none;padding:0;border-top:1px solid var(--linie)}
@@ -196,12 +196,12 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-weg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rb-wahl select{min-height:44px;max-width:22rem;border-radius:999px;border:1px solid #ffffff40;background:#0d0e10;color:#f3f1ec;font:500 .88rem/1 var(--text);padding:0 2rem 0 .9rem}
 .rb-anfrage{min-height:44px;display:inline-flex;align-items:center;padding:0 1.1rem;border-radius:999px;background:#f3f1ec;color:#0d0e10;font:650 .88rem/1 var(--text);text-decoration:none;white-space:nowrap}
-.rb-kompass{position:absolute;left:var(--rand);top:2.4rem;display:flex;align-items:center;gap:.45rem;color:#fff;font:600 .85rem/1 var(--text);text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none}.rb-kompass svg{width:38px;height:38px;filter:drop-shadow(0 1px 3px #0008);filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--schatten) 53%,transparent))}
+.rb-kompass{position:absolute;left:var(--rand);top:2.4rem;display:flex;align-items:center;gap:.45rem;color:#fff;font:600 .85rem/1 var(--text);text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none}.rb-kompass svg{width:38px;height:38px;filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--schatten) 53%,transparent))}
 .rb-flug{position:fixed;inset:0;cursor:pointer;width:100%;height:100vh;height:100svh;z-index:21}
 .rb-hl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.rb-schild{position:absolute;z-index:2;transform:translateX(-50%);min-height:44px;padding:.5rem .95rem;border:0;border-radius:999px;background:#f3f1ecf2;color:#0d0e10;font:500 .9rem/1.2 var(--text);box-shadow:0 6px 22px #0006;box-shadow:0 6px 22px color-mix(in srgb,var(--schatten) 40%,transparent);cursor:pointer;white-space:nowrap}
+.rb-schild{position:absolute;z-index:2;transform:translateX(-50%);min-height:44px;padding:.5rem .95rem;border:0;border-radius:999px;background:#f3f1ecf2;color:#0d0e10;font:500 .9rem/1.2 var(--text);box-shadow:0 6px 22px color-mix(in srgb,var(--schatten) 40%,transparent);cursor:pointer;white-space:nowrap}
 .rb-schild span{margin-left:.2rem;font-weight:700}
-.rb-antippen{position:absolute;z-index:1;left:.9rem;top:.8rem;max-width:calc(100% - 9rem);font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .3s}
+.rb-antippen{position:absolute;z-index:1;left:.9rem;top:.8rem;max-width:calc(100% - 9rem);font-size:.82rem;color:#fff;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .3s}
 .rb-ueber .rb-antippen{opacity:0}
 .rb-zu{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1a;color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}.rb-zu svg{width:20px;height:20px}
 .rb button:focus-visible,.rb canvas:focus-visible,.rb-ersatz:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
@@ -211,7 +211,7 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-plan .vis{position:absolute;top:.5rem;right:.6rem}
 .rb-tipp{margin-top:.8rem;font-size:.92rem;color:#c9c5bd;text-align:center}
 .rb-punkt{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;background:none;border:0;color:#fff;cursor:pointer;min-width:44px;min-height:44px;padding:0}
-.rb-punkt i{position:relative;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #ffffff40,0 2px 10px #0008;box-shadow:0 0 0 6px #ffffff40,0 2px 10px color-mix(in srgb,var(--schatten) 53%,transparent);transition:transform .2s}
+.rb-punkt i{position:relative;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #ffffff40,0 2px 10px color-mix(in srgb,var(--schatten) 53%,transparent);transition:transform .2s}
 .rb-punkt span{position:absolute;left:50%;top:calc(100% - .2rem);transform:translateX(-50%);font:600 .82rem/1.2 var(--text);background:#0d0e10d9;padding:.25rem .55rem;border-radius:999px;white-space:nowrap}
 .rb-punkt:focus-visible i{transform:scale(1.18)}@media(hover:hover) and (pointer:fine){.rb-punkt:hover i{transform:scale(1.18)}}
 .rb-punkt i::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:#ffffff40;opacity:0}
@@ -223,12 +223,12 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-ersatz{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden}.rb-ersatz img{height:100%;width:auto;max-width:none;display:block}
 .rb-pano .vis{position:absolute;top:.6rem;right:var(--rand)}
 .rb-laedt{position:absolute;inset:auto 0 50%;text-align:center;color:#c9c5bd}
-.rb-hinweis{position:absolute;top:.6rem;left:var(--rand);font-size:.85rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);transition:opacity .4s}
+.rb-hinweis{position:absolute;top:.6rem;left:var(--rand);font-size:.85rem;color:#fff;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);transition:opacity .4s}
 .rb-bewegt .rb-hinweis{opacity:0}
 .rb-unten{position:absolute;left:0;right:0;bottom:calc(4.2rem + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:.6rem;padding:0 var(--rand);pointer-events:none}
 .rb-unten>*{pointer-events:auto}
-.rb-vor,.rb-nach{width:48px;height:48px;border-radius:50%;border:0;background:#f3f1ecf2;color:#0d0e10;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 18px #0006;box-shadow:0 4px 18px color-mix(in srgb,var(--schatten) 40%,transparent)}.rb-vor svg,.rb-nach svg{width:22px;height:22px}
-.rb-karte{background:#f3f1ecf2;color:#0d0e10;border-radius:12px;padding:.75rem 1.1rem;min-width:0;width:min(24rem,100%);box-shadow:0 8px 30px #0006;box-shadow:0 8px 30px color-mix(in srgb,var(--schatten) 40%,transparent)}
+.rb-vor,.rb-nach{width:48px;height:48px;border-radius:50%;border:0;background:#f3f1ecf2;color:#0d0e10;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 18px color-mix(in srgb,var(--schatten) 40%,transparent)}.rb-vor svg,.rb-nach svg{width:22px;height:22px}
+.rb-karte{background:#f3f1ecf2;color:#0d0e10;border-radius:12px;padding:.75rem 1.1rem;min-width:0;width:min(24rem,100%);box-shadow:0 8px 30px color-mix(in srgb,var(--schatten) 40%,transparent)}
 .rb-wo{font-size:.78rem;color:#5b5750;margin:0}.rb-karte h2{font-size:1.3rem;margin:.1rem 0 .2rem;line-height:1.15}.rb-fakten{font-size:.92rem;margin:0;color:#2b2925}
 .rb-zurueck{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(.8rem + env(safe-area-inset-bottom));min-height:44px;padding:0 1.3rem;border-radius:999px;border:1px solid #ffffff59;background:#0d0e10cc;color:#f3f1ec;font:600 .9rem/1 var(--text);cursor:pointer}
 .knopf-hinein{display:inline-flex;align-items:center;gap:.55rem}.knopf-hinein svg{width:20px;height:20px}

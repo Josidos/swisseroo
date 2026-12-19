@@ -20,6 +20,8 @@
 .spieler[data-format=quer]{max-width:72rem}.spieler[data-format=hoch]{max-width:min(24rem,100%)}
 .spieler video{display:block;width:100%;height:auto;aspect-ratio:16/9}.spieler[data-format=hoch] video{aspect-ratio:9/16}
 .spieler .vis{top:.8rem;right:.9rem}
+/* T-002: Tab in die Bedienleiste des Videos fokussiert die Shadow-Knöpfe; das Video selbst trägt dann weder :focus noch :focus-visible, nur :focus-within. Ring am Video, solange der Fokus drin ist (auch nach Mausklick, bewusst) */
+.spieler video:focus-visible,.spieler video:focus-within{outline:3px solid var(--auf-dunkel);outline-offset:3px}
 .schritte{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2rem;margin-top:clamp(2rem,5vw,3.5rem)}
 .schritte li{counter-increment:s;border-top:2px solid var(--tinte);padding-top:1rem}
 .schritte li::before{content:counter(s);display:block;font-family:var(--titel);font-size:2.4rem;font-weight:600;line-height:1;margin-bottom:.8rem;color:var(--akzent)}

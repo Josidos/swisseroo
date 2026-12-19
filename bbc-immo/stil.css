@@ -1,7 +1,7 @@
 @font-face{font-family:Archivo;src:url(schrift/archivo-latin.woff2) format("woff2");font-weight:400 800;font-stretch:62% 125%;font-display:swap}
 :root{--schatten:#0b2b2f;--nacht:#0b2b2f;--petrol:#0f5257;--hell:#e6edec;--weiss:#f7faf9;--tinte:#0e2326;--leise:#41595c;--linie:#b5c7c6;--licht:#ffc98a;--rand:clamp(1.15rem,4.5vw,4.5rem)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--petrol) var(--hell)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--petrol) var(--hell);scroll-padding-top:4.5rem}   /* feste Kopfzeile verdeckt nichts, was den Fokus bekommt */
 body{font:400 1.0625rem/1.6 Archivo,system-ui,sans-serif;color:var(--tinte);background:var(--hell);-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--petrol);color:#fff}
 h1,h2,h3{font-stretch:118%;font-weight:650;line-height:1.04;letter-spacing:-.028em;text-wrap:balance}
@@ -11,7 +11,7 @@ p{text-wrap:pretty}a{color:inherit;text-underline-offset:.25em}img{display:block
 :focus-visible{outline:3px solid var(--petrol);outline-offset:3px}
 .flug :focus-visible,.drehen :focus-visible,.kontakt :focus-visible,header:not(.fest) :focus-visible{outline-color:var(--licht)}
 .sprung{position:absolute;left:-99rem}.sprung:focus{left:1rem;top:1rem;z-index:9;background:var(--weiss);padding:.7rem 1rem}
-section[id]{scroll-margin-top:0}
+section[id]{scroll-margin-top:-4.5rem}   /* Abschnitte landen bündig unter der Kopfzeile wie bisher */
 
 header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:calc(.6rem + env(safe-area-inset-top)) var(--rand) .6rem;color:#fff;transition:background .3s,color .3s}
 header.nacht{background:var(--nacht)}header.fest{background:var(--hell);color:var(--tinte)}
@@ -23,7 +23,8 @@ nav{display:flex;align-items:center;gap:clamp(.9rem,2.4vw,2.1rem)}nav a{text-dec
 .knopf{display:inline-block;font:inherit;font-weight:600;color:var(--nacht);background:var(--licht);border:0;border-radius:3px;padding:.75rem 1.5rem;min-height:48px;text-decoration:none;cursor:pointer;transition:background .2s}
 .knopf:hover{background:#ffdcb0}.knopf.zwei{background:var(--petrol);color:#fff}.knopf.zwei:hover{background:var(--nacht)}
 
-.flug{height:640vh;position:relative;background:var(--nacht)}
+.flug{position:relative;background:var(--nacht)}
+.js .flug{height:640vh;height:640svh}   /* Flughöhe nur mit JavaScript, sonst bleibt der Abschnitt normal hoch */
 .buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .buehne canvas,.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0b2b2f99,transparent 20%,transparent 45%,#0b2b2fe6);pointer-events:none}
@@ -72,7 +73,7 @@ nav{display:flex;align-items:center;gap:clamp(.9rem,2.4vw,2.1rem)}nav a{text-dec
 .p1 .datum,.p3 .datum{margin:0}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
 .p1 .fenster img{animation:oeffnen linear both;animation-timeline:view();animation-range:entry 10% cover 42%}
-@keyframes oeffnen{from{clip-path:inset(14% 24% 14% 24%);transform:scale(1.14)}to{clip-path:inset(0);transform:none}}}}
+@keyframes oeffnen{from{transform:scale(1.14)}to{transform:none}}}}
 .p2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(1.4rem,4vw,4rem);align-items:end;margin-top:clamp(4rem,9vw,8rem)}
 .p2 img{width:calc(100% + var(--rand));max-width:none}
 .p3{border-top:1px solid var(--linie);margin-top:clamp(3rem,7vw,6rem)}
@@ -90,13 +91,14 @@ blockquote{font-size:clamp(1.5rem,3vw,2.6rem);line-height:1.22;font-weight:500;f
 
 .kontakt{background:var(--nacht);color:#fff;padding:clamp(5.5rem,10vw,8.5rem) var(--rand);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:3rem clamp(2rem,7vw,7rem)}
 .kontakt>div>p{margin-top:1rem;font-size:1.2rem}
-address{font-style:normal;display:grid;justify-items:start;gap:.3rem;margin-top:2.4rem}address a{padding:.4rem 0}address span{color:#cfe0df}
+address{font-style:normal;display:grid;justify-items:start;gap:.3rem;margin-top:2.4rem}address a{padding:.7rem 0;min-height:44px}address span{color:#cfe0df}
 .tel{font-size:clamp(1.5rem,2.8vw,2.2rem);font-weight:600;font-stretch:112%;text-decoration:none;font-variant-numeric:tabular-nums}.tel:hover{text-decoration:underline}
 form{display:grid;gap:1.2rem;align-content:start}label{display:grid;gap:.35rem}
 input,select{font:inherit;font-size:1.0625rem;color:#fff;caret-color:var(--licht);background:#16434a;border:1px solid #6f9698;border-radius:3px;padding:.8rem .9rem;min-height:50px;width:100%}
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='m1 1 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
 form .knopf{justify-self:start}.hinweis{font-size:.95rem;color:#cfe0df}
 footer{background:var(--nacht);color:#cfe0df;border-top:1px solid #2b5256;display:flex;flex-wrap:wrap;gap:.4rem 2rem;padding:1.3rem var(--rand) calc(1.5rem + env(safe-area-inset-bottom));font-size:.95rem}.entwurf{margin-left:auto;color:var(--licht)}
+footer a{padding:.6rem 0;min-height:44px}
 
 @media(max-width:52rem){
 .kopfzeile,.o2,.o3,.p2,.leistungen,.person,.kontakt,.drehkopf,.p1 .ptext,.p3{grid-template-columns:minmax(0,1fr)}
@@ -105,6 +107,25 @@ footer{background:var(--nacht);color:#cfe0df;border-top:1px solid #2b5256;displa
 .leistungen>div{position:static}.person img{max-height:34rem}.person div{padding-inline:var(--rand)}.p1 .ptext .datum,.p3 .datum{margin-bottom:.4rem}.entwurf{margin-left:0}
 .p1 .fenster img{aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.buehne{height:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;gap:2.5rem;padding:7rem 0 3rem}.buehne .spruch{position:relative;inset:auto;margin:0 var(--rand)}.spaeter{opacity:1!important;visibility:visible!important;display:block!important}.flug{height:auto}.buehne canvas{display:none}.spaeter{display:none}}
+
+/* Ohne JavaScript: Flug als einfacher Abschnitt mit allen Sprüchen, Karte als Standbild, Mail und Telefon oben */
+html:not(.js) .flug{height:auto}
+html:not(.js) .buehne{height:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;gap:2.5rem;padding:7rem 0 3rem}
+html:not(.js) .buehne .spruch{position:relative;inset:auto;margin:0 var(--rand)}
+html:not(.js) .spaeter{opacity:1;visibility:visible}
+html:not(.js) .buehne canvas,html:not(.js) .fortschritt,html:not(.js) .karte canvas,html:not(.js) .orte,html:not(.js) .zoom,html:not(.js) .zieh,html:not(.js) .liste,html:not(.js) .menue{display:none}
+html:not(.js) header nav{display:flex}
+html:not(.js) .weltkopf p{display:none}   /* «tippen Sie auf ein Haus» gilt nur mit JavaScript */
+.nurliste{list-style:none;padding:1.4rem var(--rand) 0;display:grid;gap:.5rem}.nurliste li{border-top:1px solid #2f5d62;padding-top:.5rem}
+.ohnejs{padding:5.5rem var(--rand) 1rem;background:var(--licht);color:var(--nacht);font-weight:600}
+.ohnejs a{display:inline-block;padding:.6rem .4rem}
+.ausfall{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.8rem;width:max-content;max-width:min(24rem,86vw);padding:1.2rem 1.4rem;border-radius:4px;background:#0b2b2feb;color:#fff;text-align:center}
+.ausfall:empty{display:none}
+.ausfall-an .laedt{display:none}
+.ausfall button,.mailhilfe button{font:inherit;font-weight:600;color:var(--nacht);background:var(--licht);border:0;border-radius:3px;padding:.7rem 1.3rem;min-height:44px;cursor:pointer}
+.mailhilfe:empty{display:none}
+.mailhilfe p{margin-bottom:.8rem;font-size:.95rem;color:#cfe0df}
+.mailhilfe button{background:none;color:#fff;border:1px solid #ffffff99}
 
 /* ---------- 3D-Welt ---------- */
 .welt{background:var(--nacht);color:#fff;padding-top:clamp(5.5rem,10vw,8rem)}
@@ -157,7 +178,7 @@ dialog.raum::backdrop{background:#04161a}
 .raumtitel .status{color:var(--licht);font-weight:600;font-size:.95rem}
 .raumtitel h2{font-size:clamp(1.7rem,3.4vw,3rem);margin-top:.2rem;text-shadow:0 2px 1.2rem #0b2b2fb3;text-shadow:0 2px 1.2rem color-mix(in srgb,var(--schatten) 60%,transparent)}
 .raum .licht{display:flex;border:1px solid #ffffff73;border-radius:4px;padding:3px;background:#0b2b2f99}
-.raum .licht button{font:inherit;color:inherit;background:none;border:0;border-radius:2px;padding:.55rem 1.1rem;min-height:42px;cursor:pointer}
+.raum .licht button{font:inherit;color:inherit;background:none;border:0;border-radius:2px;padding:.55rem 1.1rem;min-height:44px;cursor:pointer}
 .raum .licht button[aria-pressed=true]{background:#fff;color:var(--nacht)}.raum .licht button[hidden]{display:none}.raum .licht:not(:has(button:not([hidden]))){display:none}
 .raumfakten{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .raumfuss{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:1.5rem;justify-content:space-between;padding:1rem var(--rand) calc(1rem + env(safe-area-inset-bottom));background:linear-gradient(#0b2b2f00,#0b2b2fd9)}
@@ -204,7 +225,7 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 
 /* Faktenliste im Raum auch am Computer sichtbar */
 @media(min-width:52.01rem){.raumfakten{position:absolute;width:auto;height:auto;clip-path:none;left:var(--rand);bottom:6rem;max-width:24rem;list-style:none;padding:.9rem 1.1rem;display:grid;gap:.35rem;background:#0b2b2fc7;border-left:2px solid var(--licht);font-size:.95rem}}
-.ort::before{content:"";position:absolute;left:-14px;top:-14px;width:28px;height:28px}
+.ort::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px}   /* Tippfläche mindestens 44 px */
 
 .raum.ohne .drehleiste,.raum.ohne .raumfuss p{visibility:hidden}
 @media(max-width:52rem){.zoom{top:auto;bottom:1rem;grid-auto-flow:column}.zoom button{width:44px;height:44px}}
@@ -215,10 +236,10 @@ dialog.raum{overflow-y:auto;display:flex;flex-direction:column}dialog.raum:not([
 /* Menü am Handy */
 .menue{display:none}
 @media (max-width:52rem){
- .menue{display:inline-flex;align-items:center;margin-left:auto;font:inherit;font-size:.95rem;color:inherit;background:none;border:1px solid currentColor;border-radius:99px;padding:.4rem 1rem;min-height:40px;cursor:pointer;position:relative;z-index:31}
+ .menue{display:inline-flex;align-items:center;margin-left:auto;font:inherit;font-size:.95rem;color:inherit;background:none;border:1px solid currentColor;border-radius:99px;padding:.4rem 1rem;min-height:44px;cursor:pointer;position:relative;z-index:31}
  header nav{display:none}
  .menue-offen header{color:#fff}
- .menue-offen header nav{display:flex;position:fixed;inset:0;z-index:30;flex-direction:column;justify-content:center;align-items:flex-start;gap:.1rem;padding:5rem 1.6rem 2rem;background:#062125;font-size:1.7rem;font-weight:600}
+ .menue-offen header nav{display:flex;position:fixed;inset:0;z-index:30;flex-direction:column;justify-content:center;justify-content:safe center;align-items:flex-start;gap:.1rem;padding:5rem 1.6rem 2rem;background:#062125;font-size:1.7rem;font-weight:600;max-height:100vh;max-height:100svh;overflow-y:auto;overscroll-behavior:contain}   /* Querformat und grosse Schrift: Links bleiben erreichbar */
  .menue-offen header nav a,.menue-offen header nav .nurbreit{display:block;padding:.55rem 0}
  .menue-offen,.menue-offen body{overflow:hidden}
 }
@@ -244,5 +265,7 @@ main{overflow-x:clip}
 .knopf,.zurueck{font-size:clamp(.86rem,3.9vw,1rem)}
 .licht button,.raum .licht button{font-size:clamp(.86rem,3.9vw,1rem)}
 @media(max-width:26rem){.knopf{padding-inline:1.2rem}.licht button{padding-inline:.9rem}.raum .licht button{padding-inline:.8rem}}
+/* FR 320 px: Zurück-Knopf und Licht-Wahl passen nicht nebeneinander in den Dialogkopf, darum untereinander */
+@media(max-width:26rem){.raumkopf{grid-template-columns:minmax(0,1fr)}.raum .licht{justify-self:start}}
 /* Hängende Anführungszeichen für das Zitat */
 blockquote{hanging-punctuation:first}

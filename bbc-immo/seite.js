@@ -35,7 +35,7 @@
   // Bildserie: lädt zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
   // fenster=true (lange Folgen): dauerhaft nur jedes 8. Bild plus ±RADIUS Bilder um die Stelle, an der man gerade ist.
   // Alles andere wird mit close() freigegeben und kommt wieder, sobald man hinscrollt.
-  function serie(ordner, n, ziel, fenster = false) {
+  function serie(ordner, n, ziel, fenster = false, qmax = 1) {
     const bild = Array(n).fill(null), laedt = new Set(), fehl = new Set(), sperre = new Map();   // sperre: Bild -> {n Versuche, bis Zeitpunkt}: Wiederholung wartet ohne Ladeplatz
     let warte = 0, grobDa = false, gen = 0, gestartet = false, erst = true, laufend = 0, liste = [], mitte = 0, merk = -99, fertigFn = () => {}, uhr = 0, gemeldet = false;
     const grob = i => i % RASTER === 0 || i === n - 1;
@@ -67,7 +67,7 @@
         pumpe();
       };
       const pausen = [1000, 3000, 8000];
-      m.onload = () => vorbereiten(m, ziel, ok);
+      m.onload = () => vorbereiten(m, ziel, ok, qmax);
       m.onerror = () => {
         const e = sperre.get(i) || { n: 0, bis: 0 }; if (e.n < pausen.length) { const p = pausen[e.n++]; e.bis = performance.now() + p; sperre.set(i, e); frei(); setTimeout(() => { if (g === gen) pumpe(); }, p + 20); pumpe(); return; }   // 503 von GitHub: nach 1 s, 3 s und 8 s wiederholen
         frei();
@@ -151,8 +151,10 @@
     catch { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
   }
 
-  function malen(c, m, deckung = 1) {
-    const q = Math.min(devicePixelRatio || 1, 1);
+  // Hausansicht (Raum-Dialog): auf schmalen Bildschirmen bis Faktor 2 (Leinwand unter 700 CSS-px, also höchstens ca. 1400 Bildpunkte), sonst 1
+  const hausq = c => c.clientWidth && c.clientWidth < 700 ? 1.5 : 1;
+  function malen(c, m, deckung = 1, qmax = 1) {
+    const q = Math.min(devicePixelRatio || 1, qmax);
     const k = Math.min(1, 1600 / Math.max(1, c.clientWidth * q)), w = Math.round(c.clientWidth * q * k), h = Math.round(c.clientHeight * q * k);   // Leinwand höchstens 1600 px breit
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const x = c.getContext("2d", { alpha: false }), s = Math.max(w / breite(m), h / hoehe(m));
@@ -163,11 +165,11 @@
   }
 
   // Bild zur Position: das nächstgelegene ganze Bild
-  function mischen(c, s, p, weit = 14) {
+  function mischen(c, s, p, weit = 14, qmax = 1) {
     // immer ein ganzes, scharfes Bild: Überblenden zweier Bilder wirkt verschwommen (Rückmeldung Joss 18.12.)
     s.fokus(Math.round(p));
     const m0 = s.bei(Math.round(p), weit);
-    if (m0) malen(c, m0);
+    if (m0) malen(c, m0, 1, qmax);
     return m0;
   }
 
@@ -493,7 +495,7 @@
   const knoepfe = [...raum.querySelectorAll("[data-licht]")], cache = {};
   let jetzt = null, licht = "abend", rletzt = null, hinweise = [];
   const satzvon = (o, z) => {
-    if (!cache[o.serie + z]) { cache[o.serie + z] = serie(o.serie + "-" + z, 60, rc); meldung(rbild, cache[o.serie + z]); }
+    if (!cache[o.serie + z]) { cache[o.serie + z] = serie(o.serie + "-" + z, 60, rc, false, hausq(rc)); meldung(rbild, cache[o.serie + z]); }
     return cache[o.serie + z];
   };
   function rzeichne(i, p = i) {
@@ -501,7 +503,7 @@
     const s = satzvon(jetzt, licht), m = s.bei(i);
     if (!m) return;
     const sig = jetzt.id + licht + p.toFixed(2) + rc.clientWidth + "|" + (m.nr ?? i);   // Bildnummer gehört dazu: feineres Bild ersetzt das grobe
-    if (sig !== rletzt) { mischen(rc, s, p, 60); rletzt = sig; rbild.classList.add("bereit"); }
+    if (sig !== rletzt) { mischen(rc, s, p, 60, hausq(rc)); rletzt = sig; rbild.classList.add("bereit"); }
     punkte(hinweise, D.punkte[jetzt.id] || {}, m.nr ?? i, rc, m, 24);
     rbild.querySelector(".drehleiste i").style.left = (i / 59) * 100 + "%";
   }

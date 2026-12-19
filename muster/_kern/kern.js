@@ -19,7 +19,8 @@
     fetch(m.currentSrc || m.src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b, o)).then(fertig, ausImg);
   }
 
-  // Alle Bildanfragen der Seite in einer Schlange: höchstens 6 gleichzeitig, ein Fehler wird einmal nach 1 s wiederholt (Q-027, GitHub Pages 503)
+  // Alle Bildanfragen der Seite in einer Schlange: höchstens 6 gleichzeitig, ein Fehler wird nach 1, 3 und 8 s wiederholt (Q-027, K-010, GitHub Pages 503)
+  const PAUSEN = [1000, 3000, 8000];
   const schlange = [];
   let aktiv = 0;
   function holeBild(src, ok, fehler) { schlange.push({ src, ok, fehler, versuch: 0 }); pumpe(); }
@@ -29,7 +30,7 @@
       m.onload = () => { aktiv--; a.ok(m); pumpe(); };
       m.onerror = () => {
         aktiv--;
-        if (a.versuch++ < 1) setTimeout(() => { schlange.unshift(a); pumpe(); }, 1000); else a.fehler();
+        if (a.versuch < PAUSEN.length) setTimeout(() => { schlange.unshift(a); pumpe(); }, PAUSEN[a.versuch++]); else a.fehler();
         pumpe();
       };
       m.src = a.src;
@@ -39,7 +40,7 @@
   // Bildserie: zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
   function serie(ordner, n, ziel) {
     const bild = Array(n).fill(null), quelle = Array(n).fill(null), laedt = new Set();
-    let gestartet = false, hier = 0, offen = 0, melde = null;
+    let gestartet = false, hier = 0, offen = 0, melde = null, geladen = 0, fehl = 0, ausfall = false, runde = 0;
     // K-003: begrenzte Zahl entschlüsselter Bitmaps (480 Bilder wären über 1 GB). Weit entfernte werden geschlossen und
     // fehlen dann (paar/bei nehmen das nächste vorhandene); gezeichnet wird nie aus dem <img>, das entschlüsselt sonst
     // bei jedem Zeichnen neu auf dem Hauptthread (Runde 3: lange Aufgaben am Computer).
@@ -61,19 +62,24 @@
     const fenster = p => { const m = Math.round(p); for (let d = 0; d <= 10; d++) { if (m + d < n) auffrischen(m + d); if (m - d >= 0) auffrischen(m - d); } };
     return {
       n,
+      get ausfall() { return ausfall; },
+      // K-010: nach dem Hinweis «Das Bild kommt nicht an» von vorn laden
+      nochmal() { if (!ausfall) return; ausfall = false; fehl = 0; gestartet = false; this.start(melde); },
       start(fertig) {
         if (gestartet) return;
-        gestartet = true; melde = fertig;
+        gestartet = true; melde = fertig; const r = ++runde;
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
         const sparen = (n > 60 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
         const liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
         let k = 0, erst = true;
         const hol = () => {
-          if (k >= liste.length) return;
+          if (k >= liste.length || r !== runde || ausfall) return;
           const i = liste[k++];
-          const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
-          holeBild(BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp", m => vorbereiten(m, ziel, b => { b.nr = i; if (b !== m) { quelle[i] = m; offen++; } bild[i] = b; aufraeumen(); fertig(); weiter(); }), weiter);
+          if (bild[i]) return weiter();
+          const weiter = () => { if (r !== runde) return; if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
+          const weg = () => { if (r === runde && !geladen && ++fehl >= 1 && !ausfall) { ausfall = true; fertig(); } weiter(); };
+          holeBild(BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp", m => vorbereiten(m, ziel, b => { b.nr = i; if (b !== m) { quelle[i] = m; offen++; } bild[i] = b; geladen++; aufraeumen(); fertig(); weiter(); }), weg);
         };
         hol();
       },
@@ -103,6 +109,7 @@
     const x = c.getContext("2d"), s = Math.max(w / breite(m), h / hoehe(m)), bw = breite(m) * s, bh = hoehe(m) * s;
     x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) * ay, bw, bh); x.globalAlpha = 1;
   }
+  const nachLaden = f => (document.readyState === "complete" ? f() : addEventListener("load", f, { once: true }));
   const mischen = (c, s, p, weit = 14, ay = 0.5) => { const m = s.bei(Math.round(p), weit); if (m) malen(c, m, 1, ay); return m; };
 
   // ---------- Scroll-Flug mit Halt bei jedem Text ----------
@@ -120,7 +127,14 @@
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
       // Kennung mit Bildnummer: ist das Zielbild noch nicht geladen, wird es nach dem Laden ersetzt
-      const s = satz(), p = ist * (s.n - 1), [m, m2, u] = s.paar(p), sig = (s === hoch ? "h" : "q") + (m && m.nr) + ":" + (m2 && m2.nr) + ":" + p.toFixed(2) + ":" + innerWidth + "x" + innerHeight;
+      let s = satz(), p = ist * (s.n - 1), [m, m2, u] = s.paar(p);
+      // Taste F Nr. 1: hoch ist bei «gleich» nur der Mittelausschnitt von quer (gleiche Pixeldichte, gleiches cover-Bild). Nach dem Drehen
+      // des Geräts fehlt im neuen Satz noch das Bild an dieser Stelle: so lange das passende Bild aus dem anderen Satz zeichnen.
+      // Gewählt wird der Satz, dessen geladene Bilder näher an p liegen (fenster() entschlüsselt nur schon Geladenes, lädt nichts nach).
+      // Abstand mit dem Mischanteil gewichtet (ein kaum beigemischter ferner Nachbar zählt kaum). Nur quer -> hoch: ein Hochbild auf der Querleinwand wäre zu stark vergrössert.
+      const fehl = (a, b, w) => (a ? (b ? (1 - w) * (p - a.nr) + w * (b.nr - p) : Math.abs(a.nr - p)) : 1e9);
+      if (F.gleich && s === hoch && hoch !== quer && quer.n === s.n && fehl(m, m2, u) > 0.5) { const r = quer.paar(p); if (fehl(r[0], r[1], r[2]) < fehl(m, m2, u)) { s = quer; [m, m2, u] = r; } }
+      const sig = (s === hoch ? "h" : "q") + (m && m.nr) + ":" + (m2 && m2.nr) + ":" + p.toFixed(2) + ":" + innerWidth + "x" + innerHeight;
       if (m && sig !== letztes) { const ay = s === hoch && F.hochY != null ? F.hochY : 0.5; malen(leinwand, m, 1, ay); if (m2 && u > 0.02) malen(leinwand, m2, u, ay); letztes = sig; ort.classList.add("bereit"); }
       if (balken) balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
@@ -139,8 +153,8 @@
       aus = Math.max(0, Math.min(1, (r.bottom - innerHeight * 0.72) / (innerHeight * 0.28)));
       if (!laeuft) { laeuft = true; zuletzt = performance.now() - 16; requestAnimationFrame(schritt); }
     }
-    satz().start(weck);
-    addEventListener("resize", () => { letztes = null; satz().start(weck); weck(); });
+    nachLaden(() => satz().start(weck));
+    addEventListener("resize", () => { letztes = null; nachLaden(() => satz().start(weck)); weck(); });
     addEventListener("scroll", weck, { passive: true });
     weck();
     if (ruhig) return;
@@ -256,11 +270,25 @@
       const ia = ((a % D.n) + D.n) % D.n, ib = D.rund ? (ia + 1) % D.n : Math.min(ia + 1, D.n - 1);
       const m = s.bei(ia, D.n), m2 = u > 0.02 && ib !== ia ? s.bei(ib, D.n) : null;
       // K-008: neue Variante noch nicht geladen: altes Bild bleibt, mit Ladehinweis
-      feld.classList.toggle("laedt", !m); if (m) feld.removeAttribute("aria-busy"); else feld.setAttribute("aria-busy", "true");
+      const weg = !m && s.ausfall;
+      feld.classList.toggle("laedt", !m && !weg); if (m || weg) feld.removeAttribute("aria-busy"); else feld.setAttribute("aria-busy", "true");
+      hinweis(weg ? s : null);
       if (!m) return;
       const sig = ordner(jetzt) + ":" + m.nr + ":" + (m2 ? m2.nr : "") + ":" + p.toFixed(2) + ":" + c.clientWidth + "x" + c.clientHeight;
       if (sig !== letzt) { malen(c, m); if (m2 && m2.nr === ib) malen(c, m2, u); letzt = sig; feld.classList.add("bereit"); if (vor) blende(); }
       if (leiste) leiste.style.transform = `translateX(${(i / (D.n - 1)) * (leiste.parentElement.clientWidth || 0)}px)`;
+    }
+    // K-010: Hinweis «Das Bild kommt nicht an» mit Knopf «Nochmals» (im Feld, nicht in der Leinwand: role=slider hat keine bedienbaren Kinder)
+    const fr = /^fr/i.test(document.documentElement.lang);
+    function hinweis(s) {
+      let el = $(":scope > .ausfall", feld);
+      if (!s) { if (el) el.remove(); return; }
+      if (el) return;
+      el = document.createElement("div"); el.className = "ausfall"; el.setAttribute("role", "status");
+      const t = document.createElement("p"), k = document.createElement("button");
+      t.textContent = fr ? "L’image n’arrive pas." : "Das Bild kommt nicht an."; k.type = "button"; k.className = "knopf"; k.textContent = fr ? "Réessayer" : "Nochmals";
+      k.addEventListener("click", () => { const f = document.activeElement === k; el.remove(); s.nochmal(); letzt = null; zeichne(Math.round(d.pos) % D.n, d.pos); if (f) c.focus(); });
+      el.append(t, k); feld.append(el);
     }
     // Variantenwechsel wie bei der Materialwahl weich (280 ms): altes Bild als Schnappschuss darüber, blendet aus, sobald die neue Variante gezeichnet ist
     function schnappschuss() {
@@ -291,7 +319,8 @@
       if (!e[0].isIntersecting) return; o.disconnect(); laden();
       // andere Varianten leise vorladen, damit der Wechsel sofort sitzt
       // Z-003: erst nach 700 ms Scroll-Ruhe und im Leerlauf, eine Variante nach der anderen
-      const rest = Object.keys(D.varianten).filter(v => v !== jetzt);
+      // Taste F Nr. 1: D.handy_still: am Handy andere Varianten nicht vorladen (projekt: villa-tag teilt sich am Handy nicht mehr den Flug)
+      const rest = D.handy_still && innerWidth < 700 ? [] : Object.keys(D.varianten).filter(v => v !== jetzt);
       let still = 0; const scr = () => { still = performance.now(); }; addEventListener("scroll", scr, { passive: true }); scr();
       const leer = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 200);
       (function naechste() {

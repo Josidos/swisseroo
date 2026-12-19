@@ -1,8 +1,10 @@
 @font-face{font-family:Familjen;src:url(schrift/familjen-grotesk-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Familjen Ersatz";src:local("Arial"),local("Helvetica"),local("Liberation Sans");font-weight:400 599;size-adjust:94.5%}
+@font-face{font-family:"Familjen Ersatz";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold"),local("Liberation Sans Bold");font-weight:600 700;size-adjust:91.7%}
 :root{--schatten:#1b1826;--tinte:#1b1826;--beton:#e8e5ea;--hell:#f6f4f7;--holz:#a8481a;--glut:#ffb37a;--leise:#575263;--linie:#c9c4cf;--rand:clamp(1.15rem,4.5vw,4.5rem)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}   /* feste Kopfzeile verdeckt nichts, was den Fokus bekommt */
-body{font:400 1.0625rem/1.6 Familjen,system-ui,sans-serif;color:var(--tinte);background:var(--beton);-webkit-tap-highlight-color:transparent}
+body{font:400 1.0625rem/1.6 Familjen,"Familjen Ersatz",system-ui,sans-serif;color:var(--tinte);background:var(--beton);-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-weight:600;line-height:1.06;letter-spacing:-.022em;text-wrap:balance}
 h2{font-size:clamp(2rem,4.6vw,3.6rem)}
 p{text-wrap:pretty}

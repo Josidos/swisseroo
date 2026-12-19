@@ -305,7 +305,8 @@
       removeEventListener("keydown", taste); dispatchEvent(new Event("intro-ende")); setTimeout(() => { el.remove(); for (const b of Object.values(bild)) schliessen(b); }, 1000);   // Logo-Bilder werden nicht mehr gebraucht
     };
     el.addEventListener("click", ende);
-    const knopf = el.querySelector(".weiter"); if (knopf) knopf.focus({ preventScroll: true });
+    const knopf = el.querySelector(".weiter"); if (knopf) { try { knopf.focus({ preventScroll: true, focusVisible: false }); } catch { knopf.focus({ preventScroll: true }); }
+      addEventListener("keydown", () => document.documentElement.classList.add("tast"), { once: true, capture: true }); }   // Ring am Knopf nur bei Tastaturbenutzung
     addEventListener("keydown", taste);
     // ganzes Logo zeigen (einpassen statt beschneiden), auch am Handy
     const passen = (m, d = 1) => { const q = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }

@@ -1,20 +1,20 @@
-@font-face{font-family:Archivo;src:url(schrift/archivo-latin.woff2) format("woff2");font-weight:400 800;font-stretch:62% 125%;font-display:swap}
-@font-face{font-family:Fraunces;src:url(schrift/fraunces-latin.woff2) format("woff2");font-weight:300 800;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url(schrift/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:Archivo;src:url(schrift/archivo-latin.woff2) format("woff2");font-weight:400 800;font-stretch:62% 125%;font-display:optional}
+@font-face{font-family:Fraunces;src:url(schrift/fraunces-latin.woff2) format("woff2");font-weight:300 800;font-display:optional}
+@font-face{font-family:"Instrument Sans";src:url(schrift/instrument-sans-latin.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:optional}
 /* Jede Seite setzt ihre Farben und Schriften in :root (inhalt.py, "farben") */
 :root{--grund:#f4f1ec;--flaeche:#fff;--tinte:#1c1b19;--leise:#5b574f;--linie:#d6d0c4;--akzent:#a14a24;--auf-akzent:#fff;--dunkel:#141412;--auf-dunkel:#f4f1ec;--leise-dunkel:#c9c3b8;
 --text:"Instrument Sans",system-ui,sans-serif;--titel:var(--text);--titel-gewicht:600;--titel-breite:100%;--titel-zug:-.03em;--rund:4px;--rand:clamp(1.15rem,4.5vw,4.5rem);--kopf:3.6rem;--schatten:var(--dunkel)}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;scrollbar-color:var(--akzent) var(--grund);scroll-padding-top:calc(var(--kopf) + 1rem)}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--akzent) var(--grund);scroll-padding-top:calc(var(--kopf) + 1rem);scroll-padding-bottom:calc(6.8rem + env(safe-area-inset-bottom))}
 body{overflow-x:clip;font:400 1.0625rem/1.6 var(--text);color:var(--tinte);background:var(--grund);-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 ::selection{background:var(--akzent);color:var(--auf-akzent)}
 h1,h2,h3{font-family:var(--titel);font-weight:var(--titel-gewicht);font-stretch:var(--titel-breite);line-height:1.04;letter-spacing:var(--titel-zug);text-wrap:balance}
 h2{font-size:clamp(2.1rem,5.4vw,4.4rem)}
 h3{font-size:clamp(1.3rem,2.2vw,1.75rem);line-height:1.15;letter-spacing:-.015em}
 p{text-wrap:pretty}a{color:inherit;text-underline-offset:.22em}img{display:block;max-width:100%;height:auto}
-:focus-visible{outline:3px solid var(--akzent);outline-offset:3px}
-[data-dunkel] :focus-visible,.dunkel :focus-visible{outline-color:var(--auf-dunkel)}
+:focus-visible{outline:3px solid var(--fokus,var(--akzent));outline-offset:3px}
+[data-dunkel] :focus-visible,.dunkel :focus-visible,#kopf:not(.fest) :focus-visible{outline-color:var(--auf-dunkel)}
 .sprung{position:absolute;left:-99rem}.sprung:focus{left:1rem;top:1rem;z-index:20;background:var(--flaeche);padding:.7rem 1rem}
 button{font:inherit;color:inherit}
 
@@ -24,11 +24,10 @@ button{font:inherit;color:inherit}
 #kopf.nacht{background:var(--dunkel);color:var(--auf-dunkel);box-shadow:none}
 .marke{display:flex;align-items:center;gap:.6rem;text-decoration:none;min-height:44px;font-family:var(--titel);font-weight:var(--marke-gewicht,650);font-stretch:var(--titel-breite);letter-spacing:var(--marke-zug,.02em);font-size:1.02rem;white-space:nowrap}
 .marke svg{width:30px;height:30px;flex:none}
-#kopf nav{display:flex;align-items:center;gap:clamp(.3rem,2vw,1.8rem)}#kopf nav a{text-decoration:none;padding:.65rem .2rem;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:.98rem}#kopf nav a:hover{text-decoration:underline}
+#kopf nav{display:flex;align-items:center;gap:clamp(.3rem,2vw,1.8rem)}#kopf nav a{text-decoration:none;padding:.65rem .2rem;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:.98rem}
 @media(max-width:52rem){#kopf nav a.nurbreit{display:none}}
 
-.knopf{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:inherit;font-weight:600;color:var(--auf-akzent);background:var(--akzent);border:0;border-radius:var(--rund);padding:.75rem 1.4rem;min-height:48px;text-decoration:none;cursor:pointer;transition:filter .2s,transform .2s}
-.knopf:hover{filter:brightness(1.1)}.knopf:active{transform:translateY(1px)}
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:inherit;font-weight:600;color:var(--auf-akzent);background:var(--akzent);border:0;border-radius:var(--rund);padding:.75rem 1.4rem;min-height:48px;text-decoration:none;cursor:pointer;transition:scale .16s cubic-bezier(.23,1,.32,1),filter .2s ease}
 .knopf.leer{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
 
 /* Scroll-Flug */
@@ -36,14 +35,15 @@ button{font:inherit;color:inherit}
 .buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .buehne canvas,.buehne .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .flug.bereit .still{visibility:hidden}
-.buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#00000082 5%,#00000052 11%,#00000024 17%,transparent 22%,transparent 46%,#00000017 55%,#00000047 64%,#00000085 76%,#000000b0 88%,#000c);background:linear-gradient(color-mix(in srgb,var(--schatten) 60%,transparent),color-mix(in srgb,var(--schatten) 51%,transparent) 5%,color-mix(in srgb,var(--schatten) 32%,transparent) 11%,color-mix(in srgb,var(--schatten) 14%,transparent) 17%,transparent 22%,transparent 46%,color-mix(in srgb,var(--schatten) 9%,transparent) 55%,color-mix(in srgb,var(--schatten) 28%,transparent) 64%,color-mix(in srgb,var(--schatten) 52%,transparent) 76%,color-mix(in srgb,var(--schatten) 69%,transparent) 88%,color-mix(in srgb,var(--schatten) 80%,transparent));pointer-events:none}
-.vis{position:absolute;z-index:2;right:var(--rand);top:calc(var(--kopf) + .9rem + env(safe-area-inset-top));font-size:.82rem;letter-spacing:.02em;color:#fff;text-shadow:0 1px .5rem #000b;text-shadow:0 1px .5rem color-mix(in srgb,var(--schatten) 73%,transparent)}
+.buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#00000082 5%,#00000052 11%,#00000024 17%,transparent 22%,transparent 46%,#00000017 55%,#00000047 64%,#00000085 76%,#000000b0 88%,#000c);background:linear-gradient(color-mix(in srgb,var(--schatten) 70%,transparent),color-mix(in srgb,var(--schatten) 58%,transparent) 5%,color-mix(in srgb,var(--schatten) 32%,transparent) 11%,color-mix(in srgb,var(--schatten) 14%,transparent) 17%,transparent 22%,transparent 46%,color-mix(in srgb,var(--schatten) 9%,transparent) 55%,color-mix(in srgb,var(--schatten) 28%,transparent) 64%,color-mix(in srgb,var(--schatten) 52%,transparent) 76%,color-mix(in srgb,var(--schatten) 69%,transparent) 88%,color-mix(in srgb,var(--schatten) 80%,transparent));pointer-events:none}
+.vis{position:absolute;z-index:2;right:var(--rand);top:calc(var(--kopf) + .9rem + env(safe-area-inset-top));font-size:.82rem;letter-spacing:.02em;color:#fff;text-shadow:none;background:color-mix(in srgb,var(--schatten) 76%,transparent);padding:.2rem .6rem;border-radius:999px}
 .spruch{position:absolute;z-index:1;left:var(--rand);right:var(--rand);bottom:calc(clamp(5.2rem,11vh,6.5rem) + env(safe-area-inset-bottom));bottom:calc(clamp(5.2rem,11svh,6.5rem) + env(safe-area-inset-bottom));max-width:52rem}
+.spruch:not(.karte-halt)::before{content:"";position:absolute;z-index:-1;inset:-3rem -2rem;background:radial-gradient(closest-side,color-mix(in srgb,var(--schatten) 55%,transparent),color-mix(in srgb,var(--schatten) 44%,transparent) 60%,transparent);pointer-events:none}
 .spruch h1{font-size:clamp(2.5rem,7.2vw,5.8rem);line-height:.97;letter-spacing:calc(var(--titel-zug) - .008em)}
 .spruch h2{font-size:clamp(2rem,5vw,4.1rem)}
 .spruch p{margin-top:1rem;font-size:clamp(1.06rem,1.6vw,1.28rem);max-width:34rem}
 .spruch .taten{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;margin-top:1.5rem;font-size:1rem}
-.spaeter{opacity:0;visibility:hidden}
+.spaeter{opacity:0}
 .fortschritt{position:absolute;z-index:2;left:0;bottom:0;height:3px;width:100%;background:var(--akzent);transform:scaleX(0);transform-origin:0 0}
 
 /* Abschnitte */
@@ -68,13 +68,13 @@ button{font:inherit;color:inherit}
 .dreh .vis{top:.8rem;right:.9rem}
 @media(max-width:40rem){.dreh{aspect-ratio:var(--verh-handy,4/3)}}
 .drehleiste{position:absolute;left:50%;bottom:1.1rem;width:min(14rem,46%);transform:translateX(-50%);height:2px;background:#ffffff70;pointer-events:none}
-.drehleiste i{position:absolute;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;box-shadow:0 1px 4px color-mix(in srgb,var(--schatten) 40%,transparent);left:37%}
+.drehleiste i{position:absolute;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0006;box-shadow:0 1px 4px color-mix(in srgb,var(--schatten) 40%,transparent);left:0}
 .zieh{position:absolute;left:0;right:0;bottom:2.1rem;text-align:center;font-size:.85rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .4s}
 .gezogen .zieh{opacity:0}
 
 /* Umschalter (Tag/Abend, Zifferblatt, Material) */
 .schalter{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid currentColor;border-radius:calc(var(--rund) + 3px);padding:3px}
-.schalter button{background:none;border:0;border-radius:var(--rund);padding:.55rem 1.1rem;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:.55rem}
+.schalter button{background:none;border:0;border-radius:var(--rund);padding:.55rem 1.1rem;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:.55rem;transition:scale .16s cubic-bezier(.23,1,.32,1),background-color .2s ease,color .2s ease}
 .schalter button[aria-pressed=true]{background:var(--tinte);color:var(--grund)}
 .dunkel .schalter button[aria-pressed=true]{background:var(--auf-dunkel);color:var(--dunkel)}
 .schalter i{width:1.1rem;height:1.1rem;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--schatten) 20%,transparent);flex:none}
@@ -99,32 +99,45 @@ textarea{min-height:7rem;resize:vertical}
 .antwort a{font-weight:600}
 
 /* Fusszeile */
-footer{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;padding:2rem var(--rand) calc(6rem + env(safe-area-inset-bottom));font-size:.92rem;color:var(--leise);border-top:1px solid var(--linie)}
+footer{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;padding:2rem var(--rand) calc(6rem + env(safe-area-inset-bottom));font-size:.92rem;color:var(--leise);border-top:1px solid var(--linie)}footer{padding-bottom:calc(6.8rem + env(safe-area-inset-bottom))}
 footer a{min-height:44px;display:inline-flex;align-items:center}footer strong{color:var(--tinte);font-weight:600}
 
 /* Hinweis «Musterseite von Swisseroo» */
-.muster{--schatten:#06282b;position:fixed;z-index:9;left:50%;bottom:calc(.8rem + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 1.6rem),30rem);font:500 .92rem/1.4 Archivo,system-ui,sans-serif;font-stretch:100%;letter-spacing:0;color:#0e2326;font-variant-numeric:tabular-nums}
-.muster-knopf{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#f7faf9;color:#0e2326;border:0;border-radius:999px;padding:.55rem .6rem .55rem 1rem;min-height:48px;cursor:pointer;box-shadow:0 6px 24px #0003,0 1px 3px #0002;box-shadow:0 6px 24px color-mix(in srgb,var(--schatten) 20%,transparent),0 1px 3px color-mix(in srgb,var(--schatten) 13%,transparent);text-align:left}
-.muster-knopf{padding-right:3.4rem}
-.muster-zu{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;color:#41595c;cursor:pointer;display:grid;place-items:center}
-.muster-zu svg{width:16px;height:16px}.muster-zu:hover{background:#0f52571a}
+.muster{position:fixed;z-index:9;left:0;right:0;margin-inline:auto;bottom:calc(.8rem + env(safe-area-inset-bottom));width:min(calc(100% - 1.6rem),30rem);font:500 .92rem/1.4 Archivo,system-ui,sans-serif;font-stretch:100%;letter-spacing:0;color:#0e2326;font-variant-numeric:tabular-nums}
+/* Schatten: kein eigener Ton mehr, die Leiste erbt --schatten der Seite (Regel Joss: alle Schatten im gleichen Farbton) */
+.muster-knopf{width:100%;display:flex;align-items:center;justify-content:space-between;gap:.8rem;background:#f7faf9;color:#0e2326;border:0;border-radius:999px;padding:.55rem 3.4rem .55rem 1rem;min-height:48px;cursor:pointer;box-shadow:0 6px 24px color-mix(in srgb,var(--schatten) 20%,transparent),0 1px 3px color-mix(in srgb,var(--schatten) 13%,transparent);text-align:left;transition:scale .16s cubic-bezier(.23,1,.32,1),opacity .22s cubic-bezier(.23,1,.32,1),visibility 0s}
+.muster-zu{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;color:#41595c;cursor:pointer;display:grid;place-items:center;transition:scale .16s cubic-bezier(.23,1,.32,1),background-color .16s ease,opacity .22s cubic-bezier(.23,1,.32,1),visibility 0s}
+.muster-zu svg{width:16px;height:16px}
+@media(hover:hover) and (pointer:fine){.muster-zu:hover{background:#0f52571a}}
 .muster-knopf em{margin-right:.1rem}
-.muster-auf{display:none}
-.muster:is(.klein,.wartet){left:auto;right:.8rem;transform:none;width:auto}
-.muster:is(.klein,.wartet) .muster-knopf,.muster:is(.klein,.wartet) .muster-zu,.muster:is(.klein,.wartet) .muster-blatt{display:none}
-.muster:is(.klein,.wartet) .muster-auf{display:block;min-height:44px;padding:.5rem 1rem;border:0;border-radius:999px;background:#0f5257;color:#fff;font:600 .85rem/1 Archivo,system-ui,sans-serif;box-shadow:0 6px 20px #0003;box-shadow:0 6px 20px color-mix(in srgb,var(--schatten) 20%,transparent);cursor:pointer}
+.muster:is(.klein,.wartet){pointer-events:none}
+/* CLS: Leiste behält ihren Platz, nur unsichtbar; das Schild liegt fest darüber. Leiste und Schild blenden als Gruppe gegeneinander (220 ms) */
+.muster:is(.klein,.wartet) :is(.muster-knopf,.muster-zu){opacity:0;visibility:hidden;transition:opacity .22s cubic-bezier(.23,1,.32,1),visibility 0s .22s}
+.muster:is(.klein,.wartet) .muster-blatt:not(.geht){display:none}
+.muster-auf{position:fixed;right:.8rem;bottom:calc(.8rem + env(safe-area-inset-bottom));min-height:44px;padding:.5rem 1rem;border:0;border-radius:999px;background:#0f5257;color:#fff;font:600 .85rem/1 Archivo,system-ui,sans-serif;box-shadow:0 6px 20px color-mix(in srgb,var(--schatten) 20%,transparent);cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s cubic-bezier(.23,1,.32,1),visibility 0s .22s,scale .16s cubic-bezier(.23,1,.32,1)}
+.muster:is(.klein,.wartet) .muster-auf{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s cubic-bezier(.23,1,.32,1),visibility 0s,scale .16s cubic-bezier(.23,1,.32,1)}
 .muster-knopf b{font-weight:700}.muster-knopf span{display:block;font-size:.8rem;color:#41595c}
-.muster-knopf em{font-style:normal;flex:none;background:#0f5257;color:#fff;border-radius:999px;padding:.45rem .85rem;font-size:.85rem;font-weight:600}
+.muster-knopf em{font-style:normal;flex:none;min-width:7.5em;text-align:center;background:#0f5257;color:#fff;border-radius:999px;padding:.45rem .85rem;font-size:.85rem;font-weight:600}
 .muster-knopf[aria-expanded=true] em{background:#0e2326}
-.muster-blatt{position:absolute;left:0;right:0;bottom:calc(100% + .5rem);background:#f7faf9;border-radius:14px;padding:1.2rem 1.2rem 1.1rem;box-shadow:0 12px 40px #0004;box-shadow:0 12px 40px color-mix(in srgb,var(--schatten) 27%,transparent)}
+/* Handy: Schild schlanker, der Text bekommt mehr Breite (FR war vierzeilig) */
+@media(max-width:30rem){.muster-knopf{padding-right:3rem;gap:.5rem}.muster-knopf em{min-width:0;padding:.45rem .7rem}.muster-knopf b{font-size:.86rem}}
+.muster-blatt{position:absolute;left:0;right:0;bottom:calc(100% + .5rem);transform-origin:50% 100%;background:#f7faf9;border-radius:14px;padding:1.2rem 1.2rem 1.1rem;box-shadow:0 12px 40px color-mix(in srgb,var(--schatten) 27%,transparent)}
 .muster-blatt h2{font:700 1.15rem/1.2 Archivo,system-ui,sans-serif;font-stretch:110%;letter-spacing:-.01em}
 .muster-blatt .preis{font-size:1.5rem;font-weight:700;font-stretch:112%;margin:.35rem 0 .6rem;color:#0f5257}
 .muster-blatt .einzeln{font-weight:600;color:#0e2326;margin:-.3rem 0 .5rem}.muster-blatt ul{padding-left:1.1rem;margin:.2rem 0 .9rem;color:#41595c}.muster-blatt li+li{margin-top:.2rem}
 .muster-blatt p{color:#41595c;font-size:.86rem}
 .muster-blatt .wege{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
-.muster-blatt .wege a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;text-align:center;text-decoration:none;font-weight:600;border-radius:999px;padding:.65rem 1rem;box-shadow:inset 0 0 0 1.5px #0f5257;color:#0f5257}
+.muster-blatt .wege a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;flex:1 1 auto;text-align:center;text-decoration:none;font-weight:600;border-radius:999px;padding:.65rem 1rem;box-shadow:inset 0 0 0 1.5px #0f5257;color:#0f5257;transition:scale .16s cubic-bezier(.23,1,.32,1)}
 .muster-blatt .wege a.drei.drei{background:none;color:#0f5257;box-shadow:inset 0 0 0 1.5px #0f5257}.muster-blatt .wege a:first-child{background:#0f5257;color:#fff}
-.muster :focus-visible{outline:3px solid #0f5257;outline-offset:2px}
+.muster :focus-visible{outline:3px solid #0f5257;outline-offset:2px}.muster-zu:focus-visible{box-shadow:0 0 0 3px #fff}
+/* Doppelring: weisser Ring zwischen Element und Ring, damit der Fokus auch auf dunklen Seiten klar steht (1.4.11) */
+.muster-knopf:focus-visible{outline-offset:3px;box-shadow:0 0 0 3px #fff,0 6px 24px color-mix(in srgb,var(--schatten) 20%,transparent)}
+.muster-auf:focus-visible{outline-offset:3px;box-shadow:0 0 0 3px #fff,0 6px 20px color-mix(in srgb,var(--schatten) 20%,transparent)}
+:is(.knopf,.schalter button,.muster-knopf,.muster-auf,.muster-zu,.muster-blatt .wege a):active{scale:.97}
+/* Blatt: weich ein und aus (nur Deckkraft, Versatz und Grösse; reduzierte Bewegung: sofort) */
+@keyframes blatt-ein{from{opacity:0;translate:0 .5rem;scale:.98}}
+@keyframes blatt-aus{to{opacity:0;translate:0 .4rem;scale:.98}}
+@media(prefers-reduced-motion:no-preference){.muster-blatt:not([hidden]):not(.geht){animation:blatt-ein .22s cubic-bezier(.23,1,.32,1)}.muster-blatt.geht{animation:blatt-aus .15s cubic-bezier(.4,0,1,1) forwards}}
 
 /* Logo-Intro */
 .intro{position:fixed;inset:0;z-index:30;display:grid;place-content:center;justify-items:center;gap:1.1rem;background:var(--intro-grund,var(--dunkel));color:var(--auf-dunkel);cursor:pointer;padding:2rem;text-align:center}
@@ -136,7 +149,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}footer strong{co
 .intro .weiter{position:absolute;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));background:none;border:0;color:var(--leise-dunkel);padding:.8rem 1rem;min-height:44px;cursor:pointer;font-size:.9rem}
 .intro{transition:opacity .55s cubic-bezier(.2,.7,.2,1),visibility .55s}.intro-aus .intro{pointer-events:none;opacity:0;visibility:hidden}
 
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-property:opacity!important}}
 
 /* Eckdaten, Tabellen, Aufklapper, Kontakt: auf allen Musterseiten gleich gebaut */
 .fakten{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.9rem 1.6rem}
@@ -162,7 +175,7 @@ address{font-style:normal;display:grid;justify-items:start;gap:.35rem;margin-top
 /* Tabellen auf dem Handy: jede Zeile als kleiner Block, nichts muss seitlich gewischt werden */
 @media(max-width:40rem){
 .tabelle.stapel{margin:0;padding:0;overflow:visible}
-.stapel table{min-width:0}.stapel thead{position:absolute;left:-99rem}
+.stapel table{min-width:0}.stapel table,.stapel tbody{display:block}.stapel thead{position:absolute;left:-99rem}
 .stapel tr{display:grid;grid-template-columns:auto 1fr;column-gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--linie)}
 .dunkel .stapel tr{border-color:#ffffff26}
 .stapel th,.stapel td{border:0;padding:0}
@@ -178,17 +191,17 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-kopf{display:flex;align-items:center;gap:.8rem;padding:calc(.5rem + env(safe-area-inset-top)) var(--rand) .5rem;min-height:3.6rem}
 .rb-titel{font-weight:650;font-size:1rem;margin-right:auto}
 .rb-reiter{display:flex;border:1px solid #ffffff40;border-radius:999px;padding:3px;margin-right:auto}
-.rb-reiter button{min-height:40px;padding:0 1rem;border:0;border-radius:999px;background:none;color:inherit;font:600 .88rem/1 var(--text);cursor:pointer}
+.rb-reiter button{min-height:44px;padding:0 1rem;border:0;border-radius:999px;background:none;color:inherit;font:600 .88rem/1 var(--text);cursor:pointer}
 .rb-reiter button[aria-pressed=true]{background:#f3f1ec;color:#0d0e10}
 .rb-weg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.rb-wahl select{min-height:44px;max-width:16rem;border-radius:999px;border:1px solid #ffffff40;background:#0d0e10;color:#f3f1ec;font:500 .88rem/1 var(--text);padding:0 2rem 0 .9rem}
+.rb-wahl select{min-height:44px;max-width:22rem;border-radius:999px;border:1px solid #ffffff40;background:#0d0e10;color:#f3f1ec;font:500 .88rem/1 var(--text);padding:0 2rem 0 .9rem}
 .rb-anfrage{min-height:44px;display:inline-flex;align-items:center;padding:0 1.1rem;border-radius:999px;background:#f3f1ec;color:#0d0e10;font:650 .88rem/1 var(--text);text-decoration:none;white-space:nowrap}
 .rb-kompass{position:absolute;left:var(--rand);top:2.4rem;display:flex;align-items:center;gap:.45rem;color:#fff;font:600 .85rem/1 var(--text);text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none}.rb-kompass svg{width:38px;height:38px;filter:drop-shadow(0 1px 3px #0008)}
-.rb-flug{position:fixed;inset:0;width:100%;height:100vh;height:100svh;z-index:21;pointer-events:none}
+.rb-flug{position:fixed;inset:0;cursor:pointer;width:100%;height:100vh;height:100svh;z-index:21}
 .rb-hl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .rb-schild{position:absolute;z-index:2;transform:translateX(-50%);min-height:44px;padding:.5rem .95rem;border:0;border-radius:999px;background:#f3f1ecf2;color:#0d0e10;font:500 .9rem/1.2 var(--text);box-shadow:0 6px 22px #0006;box-shadow:0 6px 22px color-mix(in srgb,var(--schatten) 40%,transparent);cursor:pointer;white-space:nowrap}
 .rb-schild span{margin-left:.2rem;font-weight:700}
-.rb-antippen{position:absolute;z-index:1;left:.9rem;bottom:.8rem;font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .3s}
+.rb-antippen{position:absolute;z-index:1;left:.9rem;top:.8rem;max-width:calc(100% - 9rem);font-size:.82rem;color:#fff;text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none;transition:opacity .3s}
 .rb-ueber .rb-antippen{opacity:0}
 .rb-zu{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1a;color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}.rb-zu svg{width:20px;height:20px}
 .rb button:focus-visible,.rb canvas:focus-visible,.rb-ersatz:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
@@ -197,14 +210,15 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-plan img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
 .rb-plan .vis{position:absolute;top:.5rem;right:.6rem}
 .rb-tipp{margin-top:.8rem;font-size:.92rem;color:#c9c5bd;text-align:center}
-.rb-punkt{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.3rem;background:none;border:0;color:#fff;cursor:pointer;min-width:44px;min-height:44px;padding:0}
-.rb-punkt i{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #ffffff40,0 2px 10px #0008;box-shadow:0 0 0 6px #ffffff40,0 2px 10px color-mix(in srgb,var(--schatten) 53%,transparent);transition:transform .2s}
-.rb-punkt span{font:600 .82rem/1.2 var(--text);background:#0d0e10d9;padding:.25rem .55rem;border-radius:999px;white-space:nowrap}
-.rb-punkt:hover i,.rb-punkt:focus-visible i{transform:scale(1.18)}
-@media(prefers-reduced-motion:no-preference){.rb-punkt i{animation:rb-puls 2.4s ease-in-out infinite}}
-@keyframes rb-puls{50%{box-shadow:0 0 0 11px #ffffff1f,0 2px 10px #0008;box-shadow:0 0 0 11px #ffffff1f,0 2px 10px color-mix(in srgb,var(--schatten) 53%,transparent)}}
+.rb-punkt{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;background:none;border:0;color:#fff;cursor:pointer;min-width:44px;min-height:44px;padding:0}
+.rb-punkt i{position:relative;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #ffffff40,0 2px 10px #0008;box-shadow:0 0 0 6px #ffffff40,0 2px 10px color-mix(in srgb,var(--schatten) 53%,transparent);transition:transform .2s}
+.rb-punkt span{position:absolute;left:50%;top:calc(100% - .2rem);transform:translateX(-50%);font:600 .82rem/1.2 var(--text);background:#0d0e10d9;padding:.25rem .55rem;border-radius:999px;white-space:nowrap}
+.rb-punkt:focus-visible i{transform:scale(1.18)}@media(hover:hover) and (pointer:fine){.rb-punkt:hover i{transform:scale(1.18)}}
+.rb-punkt i::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:#ffffff40;opacity:0}
+@media(prefers-reduced-motion:no-preference){.rb-punkt i::after{animation:rb-puls 2.4s cubic-bezier(.4,0,.2,1) infinite}}
+@keyframes rb-puls{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
 .rb-pano{position:relative;flex:1;min-height:0}
-.rb-pano canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;display:block}
+.rb-pano canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;display:block}.rb-pano canvas[hidden]{display:none}
 .rb-pano canvas:active{cursor:grabbing}
 .rb-ersatz{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden}.rb-ersatz img{height:100%;width:auto;max-width:none;display:block}
 .rb-pano .vis{position:absolute;top:.6rem;right:var(--rand)}
@@ -239,3 +253,66 @@ blockquote::before{content:open-quote}blockquote::after{content:close-quote}
 /* Querformat Handy: Spruch lässt rechts Platz für das Schild «Muster» */
 @media(max-height:28rem){.spruch{right:calc(var(--rand) + 6rem)}}
 .muster-blatt .recht{margin-top:.7rem;font-size:.8rem}.muster-blatt .recht a{color:#41595c;display:inline-flex;align-items:center;min-height:44px}
+
+/* Intro erst zeigen, wenn die Zeitleiste läuft (kein Aufblitzen vor gsap) */
+.intro>:not(.weiter){opacity:0}.intro.los>*{opacity:1}.intro.los>.linie{opacity:.5}
+/* Rundblick Feinschliff: Ebenen blenden weich, Knöpfe reagieren auf Druck */
+@keyframes rb-ein{from{opacity:0}}@keyframes rb-schild{from{opacity:0;scale:.97}}
+@media(prefers-reduced-motion:no-preference){.rb:not([hidden]),.rb-schnitt:not([hidden]),.rb-pano:not([hidden]){animation:rb-ein .2s cubic-bezier(.23,1,.32,1)}
+.rb-schild:not([hidden]){transform-origin:50% 100%;animation:rb-schild .12s cubic-bezier(.23,1,.32,1)}}
+.rb-schnitt{transition:opacity .2s cubic-bezier(.23,1,.32,1)}
+:is(.rb-vor,.rb-nach,.rb-zu,.rb-zurueck,.rb-anfrage,.rb-schild,.rb-punkt,.rb-reiter button){transition:scale .16s cubic-bezier(.23,1,.32,1)}
+:is(.rb-vor,.rb-nach,.rb-zu,.rb-zurueck,.rb-anfrage,.rb-schild,.rb-punkt,.rb-reiter button):active{scale:.97}
+/* K-001: Intro nicht zeigen ohne JS, bei Wiederkehrenden, bei reduzierter Bewegung (Klasse setzt ein Script im head) */
+html.ohne-intro #intro{display:none}
+/* K-005 */
+.formhinweis{font-size:.9rem;color:var(--leise);margin:0}.dunkel .formhinweis{color:var(--leise-dunkel)}
+/* K-007/K-008: Ladehinweis, solange die gewählte Variante lädt */
+.laedt::before{content:"";position:absolute;z-index:3;left:0;top:0;width:100%;height:3px;background:color-mix(in srgb,var(--auf-dunkel) 80%,transparent);transform-origin:0 50%;animation:laedt 1.1s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+@keyframes laedt{0%{transform:scaleX(0);opacity:1}80%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.laedt::before{animation:none;transform:none;opacity:.7}}
+.muster-blatt{max-height:calc(100svh - 8.5rem);overflow-y:auto;overscroll-behavior:contain}
+/* Tiefe (Parallax): Leinwand liegt genau über dem Bild, blendet erst ein, wenn Bild und Tiefenkarte geladen sind */
+.tiefe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s cubic-bezier(.23,1,.32,1)}.tiefe.an{opacity:1}.tiefe.an.weg,.tiefe.an.ruht{opacity:0}
+figure[data-tiefe]{position:relative}.ueberblend>.tiefe{z-index:2}.ueberblend>.vis{z-index:3}
+/* R3: Beschriftung seitlich, damit nahe Punkte sich nicht überdecken (haus.json: seite links/rechts) */
+.rb-punkt.links span{left:auto;right:calc(100% - .2rem);top:50%;transform:translateY(-50%)}.rb-punkt.rechts span{left:calc(100% - .2rem);top:50%;transform:translateY(-50%)}.rb-punkt.oben span{top:auto;bottom:calc(100% - .2rem)}
+/* Ausweichlagen: Beschriftung bündig ab dem Punkt (u/o = unten/oben, r/l = nach rechts/links), damit sie keine fremde Tippfläche berührt */
+.rb-punkt:is(.ur,.or) span{left:-.3rem;transform:none}.rb-punkt:is(.ul,.ol) span{left:auto;right:-.3rem;transform:none}.rb-punkt:is(.or,.ol) span{top:auto;bottom:calc(100% - .2rem)}
+.marke-rest{font:inherit}@media(max-width:23rem){.marke-rest{display:none}.marke{font-size:.8rem;letter-spacing:.02em;gap:.35rem}.marke svg{width:22px;height:22px}}
+
+/* ---------- Gesamtdurchgang: Kern ---------- */
+/* Hover nur mit Maus (auf dem Handy bleibt sonst der Hover-Zustand nach dem Tippen hängen) */
+@media(hover:hover) and (pointer:fine){.knopf:hover{filter:brightness(1.1)}#kopf nav a:hover{text-decoration:underline}}
+/* Drehansicht: Variantenwechsel blendet das alte Bild aus (kern.js legt den Schnappschuss darüber) */
+.dreh canvas.blende{pointer-events:none;opacity:1;transition:opacity .28s cubic-bezier(.23,1,.32,1)}
+/* Details: Höhe gleitet (Chromium); andere Browser öffnen sofort */
+@supports (interpolate-size:allow-keywords){:root{interpolate-size:allow-keywords}}
+@media(prefers-reduced-motion:no-preference){
+@supports selector(details::details-content){
+details::details-content{block-size:0;overflow:clip;transition:block-size .3s cubic-bezier(.23,1,.32,1),content-visibility .3s allow-discrete}
+details[open]::details-content{block-size:auto}}
+summary i::before,summary i::after{transition-duration:.25s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+/* Intro-Übergang: nach dem Logo-Intro blendet der erste Spruch gestaffelt ein (nur wenn das Intro lief) */
+@keyframes spruch-ein{from{opacity:0;translate:0 .9rem}}
+html.intro-ein .spruch:not(.spaeter)>*{animation:spruch-ein .7s cubic-bezier(.23,1,.32,1) backwards}
+html.intro-ein .spruch:not(.spaeter)>:nth-child(1){animation-delay:.18s}html.intro-ein .spruch:not(.spaeter)>:nth-child(2){animation-delay:.3s}html.intro-ein .spruch:not(.spaeter)>:nth-child(n+3){animation-delay:.42s}}
+/* Ohne JavaScript: kein toter Scroll, alle Texte stehen untereinander über dem ersten Bild */
+html:not(.js) .flug{height:auto}
+html:not(.js) .buehne{position:relative;height:auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;gap:2.2rem;padding:calc(var(--kopf) + 3rem) var(--rand) 4rem}
+html:not(.js) .spruch{position:relative;inset:auto;max-width:52rem}
+html:not(.js) .spaeter{opacity:1}
+html:not(.js) .fortschritt,html:not(.js) [data-hineinschauen],html:not(.js) .zieh,html:not(.js) .drehleiste{display:none}
+/* Lange Wörter (Namen, Strassen, Zahlen) sprengen nie die Breite */
+:is(h1,h2,h3,p,li,figcaption,address,summary,label){overflow-wrap:anywhere}
+:is(dt,dd,.tel,.stapel td,.stapel th){overflow-wrap:anywhere}td,th{overflow-wrap:break-word}
+.fakten div,.kontakt>*{min-width:0}
+/* Kopfzeile bei grosser Schrift (Reflow, 200 %): Marke gibt nach, Menü bleibt ganz */
+#kopf nav{flex:none}.marke{min-width:0}
+@media(max-height:30rem){#kopf{position:absolute}}
+/* Windows-Kontrastmodus: Umrisse statt Farbflächen */
+@media(forced-colors:active){
+.knopf.leer{border:2px solid ButtonText}
+.knopf,.schalter button,.muster-knopf,.muster-auf{border:1px solid ButtonText}
+[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px;forced-color-adjust:none;background:Highlight;color:HighlightText}
+.muster-blatt{border:1px solid CanvasText}}

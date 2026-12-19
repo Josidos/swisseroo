@@ -15,16 +15,18 @@
 .st.frei{color:#2f7a4b}.st.reserviert{color:#855510}.st.verkauft{color:#5f6560}
 .einheiten li[data-st=verkauft] button{color:var(--leise)}.einheiten li[data-st=verkauft] .pr{text-decoration:line-through;text-decoration-thickness:1px}
 .keine{padding:1.5rem 0;color:var(--leise)}.klein{font-size:.88rem;margin-top:1.2rem}
-@media(max-width:44rem){
+@media(max-width:68rem){
 .einheitkopf{display:none}
 .einheiten button{grid-template-columns:auto 1fr auto;grid-template-areas:"nr zi st" "nr g g" "nr m2 pr";gap:.15rem 1rem;padding:1rem .2rem}
 .einheiten b{grid-area:nr;font-size:1.7rem;align-self:center;min-width:3rem}.einheiten .g{grid-area:g;font-size:.92rem}.einheiten .zi{grid-area:zi;font-weight:600}
 .einheiten .m2{grid-area:m2}.einheiten .pr{grid-area:pr;text-align:right}.einheiten .st{grid-area:st;justify-self:end}
 .zaehler{margin-left:0;width:100%}}
 
-dialog.einheit{border:0;padding:1.4rem var(--rand) calc(1.6rem + env(safe-area-inset-bottom));width:min(100%,34rem);max-width:none;max-height:92svh;margin:auto 0 0 auto;height:100%;background:var(--grund);color:var(--tinte);overflow-y:auto;overscroll-behavior:contain}
+dialog.einheit{border:0;padding:1.4rem var(--rand) calc(1.6rem + env(safe-area-inset-bottom));width:min(100%,34rem);max-width:none;max-height:92vh;max-height:92svh;margin:auto 0 0 auto;height:100%;background:var(--grund);color:var(--tinte);overflow-y:auto;overscroll-behavior:contain}
 dialog.einheit::backdrop{background:#0b130fb0}
-dialog.einheit[open]{animation:rein .45s cubic-bezier(.16,1,.3,1)}
+dialog.einheit[open]::backdrop{animation:schleier .45s cubic-bezier(.16,1,.3,1)}@keyframes schleier{from{opacity:0}}
+dialog.einheit[open]{animation:schleier .2s ease}
+@media(prefers-reduced-motion:no-preference){dialog.einheit[open]{animation:rein .45s cubic-bezier(.16,1,.3,1)}}
 @keyframes rein{from{transform:translateX(40px);opacity:0}}
 .ekopf{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
 .zu{background:none;border:0;padding:.7rem 0;min-height:44px;cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:.25em}
@@ -45,3 +47,19 @@ dialog.einheit .fakten{margin-bottom:1.4rem}dialog.einheit .knopf{width:100%}
 .lage .gross{font-size:1.15rem;margin-top:1rem;max-width:28rem}.lage table{min-width:0}.lage td{text-align:right}
 @media(max-width:48rem){.lage{grid-template-columns:1fr}}
 .berater{display:flex;align-items:center;gap:1rem;margin-top:2rem}.berater svg{width:60px;height:60px}
+
+@media(max-width:22rem){.einheiten button{gap:.15rem .6rem}.einheiten button>*{min-width:0;overflow-wrap:anywhere}}
+
+/* Dialog: schliesst animiert (Klasse .geht, gesetzt in seite.js); am Desktop volle Höhe ohne Streifen oben */
+dialog.einheit.geht{animation:raus .2s cubic-bezier(.4,0,1,1) forwards}
+dialog.einheit.geht::backdrop{animation:schleier-aus .2s ease forwards}
+@keyframes raus{to{transform:translateX(40px);opacity:0}}@keyframes schleier-aus{to{opacity:0}}
+@media(min-width:44.01rem){dialog.einheit{height:100vh;height:100svh;max-height:100vh;max-height:100svh}}
+@media(max-width:44rem){@keyframes raus{to{transform:translateY(40px);opacity:0}}}
+
+/* Fokusring auf hellem Grund dunkel (Akzent erreicht dort nur 2.2:1) */
+.wohnungen :focus-visible,dialog.einheit :focus-visible,.lage :focus-visible{outline-color:var(--fokus)}
+
+/* Eckdaten Haus: 3 + 3 statt 5 + 1 */
+.hausfuss .fakten{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:30rem){.hausfuss .fakten{grid-template-columns:repeat(2,minmax(0,1fr))}}

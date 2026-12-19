@@ -1,6 +1,7 @@
 // Gemeinsamer Kern der Swisseroo-Musterseiten: Scroll-Flug, Drehansicht, Materialwahl, Logo-Intro, Musterhinweis.
 // Technik wie bei der BBC-Seite: Bildserien auf einer Leinwand, immer ein ganzes, scharfes Bild.
 (() => {
+  window.__kern = 1;   // Sicherheitsnetz im Head: läuft dieses Script nicht, blendet ein Zeitgeber das Intro aus
   const M = window.M || {}, BILDER = M.bilder || "../_bilder/";
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
@@ -12,7 +13,10 @@
     const r = ziel && ziel.clientWidth ? [ziel.clientWidth, ziel.clientHeight] : [innerWidth, innerHeight];
     const q = Math.min(devicePixelRatio || 1, 1.5), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
     const o = s < 0.98 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "high" } : {};
-    createImageBitmap(m, o).then(fertig, () => fertig(m));
+    // Entschlüsseln aus dem Blob läuft neben dem Hauptthread (aus dem <img> blockiert es 35 bis 70 ms je Bild); Datei kommt aus dem Cache
+    const ausImg = () => createImageBitmap(m, o).then(fertig, () => fertig(m));
+    if (!window.fetch) return ausImg();
+    fetch(m.currentSrc || m.src).then(r => r.ok ? r.blob() : Promise.reject()).then(b => createImageBitmap(b, o)).then(fertig, ausImg);
   }
 
   // Alle Bildanfragen der Seite in einer Schlange: höchstens 6 gleichzeitig, ein Fehler wird einmal nach 1 s wiederholt (Q-027, GitHub Pages 503)
@@ -34,13 +38,32 @@
 
   // Bildserie: zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
   function serie(ordner, n, ziel) {
-    const bild = Array(n).fill(null);
-    let gestartet = false;
+    const bild = Array(n).fill(null), quelle = Array(n).fill(null), laedt = new Set();
+    let gestartet = false, hier = 0, offen = 0, melde = null;
+    // K-003: begrenzte Zahl entschlüsselter Bitmaps (480 Bilder wären über 1 GB). Weit entfernte werden geschlossen und
+    // fehlen dann (paar/bei nehmen das nächste vorhandene); gezeichnet wird nie aus dem <img>, das entschlüsselt sonst
+    // bei jedem Zeichnen neu auf dem Hauptthread (Runde 3: lange Aufgaben am Computer).
+    const GRENZE = innerWidth >= 900 && (navigator.deviceMemory || 8) >= 4 ? 240 : 90;
+    const istBitmap = b => window.ImageBitmap && b instanceof ImageBitmap;
+    function aufraeumen() {
+      while (offen > GRENZE) {
+        let w = -1, d = -1;
+        for (let i = 0; i < n; i++) if (bild[i] && istBitmap(bild[i]) && Math.abs(i - hier) > d) { d = Math.abs(i - hier); w = i; }
+        if (w < 0 || d < 24) return;
+        bild[w].close(); bild[w] = null; offen--;
+      }
+    }
+    function auffrischen(i) {
+      if (bild[i] || !quelle[i] || laedt.has(i)) return;
+      laedt.add(i);
+      vorbereiten(quelle[i], ziel, b => { laedt.delete(i); if (bild[i] || !istBitmap(b)) { if (istBitmap(b) && bild[i] !== b) b.close(); return; } b.nr = i; bild[i] = b; offen++; aufraeumen(); if (melde) melde(); });
+    }
+    const fenster = p => { const m = Math.round(p); for (let d = 0; d <= 10; d++) { if (m + d < n) auffrischen(m + d); if (m - d >= 0) auffrischen(m - d); } };
     return {
       n,
       start(fertig) {
         if (gestartet) return;
-        gestartet = true;
+        gestartet = true; melde = fertig;
         const folge = [0, n - 1];
         for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
         const sparen = (n > 60 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
@@ -50,11 +73,23 @@
           if (k >= liste.length) return;
           const i = liste[k++];
           const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
-          holeBild(BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp", m => vorbereiten(m, ziel, b => { b.nr = i; bild[i] = b; fertig(); weiter(); }), weiter);
+          holeBild(BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp", m => vorbereiten(m, ziel, b => { b.nr = i; if (b !== m) { quelle[i] = m; offen++; } bild[i] = b; aufraeumen(); fertig(); weiter(); }), weiter);
         };
         hol();
       },
+      // Regel 24 FPS: die zwei nächsten geladenen Bilder um p und der Mischanteil dazwischen
+      paar(p, weit = 14) {
+        hier = p; fenster(p);
+        let a = Math.floor(p), b = a + 1;
+        while (a >= 0 && !bild[a] && p - a < weit) a--;
+        while (b < n && !bild[b] && b - p < weit) b++;
+        const ma = bild[a], mb = bild[b];
+        if (!ma) return mb ? [mb, null, 0] : [this.bei(Math.round(p), n), null, 0];
+        if (!mb) return [ma, null, 0];
+        return [ma, mb, (p - a) / (b - a)];
+      },
       bei(i, weit = n) {
+        hier = i; fenster(i);
         for (let d = 0; d < weit; d++) { if (bild[i - d]) return bild[i - d]; if (bild[i + d]) return bild[i + d]; }
         return null;
       },
@@ -75,24 +110,33 @@
     const leinwand = $("canvas", ort), balken = $(".fortschritt", ort), sprueche = $$(".spruch", ort);
     const F = M.fahrt, quer = serie(...F.quer, leinwand), hoch = F.hoch ? serie(...F.hoch, leinwand) : quer;
     const satz = () => (innerWidth / innerHeight <= 0.8 ? hoch : quer);
-    let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, auto = false;
+    let ist = 0, soll = 0, aus = 1, letztes = null, laeuft = false, zuletzt = 0, auto = false;
+    // Sprüche mit Bedienelementen (Knöpfe, Links): unsichtbar nicht fokussierbar, aber nie aus dem Accessibility-Tree genommen, solange sie sichtbar sind
+    const bedien = new Set(sprueche.filter(e => e.querySelector("a,button,input,select,textarea")));
     function schritt(t) {
-      ist = auto ? soll : ist + (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));
+      // Glättung (170 ms); im Auto-Flug holt `ist` in wenigen Bildern auf, statt auf `soll` zu springen; reduzierte Bewegung: keine Glättung
+      const k = ruhig ? 1 : 1 - Math.exp(-Math.min(400, t - zuletzt) / 170);
+      ist = ist + (soll - ist) * (auto ? Math.max(k, 0.35) : k);
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
       // Kennung mit Bildnummer: ist das Zielbild noch nicht geladen, wird es nach dem Laden ersetzt
-      const s = satz(), p = ist * (s.n - 1), m = s.bei(Math.round(p), 14), sig = (s === hoch ? "h" : "q") + (m && m.nr) + ":" + p.toFixed(2) + ":" + innerWidth + "x" + innerHeight;
-      if (m && sig !== letztes) { malen(leinwand, m, 1, s === hoch && F.hochY != null ? F.hochY : 0.5); letztes = sig; ort.classList.add("bereit"); }
+      const s = satz(), p = ist * (s.n - 1), [m, m2, u] = s.paar(p), sig = (s === hoch ? "h" : "q") + (m && m.nr) + ":" + (m2 && m2.nr) + ":" + p.toFixed(2) + ":" + innerWidth + "x" + innerHeight;
+      if (m && sig !== letztes) { const ay = s === hoch && F.hochY != null ? F.hochY : 0.5; malen(leinwand, m, 1, ay); if (m2 && u > 0.02) malen(leinwand, m2, u, ay); letztes = sig; ort.classList.add("bereit"); }
       if (balken) balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
         const w = +e.dataset.weich || 0.05, o = Math.max(0, Math.min(1, (ist - e.dataset.von) / w, (e.dataset.bis - ist) / w));
-        e.style.opacity = o; e.style.transform = `translateY(${(1 - o) * 18}px)`; e.style.visibility = o ? "visible" : "hidden";
+        // D1: nur Deckkraft, nie visibility (Screenreader sollen alle Sprüche finden); Gruppe: alle Sprüche blenden am Ende gemeinsam aus
+        e.style.opacity = o * aus; e.style.transform = ruhig ? "" : `translateY(${(1 - o) * 18}px)`;
+        e.style.pointerEvents = o * aus > 0.05 ? "" : "none";
+        if (bedien.has(e)) e.inert = o === 0;
       }
       if (ist !== soll) requestAnimationFrame(schritt); else laeuft = false;
     }
     function weck() {
       const r = ort.getBoundingClientRect();
       soll = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      // A5: scrollt die Bühne nach dem letzten Spruch nach oben weg, blendet der Text vorher aus (kein Text unter der Kopfzeile)
+      aus = Math.max(0, Math.min(1, (r.bottom - innerHeight * 0.72) / (innerHeight * 0.28)));
       if (!laeuft) { laeuft = true; zuletzt = performance.now() - 16; requestAnimationFrame(schritt); }
     }
     satz().start(weck);
@@ -109,23 +153,38 @@
       const k = dir > 0 ? halte.find(h => h > p + .004) : [...halte].reverse().find(h => h < p - .004);
       return k === undefined ? null : oben + k * lang;
     };
-    function fahrZu(y) {
-      const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(1800, 700 + Math.abs(d) / lang * 2200), t0 = performance.now();
-      auto = true; weck();
+    let fahrNr = 0, fahrDir = 0, frei = 0, fahrEnde = 0, vY = 0, vT = 0, vV = 0;   // vV: aktuelle Geschwindigkeit der Fahrt in px/ms
+    const fahrAus = () => { auto = false; fahrEnde = performance.now(); };
+    function fahrZu(y, dir) {
+      // Gegenrichtung mitten in der Fahrt: Start mit der Geschwindigkeit der laufenden Fahrt, bremst weich, kehrt um (kubische Hermite-Kurve)
+      const umkehr = auto && vT > 0, v0 = umkehr ? vV : 0;
+      const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(1800, 650 + Math.abs(d) / lang * 2000), t0 = performance.now(), nr = ++fahrNr;
+      const m0 = umkehr && d ? Math.max(-1.5, Math.min(1.5, v0 * dauer / d)) : 0;
+      auto = true; fahrDir = dir; clearTimeout(frei); weck(); let gesetzt = null; if (!umkehr) vT = 0;
       requestAnimationFrame(function f(t) {
-        const u = Math.min(1, (t - t0) / dauer), e = u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
-        scrollTo({ top: y0 + d * e, behavior: "instant" });
-        if (u < 1) requestAnimationFrame(f); else setTimeout(() => (auto = false), 120);
+        if (nr !== fahrNr) return;
+        const u = Math.max(0, Math.min(1, (t - t0) / dauer));
+        const e = umkehr ? (u ** 3 - 2 * u ** 2 + u) * m0 + (-2 * u ** 3 + 3 * u ** 2) : 1 - (1 - u) ** 4;
+        if (gesetzt !== null && Math.abs(scrollY - gesetzt) > 2) { fahrAus(); fahrNr++; return; }
+        gesetzt = Math.round(y0 + d * e); scrollTo({ top: y0 + d * e, behavior: "instant" }); gesetzt = scrollY;
+        vV = vT ? (scrollY - vY) / Math.max(1, t - vT) : v0; vY = scrollY; vT = t;
+        if (u < 1) requestAnimationFrame(f); else frei = setTimeout(() => { if (nr === fahrNr) fahrAus(); }, 200);
       });
     }
-    const schub = dir => { if (auto) return true; if (!drin()) return false; const y = ziel(dir); if (y === null) return false; fahrZu(y); return true; };
-    let rad = 0, radZeit = 0;
+    const schub = dir => {
+      if (auto && dir === -fahrDir) { const y = ziel(dir); if (y !== null) { fahrZu(y, dir); return true; } }
+      if (auto) return true; if (!drin()) return false; const y = ziel(dir); if (y === null) return false; fahrZu(y, dir); return true; };
+    let rad = 0, radZeit = 0, radLetzt = 0, radStaerke = 0;
     addEventListener("wheel", e => {
       if (e.ctrlKey || !drin()) return;
-      if (auto) return e.preventDefault();
+      // Trackpad-Schwung: Ereignisse nach dem Flug zählen erst wieder, wenn der Radstrom pausiert hat oder die Stärke wieder wächst
+      const t = performance.now(), st = Math.abs(e.deltaY), pause = t - radLetzt > 140, waechst = st > radStaerke * 1.4 + 4;
+      radLetzt = t; radStaerke = st;
+      if (auto) { e.preventDefault(); const r = Math.sign(e.deltaY); if (r === -fahrDir) schub(r); return; }
       const dir = Math.sign(e.deltaY); if (!dir || ziel(dir) === null) return;
       e.preventDefault();
-      const t = performance.now(); if (t - radZeit > 250) rad = 0; radZeit = t; rad += e.deltaY;
+      if (!pause && !waechst && t - fahrEnde < 900) { rad = 0; return; }
+      if (t - radZeit > 250) rad = 0; radZeit = t; rad += e.deltaY;
       if (Math.abs(rad) > 25) { rad = 0; schub(dir); }
     }, { passive: false });
     let fy = null, gefahren = false;
@@ -133,6 +192,7 @@
     addEventListener("touchmove", e => {
       if (fy === null || e.touches.length > 1) return;
       const dy = fy - e.touches[0].clientY, dir = Math.sign(dy);
+      if (auto && !gefahren && dir === -fahrDir && Math.abs(dy) > 14) { gefahren = true; schub(dir); return e.preventDefault(); }
       if (auto || gefahren) return e.preventDefault();
       if (!dir || ziel(dir) === null) return;
       e.preventDefault();
@@ -140,7 +200,7 @@
     }, { passive: false });
     addEventListener("touchend", () => { fy = null; }, { passive: true });
     addEventListener("keydown", e => {
-      if (e.target.closest && e.target.closest("input,textarea,select,[role=slider],dialog")) return;
+      if (e.target.closest && e.target.closest("input,textarea,select,button,a,summary,[role=slider],dialog")) return;
       const dir = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[e.key];
       if (dir && document.documentElement.style.overflow !== "hidden" && schub(dir)) e.preventDefault();
     });
@@ -148,34 +208,37 @@
 
   // ---------- Ziehen zum Drehen, mit Schwung ----------
   function dreher(feld, n, start, zeichne, rund = false) {
-    let pos = start, zug = null, tempo = 0;
+    let pos = start, zug = null, tempo = 0, hand = false;
     const regler = $("[role=slider]", feld);
     const dreh = p => {
       pos = rund ? ((p % n) + n) % n : Math.max(0, Math.min(n - 1, p));
       zeichne(Math.round(pos) % n, pos);
       regler.setAttribute("aria-valuenow", Math.round(pos) % n);
+      regler.setAttribute("aria-valuetext", Math.round(((Math.round(pos) % n) / n) * 360) + "°");
     };
     feld.addEventListener("pointerdown", e => {
       if (e.target.closest("button,a") || !e.isPrimary) return;
-      zug = { x: e.clientX, p: pos }; tempo = 0; feld.setPointerCapture(e.pointerId); feld.classList.add("gezogen");
+      hand = true; zug = { x: e.clientX, p: pos, t: performance.now() }; tempo = 0; feld.setPointerCapture(e.pointerId); feld.classList.add("gezogen");
     });
     feld.addEventListener("pointermove", e => {
       if (!zug || !e.isPrimary) return;
       // Totzone 6 px: Antippen (mit Fingerzittern) dreht nicht
       if (!zug.weg) { if (Math.abs(e.clientX - zug.x) < 6) return; zug.weg = true; zug.x = e.clientX; }
-      const v = pos; dreh(zug.p - ((e.clientX - zug.x) / feld.clientWidth) * n * 1.1);
-      tempo = pos - v; if (Math.abs(tempo) > n / 2) tempo = 0;
+      // Tempo in Bildern pro Millisekunde, leicht geglättet: Ausrollen dauert bei jeder Bildrate gleich lang
+      const t = performance.now(), dt = Math.max(1, t - zug.t), v = pos; dreh(zug.p - ((e.clientX - zug.x) / feld.clientWidth) * n * 1.1);
+      tempo = Math.abs(pos - v) > n / 2 ? 0 : tempo * 0.4 + ((pos - v) / dt) * 0.6; zug.t = t;
     });
     const los = () => {
-      if (!zug) return; zug = null; if (ruhig) return;
-      (function aus() { if (zug || Math.abs(tempo) < 0.05) return; dreh(pos + tempo); tempo *= 0.93; requestAnimationFrame(aus); })();
+      if (!zug) return; if (performance.now() - zug.t > 80) tempo = 0; zug = null; if (ruhig) return;
+      let tz = performance.now();
+      (function aus(t = tz + 16.7) { if (zug || Math.abs(tempo) < 0.003) return; const dt = Math.min(64, t - tz); tz = t; dreh(pos + tempo * dt); tempo *= 0.93 ** (dt / 16.7); requestAnimationFrame(aus); })();
     };
     feld.addEventListener("pointerup", los); feld.addEventListener("pointercancel", los);
     regler.addEventListener("keydown", e => {
       const d = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2 }[e.key];
-      if (d) { e.preventDefault(); dreh(pos + d); }
+      if (d) { e.preventDefault(); hand = true; dreh(pos + d); }
     });
-    return { dreh, get pos() { return pos; }, get gezogen() { return feld.classList.contains("gezogen"); } };
+    return { dreh, get pos() { return pos; }, get gezogen() { return feld.classList.contains("gezogen"); }, get hand() { return hand; } };
   }
 
   // ---------- Drehansicht mit Varianten (Tag/Abend, Zifferblatt, Material) ----------
@@ -185,22 +248,38 @@
     const schmal = D.hoch ? matchMedia("(max-width:40rem)") : null;
     const ordner = v => (schmal && schmal.matches && D.hoch[v]) || D.varianten[v];
     const cache = {}, satzvon = v => (cache[ordner(v)] ||= serie(ordner(v), D.n, c));
-    let jetzt = D.standard, letzt = null;
+    let jetzt = D.standard, letzt = null, vor = null;   // vor: Schnappschuss des alten Bilds, blendet über der neuen Variante aus
     const leiste = $(".drehleiste i", feld);
     function zeichne(i, p = i) {
       const s = satzvon(jetzt), a = Math.floor(p), u = p - a;
       // Regel 24 FPS: zwischen zwei Drehbildern weich überblenden, damit Schwenk und Ziehen in jedem Frame neu zeichnen
       const ia = ((a % D.n) + D.n) % D.n, ib = D.rund ? (ia + 1) % D.n : Math.min(ia + 1, D.n - 1);
       const m = s.bei(ia, D.n), m2 = u > 0.02 && ib !== ia ? s.bei(ib, D.n) : null;
+      // K-008: neue Variante noch nicht geladen: altes Bild bleibt, mit Ladehinweis
+      feld.classList.toggle("laedt", !m); if (m) feld.removeAttribute("aria-busy"); else feld.setAttribute("aria-busy", "true");
       if (!m) return;
       const sig = ordner(jetzt) + ":" + m.nr + ":" + (m2 ? m2.nr : "") + ":" + p.toFixed(2) + ":" + c.clientWidth + "x" + c.clientHeight;
-      if (sig !== letzt) { malen(c, m); if (m2 && m2.nr === ib) malen(c, m2, u); letzt = sig; feld.classList.add("bereit"); }
-      if (leiste) leiste.style.left = (i / (D.n - 1)) * 100 + "%";
+      if (sig !== letzt) { malen(c, m); if (m2 && m2.nr === ib) malen(c, m2, u); letzt = sig; feld.classList.add("bereit"); if (vor) blende(); }
+      if (leiste) leiste.style.transform = `translateX(${(i / (D.n - 1)) * (leiste.parentElement.clientWidth || 0)}px)`;
+    }
+    // Variantenwechsel wie bei der Materialwahl weich (280 ms): altes Bild als Schnappschuss darüber, blendet aus, sobald die neue Variante gezeichnet ist
+    function schnappschuss() {
+      if (ruhig || !feld.classList.contains("bereit") || !c.width) return;
+      const b = document.createElement("canvas"), x = b.getContext("2d"); b.width = c.width; b.height = c.height; b.className = "blende"; b.setAttribute("aria-hidden", "true");
+      x.drawImage(c, 0, 0);
+      const alt = $(".blende", feld);   // mitten in einer Blende: das gerade Sichtbare (neu plus halb ausgeblendetes Altes) festhalten
+      if (alt) { x.globalAlpha = parseFloat(getComputedStyle(alt).opacity) || 0; x.drawImage(alt, 0, 0, b.width, b.height); alt.remove(); }
+      vor = b;
+    }
+    function blende() {
+      const b = vor; vor = null; c.after(b); void b.offsetWidth; b.style.opacity = 0;
+      setTimeout(() => b.remove(), 360);
     }
     const d = dreher(feld, D.n, D.start || 0, zeichne, !!D.rund);
     // start() läuft pro Serie nur einmal (Vorladen); deshalb nach dem Wechsel sofort selbst zeichnen
     const laden = () => { letzt = null; satzvon(jetzt).start(() => zeichne(Math.round(d.pos) % D.n, d.pos)); zeichne(Math.round(d.pos) % D.n, d.pos); };
     for (const k of knoepfe) k.addEventListener("click", () => {
+      if (k.dataset.variante !== jetzt) schnappschuss();
       jetzt = k.dataset.variante;
       for (const j of knoepfe) j.setAttribute("aria-pressed", j === k);
       feld.dataset.variante = jetzt; laden();
@@ -211,12 +290,21 @@
     new IntersectionObserver((e, o) => {
       if (!e[0].isIntersecting) return; o.disconnect(); laden();
       // andere Varianten leise vorladen, damit der Wechsel sofort sitzt
-      setTimeout(() => { for (const v in D.varianten) satzvon(v).start(() => v === jetzt && zeichne(Math.round(d.pos) % D.n, d.pos)); }, 2500);
-    }, { rootMargin: "900px" }).observe(feld);
+      // Z-003: erst nach 700 ms Scroll-Ruhe und im Leerlauf, eine Variante nach der anderen
+      const rest = Object.keys(D.varianten).filter(v => v !== jetzt);
+      let still = 0; const scr = () => { still = performance.now(); }; addEventListener("scroll", scr, { passive: true }); scr();
+      const leer = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 200);
+      (function naechste() {
+        if (!rest.length) return removeEventListener("scroll", scr);
+        if (performance.now() - still < 700) return setTimeout(naechste, 300);
+        leer(() => { const v = rest.shift(); satzvon(v).start(() => v === jetzt && zeichne(Math.round(d.pos) % D.n, d.pos)); setTimeout(naechste, 600); });
+      })();
+    }, { rootMargin: "600px" }).observe(feld);
     if (!ruhig && D.schwenk) new IntersectionObserver((e, o) => {
       if (!e[0].isIntersecting) return; o.disconnect();
-      const [a, b] = D.schwenk, t0 = performance.now();
-      requestAnimationFrame(function f(t) { const u = Math.min(1, (t - t0) / 2400); if (d.gezogen) return; d.dreh(a + (b - a) * (1 - (1 - u) ** 3)); if (u < 1) requestAnimationFrame(f); });
+      // Schwenk ab dem gezeigten Bild hinaus und zurück (kein Sprung), Weite wie D.schwenk
+      const a = d.pos, w = D.schwenk[0] - D.schwenk[1], t0 = performance.now();
+      requestAnimationFrame(function f(t) { const u = Math.min(1, (t - t0) / 2400); if (d.gezogen || d.hand) return; d.dreh(a + w * Math.sin(Math.PI * (1 - Math.cos(Math.PI * u)) / 2)); if (u < 1) requestAnimationFrame(f); });
     }, { threshold: 0.5 }).observe(feld);
   }
 
@@ -227,14 +315,27 @@
       for (const j of knoepfe) j.setAttribute("aria-pressed", j === k);
       // W-004: neues Bild blendet über dem alten ein; das alte bleibt sichtbar, bis das neue deckt
       const alt = bilder.find(b => b.classList.contains("an")), neu = bilder.find(b => b.dataset.wert === k.dataset.wert);
-      if (neu && neu !== alt) {
-        for (const b of bilder) if (b !== alt && b !== neu) b.classList.remove("an", "war");
-        if (alt) { alt.classList.remove("an"); alt.classList.add("war"); }
-        neu.classList.remove("war"); void neu.offsetWidth; neu.classList.add("an");
-        clearTimeout(feld.__weg); feld.__weg = setTimeout(() => { for (const b of bilder) b.classList.remove("war"); }, 800);
-      }
+      const nr = feld.__nr = (feld.__nr || 0) + 1;
+      if (neu) { neu.loading = "eager"; }
+      const zeigen = () => { if (nr !== feld.__nr) return; feld.removeAttribute("aria-busy"); feld.classList.remove("laedt"); wechsel(bilder.find(b => b.classList.contains("an")), neu); };
+      if (neu && neu !== alt && !(neu.complete && neu.naturalWidth)) { feld.setAttribute("aria-busy", "true"); feld.classList.add("laedt"); (neu.decode ? neu.decode() : Promise.reject()).then(zeigen, () => neu.addEventListener("load", zeigen, { once: true })); }
+      else zeigen();
       document.dispatchEvent(new CustomEvent("variante", { detail: k.dataset.wert }));
     });
+    function wechsel(alt, neu) {
+      if (neu && alt && neu !== alt && neu.classList.contains("war") && parseFloat(getComputedStyle(neu).opacity) > 0.99) {
+        // Rückweg (A, B, A schnell): A liegt noch voll darunter, also nur B oben ausblenden statt hart schneiden
+        // andere ältere Bilder sofort unter neu legen, sonst decken sie es bis zum Aufräumen (Runde 3: A,B,C,A)
+        for (const b of bilder) if (b !== neu && b !== alt) { b.classList.remove("war"); b.style.opacity = ""; b.style.zIndex = ""; }
+        neu.classList.remove("war"); neu.style.opacity = ""; neu.style.zIndex = "0"; neu.classList.add("an");
+        alt.style.opacity = getComputedStyle(alt).opacity; alt.style.zIndex = "1"; alt.classList.remove("an"); void alt.offsetWidth; alt.style.opacity = "0";
+        clearTimeout(feld.__weg); feld.__weg = setTimeout(() => { for (const b of bilder) { b.style.zIndex = ""; if (b !== neu) { b.classList.remove("war"); b.style.opacity = ""; } } }, 600);
+      } else if (neu && neu !== alt) {
+        if (alt) { alt.style.opacity = getComputedStyle(alt).opacity; alt.classList.remove("an"); alt.classList.add("war"); }
+        neu.classList.remove("war"); neu.style.opacity = ""; void neu.offsetWidth; neu.classList.add("an");
+        clearTimeout(feld.__weg); feld.__weg = setTimeout(() => { for (const b of bilder) { b.style.zIndex = ""; if (b !== neu) { b.classList.remove("war"); b.style.opacity = ""; } } }, 600);
+      }
+    }
   }
 
   // ---------- Logo-Intro: Wortmarke baut sich auf, ein Tipp überspringt ----------
@@ -244,19 +345,23 @@
     // Entscheid Joss 18.12.: Intro nur beim ersten Betreten der Seite
     const schluessel = "intro:" + location.pathname.replace(/fr\/$/, "");
     let gesehen = false; try { gesehen = !!localStorage.getItem(schluessel); localStorage.setItem(schluessel, "1"); } catch (x) {}
-    if (ruhig || gesehen || !window.gsap || /ohneintro/.test(location.search)) { el.remove(); html.classList.add("intro-aus"); return; }
+    if (ruhig || gesehen || !window.gsap || /ohneintro/.test(location.search) || html.classList.contains("ohne-intro")) { el.remove(); html.classList.add("intro-aus"); return; }
     const hinten = $$("header, main, footer, .muster");
     html.style.overflow = "hidden"; for (const x of hinten) x.inert = true;
     let zu = false;
     const ende = () => {
       if (zu) return; zu = true; tl.kill();
+      // erst inert lösen, sonst schlägt der Fokus auf #inhalt fehl und landet auf body
+      html.style.overflow = ""; html.classList.add("intro-aus", "intro-ein"); for (const x of hinten) x.inert = false;
+      // Fokus auf die Hauptüberschrift (Screenreader lesen den Seitentitel statt den ganzen Bereich), sonst auf #inhalt
+      if (el.contains(document.activeElement)) { const z = $("main h1") || $("#inhalt"); if (z) { z.tabIndex = -1; z.focus({ preventScroll: true }); } else document.activeElement.blur(); }
       setTimeout(() => el.remove(), 700);
-      html.style.overflow = ""; html.classList.add("intro-aus"); for (const x of hinten) x.inert = false;
       removeEventListener("keydown", taste);
     };
     const taste = e => { if (["Escape", " ", "Enter"].includes(e.key)) { e.preventDefault(); ende(); } };
     el.addEventListener("click", ende); addEventListener("keydown", taste);
     const knopf = $(".weiter", el); if (knopf) knopf.focus({ preventScroll: true });
+    el.classList.add("los");
     const tl = gsap.timeline({ defaults: { ease: "expo.out" }, onComplete: ende });
     tl.from($$(".zeichen > *", el), { scale: .4, autoAlpha: 0, rotate: -12, transformOrigin: "50% 50%", duration: 1.1, stagger: .08 })
       .from($$(".wort span", el), { yPercent: 110, duration: 1, stagger: .035 }, .25)
@@ -278,6 +383,11 @@
     addEventListener("scroll", pruef, { passive: true }); addEventListener("resize", pruef); pruef();
   }
 
+  // ---------- Kaputte Bilder: dezent (Hintergrundfarbe der Fläche statt Fehlersymbol) ----------
+  const bildWeg = i => { i.style.visibility = "hidden"; };
+  addEventListener("error", e => { if (e.target && e.target.tagName === "IMG") bildWeg(e.target); }, true);
+  addEventListener("DOMContentLoaded", () => { for (const i of $$("img")) if (i.complete && !i.naturalWidth && (i.currentSrc || i.getAttribute("src"))) bildWeg(i); });
+
   // ---------- Formulare der Musterseite senden nichts ----------
   for (const f of $$("form[data-muster]")) f.addEventListener("submit", e => {
     e.preventDefault();
@@ -290,9 +400,17 @@
   if (hinweis && $(".muster-knopf", hinweis)) {
     const k = $(".muster-knopf", hinweis), b = $(".muster-blatt", hinweis);
     const em = $("em", k), offen = em.textContent;
-    const setze = auf => { k.setAttribute("aria-expanded", auf); b.hidden = !auf; em.textContent = auf ? hinweis.dataset.zu : offen; };
-    k.addEventListener("click", () => setze(k.getAttribute("aria-expanded") !== "true"));
-    addEventListener("keydown", e => { if (e.key === "Escape" && !b.hidden) { setze(false); k.focus(); } });
+    // Blatt blendet weich ein (CSS-Animation) und aus (Klasse .geht, dann hidden); unterbrechbar: erneutes Öffnen bricht das Schliessen ab
+    let zeit = 0;
+    const setze = (auf, sofort) => {
+      k.setAttribute("aria-expanded", auf); em.textContent = auf ? hinweis.dataset.zu : offen; clearTimeout(zeit);
+      if (auf) { b.classList.remove("geht"); b.hidden = false; }
+      else if (b.hidden) b.classList.remove("geht");
+      else if (ruhig || sofort) { b.classList.remove("geht"); b.hidden = true; }
+      else { b.classList.add("geht"); zeit = setTimeout(() => { b.hidden = true; b.classList.remove("geht"); }, 170); }
+    };
+    k.addEventListener("click", () => setze(k.getAttribute("aria-expanded") !== "true"));   // D3: Blatt steht im DOM direkt nach dem Knopf, Tab erreicht die Links
+    addEventListener("keydown", e => { if (e.key === "Escape" && !b.hidden && k.getAttribute("aria-expanded") === "true") { setze(false); k.focus(); } });
     // Verkleinern (Q-022): bleibt als kleines Schild «Muster» sichtbar, Wahl gilt für die Sitzung
     const zu = $(".muster-zu", hinweis), auf = $(".muster-auf", hinweis);
     let frei = false;   // Schild angeklickt: volle Leiste auch oben zeigen

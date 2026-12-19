@@ -4,8 +4,6 @@
 .showkopf p{font-size:1.1rem;max-width:30rem}
 .buehne-auto{position:relative;overflow:hidden;margin:clamp(1.5rem,4vw,3rem) calc(var(--rand)*-1) 0;aspect-ratio:20/9;min-height:22rem;display:grid;place-items:center}
 .teller{position:absolute;inset:auto 0 0;width:100%;height:auto}
-.lauf{animation:lauf 7s linear infinite}   /* bewusst linear: gleichmässiger Fluss in der Endlosschleife (Ausnahme zu Regel Ease) */
-@keyframes lauf{to{stroke-dashoffset:-1890}}
 .platz{position:relative;z-index:1;max-width:30rem;margin:0 var(--rand) 14%;text-align:center;border:1px dashed #ffffff59;border-radius:4px;padding:1.4rem 1.4rem 1.2rem;background:#0b0b0db3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .marke-platz{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--akzent);margin-bottom:.6rem}
 .platz h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.1}
@@ -30,7 +28,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:.85rem;color:var(--leise);
 @media(max-width:52rem){.showkopf{grid-template-columns:1fr}.liste-auto li{grid-template-columns:1fr auto}.liste-auto .werte{grid-column:1/-1;grid-row:2}.liste-auto .knopf{grid-column:1/-1}.dienste{grid-template-columns:1fr}
 .ausstattung .ende{margin-left:0;justify-items:start;text-align:left;width:100%}.ausstattung .ende .knopf{width:100%}}
 @media(max-width:40rem){.buehne-auto{aspect-ratio:auto;min-height:24rem;align-items:start;padding-top:1rem}.platz{margin-bottom:0}.teller{bottom:-.5rem;width:150%;left:-25%}}
-@media(prefers-reduced-motion:reduce){.lauf{animation:none}}
+
 @media(max-width:26rem){.marke{font-stretch:100%;letter-spacing:.03em;font-size:.86rem}}
 .showroom .dreh{margin:clamp(1.5rem,4vw,2.5rem) calc(var(--rand)*-1) 0;width:auto;--dreh-grund:#050506}
 .showkopf h2{font-size:clamp(2rem,5vw,4rem);line-height:1}
@@ -42,3 +40,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-size:.85rem;color:var(--leise);
 .fest{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:1.1rem;justify-self:start}
 .fest i{width:.9rem;height:.9rem;border-radius:50%;border:1px solid #ffffff59}.fest small{font-weight:400;color:var(--leise);font-size:.8rem}
 .anfrage{font-size:.88rem}
+@media(max-width:22rem){.marke{letter-spacing:0;font-size:.8rem}}
+
+/* Filter-Zähler (role=status) */
+.filter{margin-bottom:.9rem}.zaehler{margin:0 0 1.4rem;font-size:.95rem}

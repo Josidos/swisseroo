@@ -22,7 +22,7 @@
   ebene.className = "rb"; ebene.hidden = true;
   ebene.setAttribute("role", "dialog"); ebene.setAttribute("aria-modal", "true"); ebene.setAttribute("aria-label", `${T.titel}: ${D.gebaeude}`);
   const optionen = (D.reiter.length ? D.reiter : [{ name: D.gebaeude, einheiten: EIN.map(x => x.id) }])
-    .map(r => `<optgroup label="${esc(r.name)}">` + r.einheiten.map(id => { const x = EIN[nachId(id)]; return x ? `<option value="${esc(id)}">${esc(x.name)} · ${esc(x.info)}</option>` : ""; }).join("") + "</optgroup>").join("");
+    .map(r => `<optgroup label="${esc(r.name)}">` + r.einheiten.map(id => { const x = EIN[nachId(id)]; return x ? `<option value="${esc(id)}">${esc(x.name)}</option>` : ""; }).join("") + "</optgroup>").join("");
   ebene.innerHTML =
     `<div class="rb-kopf">` +
     (D.reiter.length > 1 ? `<div class="rb-reiter" role="group" aria-label="${esc(D.gebaeude)}">` + D.reiter.map(r => `<button type="button" data-reiter="${esc(r.id)}" aria-pressed="false">${esc(r.name)}</button>`).join("") + "</div>" : `<p class="rb-titel">${esc(D.gebaeude)}</p>`) +
@@ -30,7 +30,7 @@
     `<a class="rb-anfrage" href="${esc(D.kontakt || "#kontakt")}">${esc(T.besichtigung)}</a>` +
     `<button type="button" class="rb-zu" aria-label="${esc(T.hinaus)}">${svg("M5 5l14 14M19 5L5 19")}</button></div>` +
     `<div class="rb-schnitt"><div class="rb-plan"><img alt=""><div class="rb-punkte"></div><p class="vis">${esc(T.vis)}</p></div><p class="rb-tipp">${esc(T.tipp)}</p></div>` +
-    `<div class="rb-pano" hidden><canvas tabindex="0" role="img"></canvas><div class="rb-ersatz" hidden tabindex="0"><img alt=""></div>` +
+    `<div class="rb-pano" hidden><canvas tabindex="0" role="application"></canvas><div class="rb-ersatz" hidden tabindex="0" role="region"><img alt=""></div>` +
     `<p class="rb-laedt" aria-live="polite"></p><p class="vis">${esc(T.vis)}</p>` +
     `<div class="rb-kompass" role="img"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><path class="rb-kegel" d="M20 20 L12 4 A18 18 0 0 1 28 4 Z" fill="currentColor" fill-opacity=".35"/></svg><span></span></div>` +
     `<p class="rb-hinweis">${esc(T.ziehen)}</p>` +
@@ -43,8 +43,11 @@
   const $ = s => ebene.querySelector(s);
   const plan = $(".rb-plan"), planBild = $(".rb-plan img"), punkte = $(".rb-punkte"), schnitt = $(".rb-schnitt"), wahl = $(".rb-wahl select");
   const pano = $(".rb-pano"), lw = $(".rb-pano canvas"), ersatz = $(".rb-ersatz"), laedt = $(".rb-laedt"), flugLw = $(".rb-flug");
+  // Rolle: Die Leinwand wird mit Ziehen, Pfeil- und Zoomtasten bedient (Beschriftung nennt die Tasten)
+  const rolle = T.rolle || T.panorama;
+  lw.setAttribute("aria-roledescription", rolle);
   const kompass = $(".rb-kompass"), kegel = $(".rb-kegel"), grad = $(".rb-kompass span"), zu = $(".rb-zu");
-  let einheit = 0, raum = -1, ausloeser = null, herkunft = null, fliegt = false, abbruch = false, schliesst = false, geoeffnet = 0;
+  let einheit = 0, raum = -1, ausloeser = null, herkunft = null, fliegt = false, abbruch = false, schliesst = false, geoeffnet = 0, springen = false;
 
   // ---------- Ebene 2: Schnitt mit Punkten ----------
   function zeigeEinheit(i) {
@@ -56,11 +59,33 @@
     punkte.innerHTML = "";
     x.raeume.forEach(r => {
       const [px, py] = r[hoch ? "ph" : "p"], k = document.createElement("button");
-      k.type = "button"; k.className = "rb-punkt"; k.style.left = px + "%"; k.style.top = py + "%";
+      k.type = "button"; k.className = "rb-punkt" + (r.seite ? " " + r.seite : ""); k.style.left = px + "%"; k.style.top = py + "%";
       k.innerHTML = `<i aria-hidden="true"></i><span>${esc(r.name)}</span>`;
       k.setAttribute("aria-label", `${r.name}: ${T.oeffnen}`);
       k.addEventListener("click", () => oeffneRaum(alleRaeume.findIndex(a => a.id === r.id && a.ei === i)));
       punkte.appendChild(k);
+    });
+    // Beschriftung, die seitlich über den Plan hinausragt, kommt unter den Punkt
+    // Beschriftung: gewünschte Seite, sonst unten, sonst oben; muss im Plan liegen und darf keinen anderen Punkt berühren
+    requestAnimationFrame(() => {
+      const pl = plan.getBoundingClientRect(), alle = [...punkte.children];
+      const deckt = (A, B) => A.left < B.right - 1 && B.left < A.right - 1 && A.top < B.bottom - 1 && B.top < A.bottom - 1;
+      for (const k of alle) {
+        const wunsch = ["links", "rechts"].find(c => k.classList.contains(c));
+        // Bewertung: ausserhalb des Plans oder über fremdem Text wiegt schwer, über fremder (unsichtbarer) Tippfläche leicht
+        let beste = null, min = 1e9;
+        for (const lage of [wunsch, "", "oben", "ur", "ul", "or", "ol"].filter(x => x !== undefined)) {
+          k.classList.remove("links", "rechts", "oben", "ur", "ul", "or", "ol"); if (lage) k.classList.add(lage);
+          const r = k.querySelector("span").getBoundingClientRect();
+          let w = (r.left >= pl.left && r.right <= pl.right && r.top >= pl.top && r.bottom <= pl.bottom) ? 0 : 100;
+          for (const o of alle) if (o !== k) { if (deckt(r, o.querySelector("span").getBoundingClientRect())) w += 100; if (deckt(r, o.getBoundingClientRect())) w += 1; }
+          if (w < min) { min = w; beste = lage; }
+          if (!w) break;
+        }
+        k.classList.remove("links", "rechts", "oben", "ur", "ul", "or", "ol"); if (beste) k.classList.add(beste);
+        // Ragt die Beschriftung in eine fremde Tippfläche, liegt ihr Punkt oben: ein Tipp auf den Text trifft den richtigen Raum
+        k.style.zIndex = min > 0 ? "1" : "";
+      }
     });
   }
   wahl.addEventListener("change", () => { zumPlan(false); zeigeEinheit(nachId(wahl.value)); });
@@ -73,7 +98,8 @@
   // ---------- Ebene 3: Panorama (WebGL) ----------
   const blick = { yaw: 0, pitch: 0, fov: 1.2, vy: 0, vp: 0, nord: 0 };
   const standardFov = () => (innerWidth < innerHeight ? 95 : 72) * Math.PI / 180;
-  let gl = null, prog = null, tex = null, texGross = 2048, zeichneAn = false;
+  let gl = null, prog = null, tex = null, uni = null, texGross = 2048, zeichneAn = false;
+  let panoBild = null, kontextWeg = false, panoLaedt = false, panoZeigt = false, letzterGrad = null;
   function glStart() {
     if (gl !== null) return gl;
     try { gl = lw.getContext("webgl", { antialias: false, alpha: false }) || false; } catch (x) { gl = false; }
@@ -91,6 +117,7 @@
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
       gl.useProgram(prog);
+      uni = {}; for (const n of ["yaw", "pitch", "f", "asp"]) uni[n] = gl.getUniformLocation(prog, n);
       const puf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, puf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       const a = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -105,22 +132,86 @@
   function zeichne() {
     zeichneAn = false;
     const deg = ((Math.round((blick.yaw * 180 / Math.PI + blick.nord) % 360) + 360) % 360);
-    kegel.setAttribute("transform", `rotate(${deg} 20 20)`); grad.textContent = deg + "°";
-    kompass.setAttribute("aria-label", `${T.kompass} ${deg}°`);
-    if (!gl || pano.hidden) return;
+    if (deg !== letzterGrad) {   // Befund 9: nur schreiben, wenn sich der Wert ändert
+      letzterGrad = deg;
+      kegel.setAttribute("transform", `rotate(${deg} 20 20)`); grad.textContent = deg + "°";
+      kompass.setAttribute("aria-label", `${T.kompass} ${deg}°`);
+    }
+    if (!gl || pano.hidden || panoLaedt || kontextWeg) return;
     const q = Math.min(devicePixelRatio || 1, 2), w = Math.round(lw.clientWidth * q), h = Math.round(lw.clientHeight * q);
     if (lw.width !== w || lw.height !== h) { lw.width = w; lw.height = h; }
     gl.viewport(0, 0, w, h);
-    const u = n => gl.getUniformLocation(prog, n);
-    gl.uniform1f(u("yaw"), blick.yaw); gl.uniform1f(u("pitch"), blick.pitch);
-    gl.uniform1f(u("f"), Math.tan(blick.fov / 2)); gl.uniform1f(u("asp"), w / Math.max(1, h));
+    gl.uniform1f(uni.yaw, blick.yaw); gl.uniform1f(uni.pitch, blick.pitch);
+    gl.uniform1f(uni.f, Math.tan(blick.fov / 2)); gl.uniform1f(uni.asp, w / Math.max(1, h));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   const bald = () => { if (!zeichneAn) { zeichneAn = true; requestAnimationFrame(zeichne); } };
-  const setze = (yaw, pitch, fov = blick.fov) => {
-    blick.yaw = yaw; blick.pitch = Math.max(-1.45, Math.min(1.45, pitch));
-    blick.fov = Math.max(0.5, Math.min(1.9, fov)); bald();
+  // Neigungsgrenze: der Bildrand erreicht höchstens den Pol (kein Polwirbel)
+  const grenze = () => Math.max(0, Math.PI / 2 - blick.fov / 2);
+  const setze = (yaw, pitch, fov = blick.fov, weich = 0) => {
+    blick.fov = Math.max(0.5, Math.min(1.9, fov));
+    const g = grenze() + weich;
+    blick.yaw = yaw; blick.pitch = Math.max(-g, Math.min(g, pitch)); bald();
   };
+  // Gummiband über die Grenze hinaus: nur 0.2-fache Bewegung
+  const band = p => { const g = grenze(); return Math.abs(p) <= g ? p : Math.sign(p) * (g + (Math.abs(p) - g) * 0.2); };
+  // Blickwinkel eines Bildschirmpunkts relativ zur Mitte (für Zoom um die Finger)
+  const winkel = (px, py) => { const r = lw.getBoundingClientRect(), h2 = Math.max(1, r.height / 2), t = Math.tan(blick.fov / 2);
+    return [Math.atan((px - r.left - r.width / 2) / h2 * t), Math.atan((py - r.top - h2) / h2 * t)]; };
+  const zoomUm = (px, py, fov) => {
+    const [a1, b1] = winkel(px, py), alt = blick.fov; blick.fov = Math.max(0.5, Math.min(1.9, fov));
+    const [a2, b2] = winkel(px, py); blick.fov = alt;
+    setze(blick.yaw + (a1 - a2) / Math.max(0.35, Math.cos(blick.pitch)), blick.pitch - b1 + b2, fov);
+  };
+
+  // Befunde 3 und 14: Mausrad und Tasten setzen nur ein Ziel; der Blick läuft zeitbasiert (90 ms Zeitkonstante) dorthin.
+  // Ziehen, Raumwechsel und Verlassen brechen das Nachlaufen ab (nzAus). Bei reduzierter Bewegung gilt das Ziel sofort.
+  const nz = { yaw: null, pitch: null, fov: null, px: 0, py: 0, laeuft: false, t: 0 };
+  const nzAus = () => { nz.yaw = nz.pitch = nz.fov = null; };
+  function nzSchritt(t) {
+    if (nz.yaw === null && nz.pitch === null && nz.fov === null) { nz.laeuft = false; return; }
+    const dt = Math.min(64, Math.max(1, t - nz.t)); nz.t = t;
+    const k = 1 - Math.exp(-dt / 90);
+    if (nz.yaw !== null || nz.pitch !== null) {
+      let yaw = blick.yaw, pitch = blick.pitch;
+      if (nz.yaw !== null) { const d = nz.yaw - yaw; if (Math.abs(d) < 5e-4) { yaw = nz.yaw; nz.yaw = null; } else yaw += d * k; }
+      if (nz.pitch !== null) { nz.pitch = Math.max(-grenze(), Math.min(grenze(), nz.pitch)); const d = nz.pitch - pitch; if (Math.abs(d) < 5e-4) { pitch = nz.pitch; nz.pitch = null; } else pitch += d * k; }
+      setze(yaw, pitch);
+    }
+    if (nz.fov !== null) { const d = nz.fov - blick.fov; zoomUm(nz.px, nz.py, Math.abs(d) < 8e-4 ? nz.fov : blick.fov + d * k); if (Math.abs(nz.fov - blick.fov) < 8e-4) nz.fov = null; }
+    requestAnimationFrame(nzSchritt);
+  }
+  function nzStart() { if (!nz.laeuft) { nz.laeuft = true; nz.t = performance.now(); requestAnimationFrame(nzSchritt); } }
+  // Schritt auf das Ziel: dy/dp in rad, faktor für den Blickwinkel (1 = unverändert), Bezugspunkt für den Zoom
+  function nzSchieb(dy, dp, faktor, px, py) {
+    if (ruhig) {
+      if (dy || dp) setze(blick.yaw + dy, blick.pitch + dp);
+      if (faktor !== 1) { const r = lw.getBoundingClientRect(); zoomUm(px ?? r.left + r.width / 2, py ?? r.top + r.height / 2, blick.fov * faktor); }
+      return;
+    }
+    if (dy) nz.yaw = (nz.yaw ?? blick.yaw) + dy;
+    if (dp) nz.pitch = Math.max(-grenze(), Math.min(grenze(), (nz.pitch ?? blick.pitch) + dp));
+    if (faktor !== 1) { const r = lw.getBoundingClientRect(); nz.px = px ?? r.left + r.width / 2; nz.py = py ?? r.top + r.height / 2; nz.fov = Math.max(0.5, Math.min(1.9, (nz.fov ?? blick.fov) * faktor)); }
+    nzStart();
+  }
+
+  // Befund C2: Verlust des WebGL-Kontexts (iPhone: App-Wechsel, Speicherdruck). Bis zur Rückkehr steht das Bild als scrollbare Ersatzansicht.
+  const ersatzBild = $(".rb-ersatz img");
+  function zeigeErsatz() {
+    if (!panoBild) return;
+    const fokus = document.activeElement === lw;
+    lw.hidden = true; ersatz.hidden = false; ersatzBild.src = panoBild.src;
+    requestAnimationFrame(() => { ersatz.scrollLeft = (ersatz.scrollWidth - ersatz.clientWidth) / 2; });
+    if (fokus) ersatz.focus({ preventScroll: true });
+  }
+  function hochladen(bild) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bild); }
+  lw.addEventListener("webglcontextlost", e => { e.preventDefault(); kontextWeg = true; panoZeigt = false; if (!pano.hidden && !panoLaedt) zeigeErsatz(); });
+  lw.addEventListener("webglcontextrestored", () => {
+    kontextWeg = false; gl = null; prog = tex = uni = null;   // alle Ressourcen sind ungültig: Programm und Textur neu anlegen
+    if (!glStart() || !panoBild) return;
+    hochladen(panoBild);
+    if (!pano.hidden && !panoLaedt) { lw.hidden = false; ersatz.hidden = true; lw.style.transition = "none"; lw.style.opacity = 1; panoZeigt = true; zeichne(); }
+  });
 
   let ladeNr = 0;
   function oeffneRaum(i) {
@@ -132,28 +223,38 @@
     $(".rb-karte h2").textContent = r.name;
     $(".rb-fakten").textContent = r.fakten.join(" · ");
     lw.setAttribute("aria-label", `${r.name}, ${T.panorama}. ${T.tasten}`);
+    ersatz.setAttribute("aria-label", `${r.name}, ${T.panorama}`);
     zu.setAttribute("aria-label", T.grundriss);
+    nzAus(); panoLaedt = true;
+    // Steht schon ein Panorama, bleibt es stehen, bis das neue entschlüsselt ist (kein Blinken über Schwarz)
+    const ersetzen = panoZeigt && !lw.hidden && !kontextWeg;
     blick.nord = r.nord || 0; blick.fov = standardFov(); blick.vy = blick.vp = 0; setze(r.blick || 0, 0);
-    laedt.textContent = T.laedt;
-    const ok = glStart();
-    const bild = new Image(); bild.decoding = "async";
-    bild.onload = () => {
-      if (nr !== ladeNr) return;
+    const ok = !kontextWeg && glStart();
+    const fade = ruhig ? "none" : "opacity 150ms cubic-bezier(.23,1,.32,1)";
+    if (ersetzen && ok) {
       laedt.textContent = "";
-      if (ok) {
-        gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bild);
-        lw.hidden = false; ersatz.hidden = true; bald();
+      setTimeout(() => { if (nr === ladeNr && panoLaedt) { laedt.textContent = T.laedt; lw.style.transition = fade; lw.style.opacity = 0.35; } }, 120);
+    } else { panoZeigt = false; laedt.textContent = T.laedt; lw.style.transition = "none"; lw.style.opacity = 0; }
+    const bild = new Image(); bild.decoding = "async";
+    bild.onload = async () => {
+      try { if (bild.decode) await bild.decode(); } catch (x) {}   // Entschlüsseln vor dem Hochladen: kürzerer Ruckler
+      if (nr !== ladeNr) return;
+      laedt.textContent = ""; panoLaedt = false; panoBild = bild;
+      if (ok && !kontextWeg) {
+        hochladen(bild);
+        lw.hidden = false; ersatz.hidden = true; panoZeigt = true; zeichne();
+        requestAnimationFrame(() => { lw.style.transition = fade; lw.style.opacity = 1; });
       } else {
-        lw.hidden = true; ersatz.hidden = false; $(".rb-ersatz img").src = bild.src;
+        lw.hidden = true; ersatz.hidden = false; ersatzBild.src = bild.src; ersatz.focus({ preventScroll: true });
         requestAnimationFrame(() => { ersatz.scrollLeft = (ersatz.scrollWidth - ersatz.clientWidth) / 2; });
       }
     };
-    bild.onerror = () => { if (nr === ladeNr) laedt.textContent = T.fehler; };
+    bild.onerror = () => { if (nr === ladeNr) { panoLaedt = false; panoZeigt = false; lw.style.transition = fade; lw.style.opacity = 0; laedt.textContent = T.fehler; } };
     bild.src = `${P}haus/pano/${r.id}-${ok ? texGross : 2048}.webp`;
-    (ok ? lw : ersatz).focus({ preventScroll: true });
+    if (ok) lw.focus({ preventScroll: true });
   }
   function zumPlan(fokus = true) {
-    ladeNr++; pano.hidden = true; schnitt.hidden = false; zu.setAttribute("aria-label", T.hinaus);
+    ladeNr++; nzAus(); panoLaedt = false; panoZeigt = false; pano.hidden = true; schnitt.hidden = false; zu.setAttribute("aria-label", T.hinaus);
     if (!fokus) return;
     const k = punkte.children[EIN[einheit].raeume.findIndex(r => r.id === (alleRaeume[raum] || {}).id)];
     (k || zu).focus();
@@ -165,12 +266,13 @@
 
   // Ziehen mit Trägheit, zwei Finger zum Zoomen, Mausrad, Tasten
   const zeiger = new Map();
-  let letzt = null, abstand = 0;
-  const proPx = () => blick.fov / Math.max(1, lw.clientHeight);
+  let letzt = null, abstand = 0, rohP = 0, proben = [];
+  // 1:1 zum Finger: Winkel pro Pixel in der Bildmitte
+  const proPx = () => 2 * Math.tan(blick.fov / 2) / Math.max(1, lw.clientHeight);
   lw.addEventListener("pointerdown", e => {
     try { lw.setPointerCapture(e.pointerId); } catch (x) {}
     zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    blick.vy = blick.vp = 0; letzt = { x: e.clientX, y: e.clientY, t: performance.now() };
+    nzAus(); blick.vy = blick.vp = 0; letzt = { x: e.clientX, y: e.clientY, t: performance.now() }; rohP = blick.pitch; proben = [];
     if (zeiger.size === 2) { const [a, b] = [...zeiger.values()]; abstand = Math.hypot(a.x - b.x, a.y - b.y); }
     pano.classList.add("rb-bewegt");
   });
@@ -179,40 +281,64 @@
     zeiger.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (zeiger.size === 2) {
       const [a, b] = [...zeiger.values()], n = Math.hypot(a.x - b.x, a.y - b.y);
-      if (abstand) setze(blick.yaw, blick.pitch, blick.fov * abstand / Math.max(1, n));
-      abstand = n; return;
+      if (abstand) zoomUm((a.x + b.x) / 2, (a.y + b.y) / 2, blick.fov * abstand / Math.max(1, n));
+      abstand = n; rohP = blick.pitch; return;
     }
-    const k = proPx(), dx = e.clientX - letzt.x, dy = e.clientY - letzt.y, t = performance.now(), dt = Math.max(8, t - letzt.t);
-    setze(blick.yaw - dx * k, blick.pitch + dy * k);
-    blick.vy = -dx * k / dt * 16; blick.vp = dy * k / dt * 16;
+    const k = proPx(), dx = e.clientX - letzt.x, dy = e.clientY - letzt.y, t = performance.now();
+    const dyaw = -dx * k / Math.max(0.35, Math.cos(blick.pitch));
+    rohP += dy * k;
+    setze(blick.yaw + dyaw, band(rohP), blick.fov, 0.6);
+    proben.push({ t, y: dyaw, p: dy * k }); while (proben.length && t - proben[0].t > 60) proben.shift();
     letzt = { x: e.clientX, y: e.clientY, t };
   });
   const los = e => {
     if (!zeiger.has(e.pointerId) || !letzt) return;
     zeiger.delete(e.pointerId); abstand = 0;
     if (zeiger.size) { const [a] = [...zeiger.values()]; letzt = { x: a.x, y: a.y, t: performance.now() }; return; }
-    if (ruhig || performance.now() - letzt.t > 80) { blick.vy = blick.vp = 0; return; }
-    (function aus() {
-      if (zeiger.size || Math.abs(blick.vy) + Math.abs(blick.vp) < 0.0004) return;
-      setze(blick.yaw + blick.vy, blick.pitch + blick.vp); blick.vy *= 0.92; blick.vp *= 0.92; requestAnimationFrame(aus);
+    const g = grenze();
+    if (Math.abs(blick.pitch) > g) {   // zurückfedern, 250 ms ease-out
+      const von = blick.pitch, ziel = Math.sign(von) * g, t0 = performance.now();
+      blick.vy = blick.vp = 0;
+      if (ruhig) { setze(blick.yaw, ziel, blick.fov, 0.6); return; }   // Befund 15: ohne Feder
+      (function feder(t) { if (zeiger.size) return; const u = Math.min(1, (t - t0) / 250), e = 1 - (1 - u) ** 3; setze(blick.yaw, von + (ziel - von) * e, blick.fov, 0.6); if (u < 1) requestAnimationFrame(feder); })(t0);
+      return;
+    }
+    // Geschwindigkeit in rad/ms über die letzten 60 ms gemittelt
+    const jetztT = performance.now(), dauer = proben.length ? Math.max(16, jetztT - proben[0].t) : 1;
+    if (ruhig || jetztT - letzt.t > 80 || !proben.length) { blick.vy = blick.vp = 0; return; }
+    blick.vy = proben.reduce((s, x) => s + x.y, 0) / dauer; blick.vp = proben.reduce((s, x) => s + x.p, 0) / dauer;
+    let tz = jetztT;
+    (function aus(t) {
+      if (zeiger.size || Math.abs(blick.vy) + Math.abs(blick.vp) < 2e-5) return;
+      const dt = Math.min(64, (t || tz + 16.7) - tz); tz = t || tz + 16.7;
+      const vorher = blick.pitch;
+      setze(blick.yaw + blick.vy * dt, blick.pitch + blick.vp * dt);
+      if (blick.pitch === vorher) blick.vp = 0;   // Anschlag: keine weitere Neigung
+      const f = Math.pow(0.95, dt / 16.67); blick.vy *= f; blick.vp *= f; requestAnimationFrame(aus);
     })();
   };
   lw.addEventListener("pointerup", los); lw.addEventListener("pointercancel", los);
-  lw.addEventListener("wheel", e => { e.preventDefault(); setze(blick.yaw, blick.pitch, blick.fov * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+  lw.addEventListener("wheel", e => {
+    e.preventDefault();
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+    nzSchieb(0, 0, Math.exp(dy * 0.0012), e.clientX, e.clientY);
+  }, { passive: false });
   lw.addEventListener("keydown", e => {
     const s = 0.12, z = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key];
-    if (z) { e.preventDefault(); setze(blick.yaw + z[0], blick.pitch + z[1]); }
-    else if (e.key === "+" || e.key === "=") setze(blick.yaw, blick.pitch, blick.fov * 0.88);
-    else if (e.key === "-") setze(blick.yaw, blick.pitch, blick.fov / 0.88);
+    if (z) { e.preventDefault(); nzSchieb(z[0], z[1], 1); }
+    else if (e.key === "+" || e.key === "=") nzSchieb(0, 0, 0.88);
+    else if (e.key === "-") nzSchieb(0, 0, 1 / 0.88);
   });
   addEventListener("resize", bald);
 
   // ---------- Flug hinein und hinaus ----------
   // Mit Bildserie (einheit.flug): Bilder abspielen. Sonst: Standbild der Drehansicht zoomt auf die Einheit, Schnitt blendet ein.
+  const serien = {};
   function holeSerie(f) {
-    return Promise.all(Array.from({ length: f.n }, (_, i) => new Promise(ok => {
-      const b = new Image(); b.onload = () => ok(b); b.onerror = () => ok(null); b.src = `${P}${f.ordner}/${String(i).padStart(3, "0")}.webp`;
-    })));
+    const k = f.ordner + (hochkant.matches ? "-hoch" : "-quer");
+    return serien[k] || (serien[k] = Promise.all(Array.from({ length: f.n }, (_, i) => new Promise(ok => {
+      const b = new Image(); b.onload = () => ok(b); b.onerror = () => ok(null); b.src = `${P}${f.ordner}-${hochkant.matches ? "hoch" : "quer"}/${String(i).padStart(3, "0")}.webp`;
+    }))));
   }
   function deckend(c, b) {
     const x = c.getContext("2d"), s = Math.max(c.width / b.width, c.height / b.height);
@@ -220,27 +346,44 @@
   }
   async function flug(rein, x) {
     if (ruhig || !herkunft) return;
-    fliegt = true; try { await flugIntern(rein, x); } finally { fliegt = false; flugLw.hidden = true; }
+    // Befund 1: nur der Rest der Ebene ist gesperrt, das Flugfeld bleibt treffbar (Tippen überspringt den Flug)
+    const sperre = [...ebene.children].filter(k => k !== flugLw);
+    fliegt = true; springen = false; for (const k of sperre) k.inert = true;
+    try { await flugIntern(rein, x); } finally {
+      fliegt = false; springen = false; flugLw.hidden = true; for (const k of sperre) k.inert = false;
+      flugLw.style.transition = flugLw.style.opacity = "";
+    }
   }
   async function flugIntern(rein, x) {
-    flugLw.width = innerWidth; flugLw.height = innerHeight; flugLw.hidden = false;
-    const ctx = flugLw.getContext("2d"), dauer = 650;
+    flugLw.width = innerWidth; flugLw.height = innerHeight;
+    // Befund 2: Flugfeld blendet weich ein (120 ms), statt in einem Bild alles abzudecken
+    flugLw.style.transition = "none"; flugLw.style.opacity = 0; flugLw.hidden = false; void flugLw.offsetWidth;
+    flugLw.style.transition = "opacity 120ms cubic-bezier(.23,1,.32,1)"; flugLw.style.opacity = 1;
+    const ctx = flugLw.getContext("2d"), dauer = rein ? 500 : 400;
     if (x.flug) {
       const bilder = (await holeSerie(x.flug)).filter(Boolean);
       if (bilder.length) {
-        for (let i = 0; i < bilder.length && !abbruch; i++) { deckend(flugLw, bilder[rein ? i : bilder.length - 1 - i]); await new Promise(r => setTimeout(r, 1000 / 30)); }
+        // Die Serie beginnt bei Drehbild 0: die ersten 8 Bilder blenden vom gezeigten Drehbild über (kein Schnitt)
+        const n = bilder.length, t0 = performance.now(), dauerS = n * 1000 / 30;
+        await new Promise(fertig => requestAnimationFrame(function f(t) {
+          const u = Math.min(1, (t - t0) / dauerS), k = Math.min(n - 1, Math.floor(u * (n - 1) + 1e-6)), i = rein ? k : n - 1 - k;
+          ctx.globalAlpha = 1; deckend(flugLw, bilder[i]);
+          if (herkunft.bild && i < 8) { ctx.globalAlpha = 1 - i / 8; deckend(flugLw, herkunft.bild); ctx.globalAlpha = 1; }
+          if (u < 1 && !abbruch && !springen) requestAnimationFrame(f); else fertig();
+        }));
         flugLw.hidden = true; return;
       }
     }
     // Ersatz: aus der Lage der Drehansicht auf den Mittelpunkt der Einheit zoomen und abdunkeln
     const q = herkunft.rect, [mx, my] = herkunft.mitte, bild = herkunft.bild, t0 = performance.now();
     await new Promise(fertig => requestAnimationFrame(function f(t) {
-      let u = Math.min(1, (t - t0) / dauer); u = u * u * (3 - 2 * u); if (!rein) u = 1 - u;
+      // hinein und hinaus: schnell an, weich aus (Ease-out), auf dem Rückweg ohne Aufprall am Ende
+      const z0 = Math.min(1, (t - t0) / dauer), u = rein ? 1 - (1 - z0) ** 4 : (1 - z0) ** 3;
       const z = 1 + u * 2.2, cx = q.left + mx * q.width, cy = q.top + my * q.height;
       const zx = cx + (innerWidth / 2 - cx) * u, zy = cy + (innerHeight / 2 - cy) * u;
       ctx.fillStyle = "#0d0e10"; ctx.fillRect(0, 0, flugLw.width, flugLw.height);
       ctx.globalAlpha = 1 - u * 0.85; ctx.drawImage(bild, zx - (cx - q.left) * z, zy - (cy - q.top) * z, q.width * z, q.height * z); ctx.globalAlpha = 1;
-      if (t - t0 < dauer && !abbruch) requestAnimationFrame(f); else fertig();
+      if (t - t0 < dauer && !abbruch && !springen) requestAnimationFrame(f); else fertig();
     }));
     flugLw.hidden = true;
   }
@@ -266,7 +409,11 @@
     if (!sofort && ausloeser && ausloeser.focus && ausloeser.isConnected && ausloeser.offsetParent !== null && !ausloeser.closest("[hidden]")) ausloeser.focus({ preventScroll: true });
   }
   // Der Klick nach dem Antippen der Drehansicht trifft sonst die frisch geöffnete Ebene (z. B. einen Raumpunkt)
-  ebene.addEventListener("click", e => { if (performance.now() - geoeffnet < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
+  ebene.addEventListener("click", e => { if (fliegt || performance.now() - geoeffnet < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
+  let klickSperre = 0;
+  flugLw.addEventListener("pointerdown", () => { if (fliegt) { springen = true; klickSperre = performance.now() + 450; } });
+  // Der Klick, der zum überspringenden Tippen gehört, darf nichts auslösen, was danach unter dem Finger erscheint
+  document.addEventListener("click", e => { if (performance.now() < klickSperre) { e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && fliegt && !ebene.hidden) { e.preventDefault(); abbruch = true; } }, true);
   ebene.addEventListener("keydown", e => {
     if (e.key === "Escape" && fliegt) return;
@@ -285,7 +432,7 @@
     const regler = feld.querySelector("[role=slider]"), bildLw = feld.querySelector("canvas");
     const hl = document.createElement("canvas"); hl.className = "rb-hl"; hl.setAttribute("aria-hidden", "true");
     const schild = document.createElement("button"); schild.type = "button"; schild.className = "rb-schild"; schild.hidden = true;
-    const tipp = document.createElement("p"); tipp.className = "rb-antippen"; tipp.textContent = T.antippen;
+    const tipp = document.createElement("p"); tipp.className = "rb-antippen"; tipp.textContent = matchMedia("(hover: hover)").matches ? T.antippen : T.antippen_touch;
     feld.append(hl, schild, tipp);
     // Maske je Drehbild als 1 Byte pro Pixel (Index der Einheit + 1, 0 = nichts), höchstens 12 im Speicher (230 KB je Maske)
     const masken = new Map(), mb = 640, mh = 360, leser = document.createElement("canvas"); leser.width = mb; leser.height = mh;
@@ -316,12 +463,26 @@
     };
     let aktiv = -1, mitte = [0.5, 0.5];
     const hlBild = new ImageData(mb, mh), hlLw = document.createElement("canvas"); hlLw.width = mb; hlLw.height = mh;
+    // Befund 12: Leuchten (.rb-hl) und Schild blenden gemeinsam ein und aus (140 ms Ease-out, nur Deckkraft).
+    // Beim Ausblenden bleibt der Inhalt stehen; erst das nächste Aufleuchten tauscht ihn. Das Schild wird erst nach dem Ausblenden versteckt.
+    // Die Übergänge stehen hier und nicht in der CSS-Datei, damit Leuchten und Schild nie getrennt laufen.
+    const fadeKurve = ruhig ? "none" : "opacity 140ms cubic-bezier(.23,1,.32,1)";
+    hl.style.opacity = 0; hl.style.transition = fadeKurve;
+    schild.style.opacity = 0; schild.style.pointerEvents = "none"; schild.style.transition = ruhig ? "none" : "opacity 140ms cubic-bezier(.23,1,.32,1), scale .16s cubic-bezier(.23,1,.32,1)";
+    const leuchtAn = an => { hl.style.opacity = schild.style.opacity = an ? 1 : 0; schild.style.pointerEvents = an ? "" : "none"; feld.classList.toggle("rb-ueber", an); };
+    let schildZeit = 0;
     const leuchte = async (ei, cx, cy) => {
       aktiv = ei; const { r, s, ox, oy } = lage();
-      const q = Math.min(devicePixelRatio || 1, 2); hl.width = Math.round(r.width * q); hl.height = Math.round(r.height * q);
-      const x = hl.getContext("2d"); x.clearRect(0, 0, hl.width, hl.height);
-      if (ei < 0) { schild.hidden = true; feld.classList.remove("rb-ueber"); return; }
+      if (ei < 0) {
+        leuchtAn(false);
+        clearTimeout(schildZeit); schildZeit = setTimeout(() => { if (aktiv < 0) schild.hidden = true; }, 180);
+        return;
+      }
+      if (EIN[ei].flug && !ruhig) holeSerie(EIN[ei].flug);   // Flug vorladen, sobald die Einheit aufleuchtet
       const d = await maske(bildNr()); if (!d || aktiv !== ei) return;
+      const q = Math.min(devicePixelRatio || 1, 2), bw = Math.round(r.width * q), bh = Math.round(r.height * q);
+      if (hl.width !== bw || hl.height !== bh) { hl.width = bw; hl.height = bh; }
+      const x = hl.getContext("2d"); x.clearRect(0, 0, hl.width, hl.height);
       const o = hlBild.data; let sx = 0, sy = 0, n = 0;
       for (let p = 0; p < d.length; p++) {
         const j = p * 4;
@@ -334,7 +495,7 @@
       schild.setAttribute("aria-label", `${EIN[ei].name}, ${EIN[ei].info}: ${T.hinein}`);
       const px = cx == null ? mitte[0] * r.width : cx - r.left, py = cy == null ? mitte[1] * r.height : cy - r.top;
       schild.style.left = Math.min(Math.max(px, 110), r.width - 110) + "px"; schild.style.top = Math.max(py - 56, 8) + "px";
-      schild.hidden = false; feld.classList.add("rb-ueber");
+      clearTimeout(schildZeit); schild.hidden = false; void schild.offsetWidth; leuchtAn(true);
     };
     const hinein = ei => {
       const r = feld.getBoundingClientRect(), b = document.createElement("canvas"); b.width = bildLw.width; b.height = bildLw.height;

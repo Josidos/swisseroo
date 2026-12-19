@@ -39,5 +39,5 @@
 @media(max-aspect-ratio:4/5) and (min-aspect-ratio:10/17){.karte-halt:not(.spaeter){top:calc(var(--kopf) + 3.6rem);bottom:auto}}
 
 /* M-006: Schild «Muster» im ersten Bildschirm oben, damit es die Eckdaten (Bezug «nach Vereinbarung») nicht verdeckt */
-.muster.wartet{top:calc(var(--kopf) + env(safe-area-inset-top) + .6rem);bottom:auto}
+.muster.wartet .muster-auf{top:calc(var(--kopf) + env(safe-area-inset-top) + .6rem);bottom:auto}
 .objektkopf>a:first-child{justify-self:start;width:fit-content}

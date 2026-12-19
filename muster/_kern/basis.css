@@ -187,7 +187,7 @@ address{font-style:normal;display:grid;justify-items:start;gap:.35rem;margin-top
 @media(max-height:28rem){.spruch h1{font-size:clamp(1.8rem,5vw,2.6rem)}.spruch h2{font-size:clamp(1.6rem,4.4vw,2.3rem)}.spruch p{margin-top:.5rem;font-size:1rem}.spruch .taten{margin-top:.8rem}}
 /* ---------- Rundblick: Hineinschauen (Schnitt, Raumpunkte, 360°) ---------- */
 html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
-.rb{--schatten:#000;position:fixed;inset:0;z-index:20;background:#0d0e10;color:#f3f1ec;display:flex;flex-direction:column;font-family:var(--text)}
+.rb{position:fixed;inset:0;z-index:20;background:#0d0e10;color:#f3f1ec;display:flex;flex-direction:column;font-family:var(--text)}
 .rb-kopf{display:flex;align-items:center;gap:.8rem;padding:calc(.5rem + env(safe-area-inset-top)) var(--rand) .5rem;min-height:3.6rem}
 .rb-titel{font-weight:650;font-size:1rem;margin-right:auto}
 .rb-reiter{display:flex;border:1px solid #ffffff40;border-radius:999px;padding:3px;margin-right:auto}
@@ -196,7 +196,7 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 .rb-weg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rb-wahl select{min-height:44px;max-width:22rem;border-radius:999px;border:1px solid #ffffff40;background:#0d0e10;color:#f3f1ec;font:500 .88rem/1 var(--text);padding:0 2rem 0 .9rem}
 .rb-anfrage{min-height:44px;display:inline-flex;align-items:center;padding:0 1.1rem;border-radius:999px;background:#f3f1ec;color:#0d0e10;font:650 .88rem/1 var(--text);text-decoration:none;white-space:nowrap}
-.rb-kompass{position:absolute;left:var(--rand);top:2.4rem;display:flex;align-items:center;gap:.45rem;color:#fff;font:600 .85rem/1 var(--text);text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none}.rb-kompass svg{width:38px;height:38px;filter:drop-shadow(0 1px 3px #0008)}
+.rb-kompass{position:absolute;left:var(--rand);top:2.4rem;display:flex;align-items:center;gap:.45rem;color:#fff;font:600 .85rem/1 var(--text);text-shadow:0 1px .4rem #000a;text-shadow:0 1px .4rem color-mix(in srgb,var(--schatten) 67%,transparent);pointer-events:none}.rb-kompass svg{width:38px;height:38px;filter:drop-shadow(0 1px 3px #0008);filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--schatten) 53%,transparent))}
 .rb-flug{position:fixed;inset:0;cursor:pointer;width:100%;height:100vh;height:100svh;z-index:21}
 .rb-hl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .rb-schild{position:absolute;z-index:2;transform:translateX(-50%);min-height:44px;padding:.5rem .95rem;border:0;border-radius:999px;background:#f3f1ecf2;color:#0d0e10;font:500 .9rem/1.2 var(--text);box-shadow:0 6px 22px #0006;box-shadow:0 6px 22px color-mix(in srgb,var(--schatten) 40%,transparent);cursor:pointer;white-space:nowrap}

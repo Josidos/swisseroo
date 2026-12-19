@@ -1,10 +1,10 @@
-.showroom{background:radial-gradient(120% 80% at 50% 20%,#24262b,#0b0b0d 70%);padding:calc(var(--kopf) + clamp(2.5rem,7vw,5rem)) var(--rand) clamp(3rem,7vw,5rem)}
+.showroom{background:radial-gradient(120% 80% at 50% 20%,#24262b,#1e2024 14%,#17181c 30%,#111215 48%,#0b0b0d 70%);padding:calc(var(--kopf) + clamp(2.5rem,7vw,5rem)) var(--rand) clamp(3rem,7vw,5rem)}
 .showkopf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem 3rem;align-items:end}
 .showkopf h1{font-size:clamp(2.4rem,6.4vw,5.2rem);line-height:.98}
 .showkopf p{font-size:1.1rem;max-width:30rem}
 .buehne-auto{position:relative;overflow:hidden;margin:clamp(1.5rem,4vw,3rem) calc(var(--rand)*-1) 0;aspect-ratio:20/9;min-height:22rem;display:grid;place-items:center}
 .teller{position:absolute;inset:auto 0 0;width:100%;height:auto}
-.lauf{animation:lauf 7s linear infinite}
+.lauf{animation:lauf 7s linear infinite}   /* bewusst linear: gleichmässiger Fluss in der Endlosschleife (Ausnahme zu Regel Ease) */
 @keyframes lauf{to{stroke-dashoffset:-1890}}
 .platz{position:relative;z-index:1;max-width:30rem;margin:0 var(--rand) 14%;text-align:center;border:1px dashed #ffffff59;border-radius:4px;padding:1.4rem 1.4rem 1.2rem;background:#0b0b0db3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .marke-platz{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--akzent);margin-bottom:.6rem}

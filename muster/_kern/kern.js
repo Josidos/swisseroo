@@ -188,10 +188,13 @@
     let jetzt = D.standard, letzt = null;
     const leiste = $(".drehleiste i", feld);
     function zeichne(i, p = i) {
-      const s = satzvon(jetzt), m = s.bei(i, D.n);
+      const s = satzvon(jetzt), a = Math.floor(p), u = p - a;
+      // Regel 24 FPS: zwischen zwei Drehbildern weich überblenden, damit Schwenk und Ziehen in jedem Frame neu zeichnen
+      const ia = ((a % D.n) + D.n) % D.n, ib = D.rund ? (ia + 1) % D.n : Math.min(ia + 1, D.n - 1);
+      const m = s.bei(ia, D.n), m2 = u > 0.02 && ib !== ia ? s.bei(ib, D.n) : null;
       if (!m) return;
-      const sig = ordner(jetzt) + ":" + m.nr + ":" + p.toFixed(2) + ":" + c.clientWidth + "x" + c.clientHeight;
-      if (sig !== letzt) { malen(c, m); letzt = sig; feld.classList.add("bereit"); }
+      const sig = ordner(jetzt) + ":" + m.nr + ":" + (m2 ? m2.nr : "") + ":" + p.toFixed(2) + ":" + c.clientWidth + "x" + c.clientHeight;
+      if (sig !== letzt) { malen(c, m); if (m2 && m2.nr === ib) malen(c, m2, u); letzt = sig; feld.classList.add("bereit"); }
       if (leiste) leiste.style.left = (i / (D.n - 1)) * 100 + "%";
     }
     const d = dreher(feld, D.n, D.start || 0, zeichne, !!D.rund);

@@ -36,7 +36,7 @@ button{font:inherit;color:inherit}
 .buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .buehne canvas,.buehne .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .flug.bereit .still{visibility:hidden}
-.buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#00000082 5%,#00000052 11%,#00000024 17%,transparent 22%,transparent 46%,#00000017 55%,#00000047 64%,#00000085 76%,#000000b0 88%,#000c);pointer-events:none}
+.buehne::after{content:"";position:absolute;inset:0;background:linear-gradient(#0009,#00000082 5%,#00000052 11%,#00000024 17%,transparent 22%,transparent 46%,#00000017 55%,#00000047 64%,#00000085 76%,#000000b0 88%,#000c);background:linear-gradient(color-mix(in srgb,var(--schatten) 60%,transparent),color-mix(in srgb,var(--schatten) 51%,transparent) 5%,color-mix(in srgb,var(--schatten) 32%,transparent) 11%,color-mix(in srgb,var(--schatten) 14%,transparent) 17%,transparent 22%,transparent 46%,color-mix(in srgb,var(--schatten) 9%,transparent) 55%,color-mix(in srgb,var(--schatten) 28%,transparent) 64%,color-mix(in srgb,var(--schatten) 52%,transparent) 76%,color-mix(in srgb,var(--schatten) 69%,transparent) 88%,color-mix(in srgb,var(--schatten) 80%,transparent));pointer-events:none}
 .vis{position:absolute;z-index:2;right:var(--rand);top:calc(var(--kopf) + .9rem + env(safe-area-inset-top));font-size:.82rem;letter-spacing:.02em;color:#fff;text-shadow:0 1px .5rem #000b;text-shadow:0 1px .5rem color-mix(in srgb,var(--schatten) 73%,transparent)}
 .spruch{position:absolute;z-index:1;left:var(--rand);right:var(--rand);bottom:calc(clamp(5.2rem,11vh,6.5rem) + env(safe-area-inset-bottom));bottom:calc(clamp(5.2rem,11svh,6.5rem) + env(safe-area-inset-bottom));max-width:52rem}
 .spruch h1{font-size:clamp(2.5rem,7.2vw,5.8rem);line-height:.97;letter-spacing:calc(var(--titel-zug) - .008em)}
@@ -222,6 +222,7 @@ html.rb-offen{overflow:hidden}html.rb-offen .muster{display:none}
 
 /* Regeln Joss (19.12.2026): Knopftext bricht nie um, eher kleinere Schrift */
 .knopf,button,.muster-blatt .wege a,.rb-anfrage{white-space:nowrap}
+.muster-knopf{white-space:normal}.muster-knopf em{white-space:nowrap}
 /* Ausnahme: ganze Zeilen als Schaltfläche (Einheitenliste), Inhalt ist kein Knopftext */
 .einheiten button{white-space:normal}
 .knopf{font-size:clamp(.86rem,3.9vw,1rem)}

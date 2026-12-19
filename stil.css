@@ -101,7 +101,7 @@ legend{font-weight:600;margin-bottom:.7rem}
 
 footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem clamp(2rem,7vw,7rem);padding:3.5rem var(--rand) calc(3rem + env(safe-area-inset-bottom));font-size:1rem}
 footer h2{font-size:1.15rem;letter-spacing:0;margin-bottom:.6rem}
-footer p{max-width:44rem}
+footer p{max-width:44rem}footer p+p{margin-top:.9em}
 .entwurf{position:fixed;z-index:8;right:.8rem;bottom:.8rem;background:var(--glut);color:var(--tinte);padding:.3rem .8rem;border-radius:99px;font-size:.9rem;pointer-events:none}
 
 @media(max-width:52rem){

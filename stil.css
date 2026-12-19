@@ -1,14 +1,14 @@
 @font-face{font-family:Familjen;src:url(schrift/familjen-grotesk-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{--schatten:#1b1826;--tinte:#1b1826;--beton:#e8e5ea;--hell:#f6f4f7;--holz:#a8481a;--glut:#ffb37a;--leise:#575263;--linie:#c9c4cf;--rand:clamp(1.15rem,4.5vw,4.5rem)}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}   /* feste Kopfzeile verdeckt nichts, was den Fokus bekommt */
 body{font:400 1.0625rem/1.6 Familjen,system-ui,sans-serif;color:var(--tinte);background:var(--beton);-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-weight:600;line-height:1.06;letter-spacing:-.022em;text-wrap:balance}
 h2{font-size:clamp(2rem,4.6vw,3.6rem)}
 p{text-wrap:pretty}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--holz);outline-offset:3px;border-radius:3px}
-#drehen{scroll-margin-top:0}#inhalt{scroll-margin-top:6rem}
+section[id]{scroll-margin-top:-4.5rem}#inhalt{scroll-margin-top:1.5rem}   /* Abschnitte landen bündig unter der Kopfzeile wie bisher, Felder und Sprunglinks bekommen Abstand */
 .flug :focus-visible,.drehen :focus-visible,.kontakt :focus-visible,.dunkel header :focus-visible,.probe :focus-visible,header:not(.fest) :focus-visible{outline-color:var(--glut)}
 .vis{position:absolute;z-index:2;right:var(--rand);top:calc(4.6rem + env(safe-area-inset-top));font-size:.95rem;color:#fff;text-shadow:0 0 .5rem #1b1826a6;text-shadow:0 0 .5rem color-mix(in srgb,var(--schatten) 65%,transparent)}
 .drehbild .vis{top:1rem}
@@ -24,9 +24,11 @@ header nav a{text-decoration:none;padding:.6rem 0}
 header nav a:hover{text-decoration:underline;text-underline-offset:.3em}
 @media(max-width:34rem){.nurbreit{display:none}}
 
-.flug{height:620vh;position:relative;background:var(--tinte)}
+.flug{position:relative;background:var(--tinte)}
+.js .flug{height:620vh;height:620svh}   /* Flughöhe nur mit JavaScript, sonst bleibt der Abschnitt normal hoch */
 .buehne{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
-.uhr{--tinte:#15151e;height:520vh}
+.uhr{--tinte:#15151e}
+.js .uhr{height:520vh;height:520svh}
 .uhr .spruch{max-width:min(40rem,88vw)}.uhr .spruch h2{font-size:clamp(2rem,4vw,3.3rem)}
 .uhr .buehne::after{background:linear-gradient(transparent 55%,#15151ee0)}
 @media(min-aspect-ratio:1/1){.uhr .spruch:first-of-type{max-width:min(34vw,30rem)}}
@@ -114,6 +116,25 @@ footer p{max-width:44rem}
  .spruch{position:static;opacity:1;padding:2.5rem var(--rand) 0}
 }
 
+/* Ohne JavaScript: die Flüge sind einfache Abschnitte, alle Sprüche stehen untereinander, Mail und Telefon stehen oben */
+html:not(.js) .flug{height:auto}
+html:not(.js) .buehne{position:relative;height:auto;padding-bottom:3rem}
+html:not(.js) .still{position:static;height:70vh;height:70svh}
+html:not(.js) .buehne::after,html:not(.js) .fortschritt,html:not(.js) .buehne canvas,html:not(.js) .nurbewegt,html:not(.js) .drehbild,html:not(.js) .licht,html:not(.js) .menue{display:none}
+html:not(.js) .spruch,html:not(.js) .spaeter{position:static;opacity:1;padding:2.5rem var(--rand) 0}
+html:not(.js) header nav{display:flex}
+.ohnejs{padding:5.5rem var(--rand) 1rem;background:var(--glut);color:var(--tinte);font-weight:600}
+.ohnejs a{display:inline-block;padding:.6rem .4rem}
+.ausfall{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.8rem;width:max-content;max-width:min(24rem,86vw);padding:1.2rem 1.4rem;border-radius:.8rem;background:#1b1826eb;color:#fff;text-align:center}
+.ausfall.unten{position:static;transform:none;flex-direction:row;flex-wrap:wrap;justify-content:center;width:auto;max-width:none;margin:0;border-radius:0;background:var(--tinte);padding:.9rem var(--rand)}
+.ausfall:empty{display:none}
+.ausfall button,.mailhilfe button{font:inherit;font-weight:600;color:var(--tinte);background:var(--glut);border:0;border-radius:99px;padding:.7rem 1.4rem;min-height:44px;cursor:pointer}
+.mailhilfe{margin-top:1.2rem;max-width:34rem}
+.mailhilfe:empty{display:none}
+.mailhilfe p{margin-bottom:.8rem}
+.mailhilfe button{background:none;color:#fff;border:1px solid #ffffff99}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
 /* Vorschau-Seite und Hinweis auf der Startseite */
 .dunkel header{position:absolute}
 .probe{background:var(--tinte);color:#fff;padding:clamp(6.5rem,12vw,9rem) var(--rand) clamp(3rem,6vw,5rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:2rem clamp(1.5rem,4vw,4rem);align-items:center}
@@ -171,15 +192,15 @@ a.knopf{display:inline-block;text-decoration:none}
 /* Menü am Handy */
 .menue{display:none}
 @media (max-width:52rem){
- .menue{display:inline-flex;align-items:center;margin-left:auto;font:inherit;font-size:.95rem;color:inherit;background:none;border:1px solid currentColor;border-radius:99px;padding:.4rem 1rem;min-height:40px;cursor:pointer;position:relative;z-index:31}
+ .menue{display:inline-flex;align-items:center;margin-left:auto;font:inherit;font-size:.95rem;color:inherit;background:none;border:1px solid currentColor;border-radius:99px;padding:.4rem 1rem;min-height:44px;cursor:pointer;position:relative;z-index:31}
  header nav{display:none}
  .menue-offen header{color:#fff}
- .menue-offen header nav{display:flex;position:fixed;inset:0;z-index:30;flex-direction:column;justify-content:center;align-items:flex-start;gap:.1rem;padding:5rem 1.6rem 2rem;background:#1b1826;font-size:1.7rem;font-weight:600}
+ .menue-offen header nav{display:flex;position:fixed;inset:0;z-index:30;flex-direction:column;justify-content:center;justify-content:safe center;align-items:flex-start;gap:.1rem;padding:5rem 1.6rem 2rem;background:#1b1826;font-size:1.7rem;font-weight:600;max-height:100vh;max-height:100svh;overflow-y:auto;overscroll-behavior:contain}   /* Querformat und grosse Schrift: Links bleiben erreichbar */
  .menue-offen header nav a,.menue-offen header nav .nurbreit{display:block;padding:.55rem 0}
  .menue-offen,.menue-offen body{overflow:hidden}
 }
 
-.musterlink{display:inline-block;margin-top:.8rem;font-weight:600;color:var(--holz);text-decoration:none;border-bottom:1px solid currentColor}
+.musterlink{display:inline-block;margin-top:.2rem;padding:.8rem 0;min-height:44px;font-weight:600;color:var(--holz);text-decoration:underline;text-underline-offset:.25em}
 .musterlink:hover{color:var(--tinte)}
 
 .direkt{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
@@ -192,14 +213,14 @@ main{overflow-x:clip}
 
 /* Band nach dem ersten Flug: Beleg und Einstiegspreis früh zeigen */
 .schnellband{display:flex;flex-wrap:wrap;gap:.6rem 2rem;justify-content:center;padding:1.1rem var(--rand);background:var(--tinte);color:#fff;font-weight:600}
-.schnellband a{color:inherit;text-decoration:none;border-bottom:1px solid var(--glut);padding:.4rem 0}
+.schnellband a{color:inherit;text-decoration:underline;text-decoration-color:var(--glut);text-underline-offset:.3em;padding:.7rem 0;min-height:44px}
 .schnellband a:hover{color:var(--glut)}
 
 /* Abos am Handy eingeklappt, am Computer offen */
 .aboklappe summary{list-style:none;cursor:pointer;margin-top:clamp(3rem,7vw,5rem)}
 .aboklappe summary::-webkit-details-marker{display:none}
 .aboklappe .abo-titel{display:block;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:600;margin:0}
-.aboklappe .abo-auf{display:inline-block;margin-top:.8rem;font-weight:600;color:var(--holz);border-bottom:1px solid currentColor}
+.aboklappe .abo-auf{display:inline-block;margin-top:.2rem;padding:.6rem 0;min-height:44px;font-weight:600;color:var(--holz);text-decoration:underline;text-underline-offset:.25em}
 .aboklappe[open] .abo-auf{display:none}
 
 /* Regeln Joss (19.12.2026): Knopftext bricht nie um, bei wenig Platz eher kleinere Schrift */

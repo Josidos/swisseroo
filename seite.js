@@ -2,44 +2,116 @@
   const BILDER = document.currentScript.dataset.wurzel + "bilder/";
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const $ = s => document.querySelector(s);
+  const wurzel = document.documentElement, T = document.body.dataset;   // Texte für Meldungen stehen als data-Attribute am body (DE und FR)
 
   const breite = m => m.naturalWidth || m.width, hoehe = m => m.naturalHeight || m.height;
+  const schliessen = b => { if (b && b.close) b.close(); };   // ImageBitmap gibt seinen Speicher erst mit close() frei
   // Bild fertig entschlüsselt und höchstens so gross wie nötig: iPhone-Safari entschlüsselt <img> sonst bei jedem Zeichnen neu
   function vorbereiten(m, ziel, fertig) {
     if (!window.createImageBitmap) return fertig(m);
     const r = ziel && ziel.clientWidth ? [ziel.clientWidth, ziel.clientHeight] : [innerWidth, innerHeight];
-    const q = Math.min(devicePixelRatio || 1, 1.5), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
-    const o = s < 0.98 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "high" } : {};
+    const q = Math.min(devicePixelRatio || 1, 1), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
+    const o = s < 0.9 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "medium" } : {};   // fast Zielgrösse: nicht verkleinern
     createImageBitmap(m, o).then(fertig, () => fertig(m));
   }
 
+  // Speicherfenster überall (auch Safari ohne deviceMemory): lange Folgen halten nur das grobe Raster plus ein Fenster um die aktuelle Stelle.
+  // Handy und wenig Speicher: ±30 Bilder, Tablet und Computer: ±RADIUS Bilder
+  const RADIUS_BREIT = 40;
+  const kurz = innerWidth < 700 || (navigator.deviceMemory && navigator.deviceMemory < 4);
+  const RADIUS = kurz ? 30 : RADIUS_BREIT, RASTER = kurz ? 8 : 16;   // Computer und Tablet: gröberes Raster spart Speicher
+  // Feine Bilder erst nach dem load-Ereignis (und im Leerlauf) nachladen: vorher nur das erste Bild jeder Serie, sonst hält der Bilderstrom das Laden der Seite auf
+  const alle = []; let nachLoad = false;
+  const freigabe = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { nachLoad = true; alle.forEach(x => x.anstossen()); }, { timeout: 1500 });
+  if (document.readyState === "complete") freigabe(); else addEventListener("load", freigabe, { once: true });
+  // Während aktiven Scrollens nichts nachladen oder dekodieren: erst nach 150 ms Ruhe
+  let scrollZeit = 0, scrollMerk = false; const beiScroll = [];
+  // ein einziger Scroll-Lauscher: merkt sich nur die Zeit, die Arbeit läuft einmal pro Bild in requestAnimationFrame
+  addEventListener("scroll", () => { scrollZeit = performance.now(); if (!scrollMerk) { scrollMerk = true; requestAnimationFrame(() => { scrollMerk = false; for (const f of beiScroll) f(); }); } }, { passive: true });
+  // erst nach 150 ms Scroll-Ruhe und im Leerlauf starten
+  const spaeter = f => { const t = () => performance.now() - scrollZeit < 150 ? setTimeout(t, 160) : (window.requestIdleCallback || (g => setTimeout(g, 50)))(f, { timeout: 1500 }); t(); };
+  const einmal = f => { let a = false; return () => { if (!a) { a = true; requestAnimationFrame(() => { a = false; f(); }); } }; };   // höchstens ein Malen pro Bild
+
   // Bildserie: lädt zuerst grob, dann fein. bei(i) liefert das nächste schon geladene Bild.
-  function serie(ordner, n, ziel) {
-    const bild = Array(n).fill(null);
-    let gestartet = false;
-    return {
-      n,
+  // fenster=true (lange Folgen): dauerhaft nur jedes 8. Bild plus ±RADIUS Bilder um die Stelle, an der man gerade ist.
+  // Alles andere wird mit close() freigegeben und kommt wieder, sobald man hinscrollt.
+  function serie(ordner, n, ziel, fenster = false) {
+    const bild = Array(n).fill(null), laedt = new Set(), fehl = new Set();
+    let warte = 0, grobDa = false, gen = 0, gestartet = false, erst = true, laufend = 0, liste = [], mitte = 0, merk = -99, fertigFn = () => {}, uhr = 0, gemeldet = false;
+    const grob = i => i % RASTER === 0 || i === n - 1;
+    const gewollt = i => !fenster || grob(i) || Math.abs(i - mitte) <= RADIUS;
+    const s = { n, ausfall: null, anstossen: () => pumpe() }; alle.push(s);
+    const melde = an => { if (an !== gemeldet) { gemeldet = an; if (s.ausfall) s.ausfall(an); } };
+    // nächstes Bild: erst das grobe Raster, dann die Bilder nahe der aktuellen Stelle
+    function naechstes() {
+      let best, rang = Infinity;
+      for (const i of liste) {
+        if (bild[i] || laedt.has(i) || fehl.has(i) || !gewollt(i)) continue;
+        if (!fenster) return i;
+        const r = grob(i) ? -1 : Math.abs(i - mitte);
+        if (r < 0) return i;
+        if (r < rang) { rang = r; best = i; }
+      }
+      return best;
+    }
+    function laden(i, g) {
+      const m = new Image();
+      laedt.add(i); laufend++;
+      const frei = () => { if (g === gen) { laedt.delete(i); laufend--; } };
+      const ok = b => {
+        frei();
+        if (g !== gen) return schliessen(b);
+        erst = false;
+        if (gewollt(i)) { b.nr = i; bild[i] = b; melde(false); fertigFn(); } else schliessen(b);
+        pumpe();
+      };
+      let versuch = 0; const pausen = [1000, 3000, 8000];
+      m.onload = () => vorbereiten(m, ziel, ok);
+      m.onerror = () => {
+        if (versuch < pausen.length) { const q = m.src.replace(/[?&]w=\d+$/, ""), w = ++versuch; setTimeout(() => { if (g === gen) m.src = q + (q.includes("?") ? "&" : "?") + "w=" + w; }, pausen[w - 1]); return; }   // 503 von GitHub: nach 1 s, 3 s und 8 s wiederholen
+        frei();
+        if (g === gen) { fehl.add(i); erst = false; pumpe(); }
+      };
+      m.src = BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp";
+    }
+    function pumpe() {
+      if (!gestartet) return;
+      const g = gen;
+      if (!erst && !nachLoad) return;   // wird nach load wieder angestossen
+      if (!erst && performance.now() - scrollZeit < 150) { clearTimeout(warte); warte = setTimeout(pumpe, 160); return; }
+      // Bild 0 lädt allein, erst danach sechs Bilder gleichzeitig
+      // Fenster-Serien: ist das grobe Raster da, kommen die feinen Bilder nur noch zu zweit nach, damit das Scrollen nicht ruckelt
+      if (fenster && !grobDa) grobDa = liste.every(i => !grob(i) || bild[i] || fehl.has(i));
+      const maximal = erst ? 1 : fenster && grobDa ? 2 : 6;
+      while (g === gen && laufend < maximal) { const i = naechstes(); if (i === undefined) return; laden(i, g); }
+    }
+    Object.assign(s, {
       start(fertig) {
         if (gestartet) return;
-        gestartet = true;
+        gestartet = true; if (fertig) fertigFn = fertig;
         const folge = [0, n - 1];
-        for (const s of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += s) if (!folge.includes(i)) folge.push(i);
+        for (const st of [16, 8, 4, 2, 1]) for (let i = 0; i < n; i += st) if (!folge.includes(i)) folge.push(i);
         // lange Serien auf dem Handy und bei Datensparen nur jedes zweite Bild, das Überblenden füllt die Lücke
         const sparen = (n > 60 && innerWidth < 700) || !!(navigator.connection && navigator.connection.saveData);
-        const liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
-        let k = 0, erst = true;
-        const hol = () => {
-          if (k >= liste.length) return;
-          const i = liste[k++], m = new Image();
-          // Bild 0 lädt allein, erst danach sechs Bilder gleichzeitig
-          const weiter = () => { if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
-          const ok = b => { b.nr = i; bild[i] = b; fertig(); weiter(); };
-          m.onload = () => vorbereiten(m, ziel, ok);
-          let nochmal = true;
-          m.onerror = () => { if (nochmal) { nochmal = false; const q = m.src; setTimeout(() => { m.src = q + (q.includes("?") ? "&" : "?") + "w=1"; }, 1000); } else weiter(); };   // 503 von GitHub: einmal wiederholen
-          m.src = BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp";
-        };
-        hol();
+        liste = sparen ? folge.filter(i => i % 2 === 0 || i === n - 1) : folge;
+        const g = gen;
+        clearTimeout(uhr);
+        uhr = setTimeout(() => { if (g === gen && !bild.some(Boolean)) melde(true); }, 8000);   // nach 8 s ohne ein einziges Bild: Meldung mit «Nochmals»
+        pumpe();
+      },
+      nochmal() { gen++; laedt.clear(); fehl.clear(); laufend = 0; erst = true; grobDa = false; gestartet = false; melde(false); s.start(); },
+      // Speicher zurückgeben: alle Bitmaps schliessen, die Serie kann später neu gestartet werden
+      freigeben() {
+        if (!gestartet) return;
+        clearTimeout(uhr); clearTimeout(warte); gen++;
+        for (let j = 0; j < n; j++) { schliessen(bild[j]); bild[j] = null; }
+        laedt.clear(); fehl.clear(); laufend = 0; erst = true; grobDa = false; gestartet = false; merk = -99; melde(false);
+      },
+      fokus(i) {
+        if (!fenster || !gestartet || Math.abs(i - merk) < 4) return;
+        merk = mitte = i;
+        for (let j = 0; j < n; j++) if (bild[j] && !gewollt(j)) { schliessen(bild[j]); bild[j] = null; }
+        pumpe();
       },
       bei(i, weit = n) {
         for (let d = 0; d < weit; d++) {
@@ -48,14 +120,38 @@
         }
         return null;
       },
+    });
+    return s;
+  }
+
+  // Meldung «Das Bild kommt nicht an» mit Knopf «Nochmals». unten=true: unter dem Feld statt darüber (Felder mit role=slider haben keine bedienbaren Kinder).
+  function meldung(ort, s, unten) {
+    let el = unten ? ort.nextElementSibling : ort.querySelector(":scope > .ausfall");
+    if (!el || !el.classList.contains("ausfall")) {
+      el = document.createElement("div"); el.className = "ausfall" + (unten ? " unten" : ""); el.setAttribute("role", "status");
+      if (unten) ort.after(el); else ort.append(el);
+    }
+    s.ausfall = an => {
+      if (an) {
+        const p = document.createElement("p"), k = document.createElement("button");
+        p.textContent = T.ausfall; k.type = "button"; k.textContent = T.nochmal;
+        k.addEventListener("click", () => s.nochmal());
+        el.replaceChildren(p, k); el._von = s; ort.classList.add("ausfall-an");
+      } else if (el._von === s) { el.replaceChildren(); el._von = null; ort.classList.remove("ausfall-an"); }
     };
   }
 
+  // Text in die Zwischenablage (auch ohne Berechtigung für die neue Schnittstelle)
+  async function kopieren(text) {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  }
+
   function malen(c, m, deckung = 1) {
-    const q = Math.min(devicePixelRatio || 1, 1.5);
-    const w = Math.round(c.clientWidth * q), h = Math.round(c.clientHeight * q);
+    const q = Math.min(devicePixelRatio || 1, 1);
+    const k = Math.min(1, 1600 / Math.max(1, c.clientWidth * q)), w = Math.round(c.clientWidth * q * k), h = Math.round(c.clientHeight * q * k);   // Leinwand höchstens 1600 px breit
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const x = c.getContext("2d"), s = Math.max(w / breite(m), h / hoehe(m));
+    const x = c.getContext("2d", { alpha: false }), s = Math.max(w / breite(m), h / hoehe(m));
     const bw = breite(m) * s, bh = hoehe(m) * s;
     x.globalAlpha = deckung;
     x.drawImage(m, (w - bw) / 2, (h - bh) / 2, bw, bh);
@@ -65,6 +161,7 @@
   // Bild zur Position: das nächstgelegene ganze Bild
   function mischen(c, s, p, weit = 14) {
     // immer ein ganzes, scharfes Bild: Überblenden zweier Bilder wirkt verschwommen (Rückmeldung Joss 18.12.)
+    s.fokus(Math.round(p));
     const m0 = s.bei(Math.round(p), weit);
     if (m0) malen(c, m0);
     return m0;
@@ -74,63 +171,72 @@
   function fahrt(ort, sofort) {
     const leinwand = ort.querySelector("canvas"), balken = ort.querySelector(".fortschritt");
     const sprueche = [...ort.querySelectorAll(".spruch")];
-    const quer = serie(ort.dataset.quer, +ort.dataset.nq || 120, leinwand), hoch = serie(ort.dataset.hoch, +ort.dataset.nh || 120, leinwand);
+    // feine Folgen (477 Bilder): nur ein Fenster um die aktuelle Stelle im Speicher halten
+    const nq = +ort.dataset.nq || 120, nh = +ort.dataset.nh || 120, buehne = ort.querySelector(".buehne");
+    const quer = serie(ort.dataset.quer, nq, leinwand, nq > 200), hoch = serie(ort.dataset.hoch, nh, leinwand, nh > 200);
+    meldung(buehne, quer); meldung(buehne, hoch);
     const satz = () => (innerWidth / innerHeight < 0.8 ? hoch : quer);
-    let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, bereit = sofort, auto = false;
+    let ist = 0, soll = 0, letztes = null, laeuft = false, zuletzt = 0, bereit = sofort, auto = false, fahrtNr = 0, ruheBis = 0;
 
     function schritt(t) {
       // zeitbasiert, damit langsame Geräte nicht hinterherhinken
       ist = auto ? soll : ist + (soll - ist) * (1 - Math.exp(-Math.min(400, t - zuletzt) / 170));   // bei der Fahrt zum nächsten Text exakt mitlaufen
       zuletzt = t;
       if (Math.abs(soll - ist) < 0.0004) ist = soll;
-      const s = satz(), p = ist * (s.n - 1), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth;
+      // Bildnummer gehört zur Signatur: ein feineres Bild, das nachgeladen wurde, ersetzt das grobe
+      const s = satz(), p = ist * (s.n - 1), b = s.bei(Math.round(p), 14), sig = s.n + ":" + p.toFixed(2) + ":" + innerWidth + ":" + (b && b.nr);
       if (sig !== letztes && mischen(leinwand, s, p)) letztes = sig;
       balken.style.transform = `scaleX(${ist})`;
       for (const e of sprueche) {
         const o = Math.max(0, Math.min(1, (ist - e.dataset.von) / 0.05, (e.dataset.bis - ist) / 0.05));
         e.style.opacity = o;
         e.style.transform = `translateY(${(1 - o) * 18}px)`;
-        e.style.visibility = o ? "visible" : "hidden";
       }
       if (ist !== soll) requestAnimationFrame(schritt); else laeuft = false;
     }
     function weck() {
       const r = ort.getBoundingClientRect();
       soll = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+      if (!laeuft && (r.bottom < -50 || r.top > innerHeight + 50) && ist !== soll && Math.abs(ist - soll) > 0) { ist = soll; letztes = null; return; }   // Bühne ausser Bild: nicht malen
       if (!laeuft) { laeuft = true; zuletzt = performance.now() - 16; requestAnimationFrame(schritt); }
     }
     if (ruhig) return;
-    addEventListener("scroll", weck, { passive: true });
+    beiScroll.push(weck);
     // Halt nur bei den Texten: jeder Wisch fährt flüssig zum nächsten Text, dazwischen kann man nicht anhalten (Wunsch Joss 18.12.)
     const halte = [...new Set([0, 1, ...sprueche.map(e => +e.dataset.von < 0 ? 0 : +e.dataset.bis > 1 ? 1 : (+e.dataset.von + +e.dataset.bis) / 2)])].sort((a, b) => a - b);
     const masse = () => { const r = ort.getBoundingClientRect(); return { oben: scrollY + r.top, lang: Math.max(1, r.height - innerHeight), r }; };
-    const drin = () => { const { r } = masse(); return r.top <= 2 && r.bottom >= innerHeight - 2; };
+    const gesperrt = () => wurzel.style.overflow === "hidden" || wurzel.classList.contains("menue-offen") || wurzel.classList.contains("offen") || !!document.querySelector("dialog[open]");
+    const drin = () => { if (gesperrt()) return false; const { r } = masse(); return r.top <= 2 && r.bottom >= innerHeight - 2; };
     const ziel = dir => {
       const { oben, lang } = masse(), p = (scrollY - oben) / lang;
       const k = dir > 0 ? halte.find(h => h > p + .004) : [...halte].reverse().find(h => h < p - .004);
       return k === undefined ? null : oben + k * lang;
     };
     function fahrZu(y) {
-      const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(1800, 700 + Math.abs(d) / lang * 2200), t0 = performance.now();
+      const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(1800, 700 + Math.abs(d) / lang * 2200), t0 = performance.now(), nr = ++fahrtNr;
       auto = true; weck();
       requestAnimationFrame(function f(t) {
+        if (nr !== fahrtNr) return;   // neue Eingabe hat die Fahrt abgebrochen
         const u = Math.min(1, (t - t0) / dauer), e = u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
         scrollTo({ top: y0 + d * e, behavior: "instant" });
-        if (u < 1) requestAnimationFrame(f); else setTimeout(() => (auto = false), 120);
+        if (u < 1) requestAnimationFrame(f); else setTimeout(() => { if (nr === fahrtNr) auto = false; }, 120);
       });
     }
+    // Jede neue Eingabe (Rad, Finger, Taste, Mausklick) bricht die Fahrt ab und lässt den Browser selbst weiterscrollen
+    const stopp = () => { if (!auto) return false; fahrtNr++; auto = false; ruheBis = performance.now() + 400; weck(); return true; };
     const schub = dir => { if (auto) return true; if (!drin()) return false; const y = ziel(dir); if (y === null) return false; fahrZu(y); return true; };
     let rad = 0, radZeit = 0;
+    addEventListener("pointerdown", stopp, { passive: true });
     addEventListener("wheel", e => {
       if (e.ctrlKey || !drin()) return;
-      if (auto) return e.preventDefault();
+      if (stopp() || performance.now() < ruheBis) return;
       const dir = Math.sign(e.deltaY); if (!dir || ziel(dir) === null) return;
       e.preventDefault();
       const t = performance.now(); if (t - radZeit > 250) rad = 0; radZeit = t; rad += e.deltaY;
       if (Math.abs(rad) > 25) { rad = 0; schub(dir); }
     }, { passive: false });
     let fy = null, gefahren = false;
-    addEventListener("touchstart", e => { fy = drin() || auto ? e.touches[0].clientY : null; gefahren = false; }, { passive: true });
+    addEventListener("touchstart", e => { if (stopp()) { fy = null; gefahren = false; return; } fy = drin() ? e.touches[0].clientY : null; gefahren = false; }, { passive: true });
     addEventListener("touchmove", e => {
       if (fy === null || e.touches.length > 1) return;
       const dy = fy - e.touches[0].clientY, dir = Math.sign(dy);
@@ -141,11 +247,21 @@
     }, { passive: false });
     addEventListener("touchend", () => { fy = null; }, { passive: true });
     addEventListener("keydown", e => {
-      if (e.target.closest && e.target.closest("input,textarea,select,[role=slider]")) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Knöpfe, Links, Formularfelder, Regler und offene Dialoge behalten ihre eigenen Tasten
+      if (e.target.closest && e.target.closest("input,textarea,select,button,a,summary,[role=slider],[contenteditable]")) return;
+      if (gesperrt()) return;
       const dir = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[e.key];
-      if (dir && document.documentElement.style.overflow !== "hidden" && schub(dir)) e.preventDefault();
+      if (!dir) return;
+      if (stopp() && e.repeat) return e.preventDefault();
+      if (schub(dir)) e.preventDefault();
     });
-    addEventListener("resize", () => { letztes = null; if (bereit) satz().start(weck); weck(); });
+    addEventListener("resize", () => {
+      letztes = null;
+      const s = satz(); (s === hoch ? quer : hoch).freigeben();   // die Serie, die nicht gebraucht wird, gibt ihren Speicher zurück
+      if (bereit) s.start(weck);
+      weck();
+    });
     // Flugbilder erst nach dem Logo-Intro anfordern, damit das Intro schnell lädt
     const h0 = document.documentElement;
     if (sofort) { if (h0.classList.contains("mitintro") && !h0.classList.contains("intro-aus")) addEventListener("intro-ende", () => satz().start(weck), { once: true }); else satz().start(weck); }
@@ -178,7 +294,7 @@
     const taste = e => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") { e.preventDefault(); ende(); } };
     const ende = () => {
       if (zu) return; zu = true; html.classList.add("intro-aus"); html.style.overflow = ""; for (const x of hinten) x.inert = false;
-      removeEventListener("keydown", taste); dispatchEvent(new Event("intro-ende")); setTimeout(() => el.remove(), 1000);
+      removeEventListener("keydown", taste); dispatchEvent(new Event("intro-ende")); setTimeout(() => { el.remove(); for (const b of Object.values(bild)) schliessen(b); }, 1000);   // Logo-Bilder werden nicht mehr gebraucht
     };
     el.addEventListener("click", ende);
     const knopf = el.querySelector(".weiter"); if (knopf) knopf.focus({ preventScroll: true });
@@ -223,12 +339,13 @@
     kopf.classList.toggle("nacht", nacht);
     kopf.classList.toggle("fest", !nacht && !fahrten.some(unter));
   }
-  addEventListener("scroll", kopffarbe, { passive: true });
+  beiScroll.push(kopffarbe);
   addEventListener("resize", () => { kopffarbe(); zeig(); });
 
   // ---------- Drehansicht ----------
   const feld = $("#drehbild"), drehcanvas = $("#drehcanvas"), punkt = $(".drehleiste i");
   const sets = { tag: serie("dreh-tag", 60, drehcanvas), abend: serie("dreh-abend", 60, drehcanvas) };
+  meldung(feld, sets.tag, true); meldung(feld, sets.abend, true);
   let art = "tag", vorher = null, misch = 1, pos = 22, zug = null, tempo = 0;
 
   function zeig() {
@@ -239,15 +356,15 @@
     punkt.style.left = (pos / 59) * 100 + "%";
     feld.setAttribute("aria-valuenow", i);
   }
-  const dreh = p => { pos = Math.max(0, Math.min(59, p)); zeig(); };
+  const malZeig = einmal(zeig), dreh = p => { pos = Math.max(0, Math.min(59, p)); malZeig(); };
 
   new IntersectionObserver((e, o) => {
     if (!e[0].isIntersecting) return;
     o.disconnect();
-    sets.tag.start(zeig);
-  }, { rootMargin: "900px" }).observe(feld);
+    spaeter(() => sets.tag.start(zeig));
+  }, { rootMargin: "300px" }).observe(feld);
 
-  feld.addEventListener("pointerdown", e => { zug = { x: e.clientX, p: pos }; tempo = 0; feld.setPointerCapture(e.pointerId); });
+  feld.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; zug = { x: e.clientX, p: pos }; tempo = 0; feld.setPointerCapture(e.pointerId); });
   feld.addEventListener("pointermove", e => {
     if (!zug) return;
     const v = pos;
@@ -278,13 +395,14 @@
     art = k.dataset.licht;
     sets[art].start(zeig);
     for (const j of knoepfe) j.setAttribute("aria-pressed", j === k);
-    if (ruhig) { misch = 1; zeig(); return; }
+    const alt = vorher, fertig = () => { if (vorher === alt && alt !== art) { sets[alt].freigeben(); vorher = null; } };   // die andere Tageszeit gibt ihren Speicher zurück, sobald die Überblendung vorbei ist
+    if (ruhig) { misch = 1; zeig(); fertig(); return; }
     const t0 = performance.now();
     misch = 0;
     requestAnimationFrame(function f(t) {
       misch = Math.min(1, Math.max(0, (t - t0) / 600));
       zeig();
-      if (misch < 1) requestAnimationFrame(f);
+      if (misch < 1) requestAnimationFrame(f); else fertig();
     });
   });
 
@@ -294,7 +412,21 @@
     const f = e.target, d = new FormData(f);
     const text = f.dataset.text.replaceAll("\\n", "\r\n").replace("{was}", d.get("was")).replace("{stand}", d.get("stand"));
     location.href = `mailto:${f.dataset.mail}?subject=${encodeURIComponent(f.dataset.betreff)}&body=${encodeURIComponent(text)}`;
+    mailhilfe(f.querySelector(".mailhilfe"), text, f.dataset.mail);
   });
+  // Hinweis nach dem Absenden: ohne Mailprogramm passiert sonst sichtbar nichts. Der Text lässt sich kopieren.
+  function mailhilfe(el, text, adresse) {
+    const p = document.createElement("p"), k = document.createElement("button");
+    p.textContent = T.mailhinweis.replace("{mail}", adresse);
+    k.type = "button"; k.textContent = T.textkopieren;
+    let uhr = 0;
+    k.addEventListener("click", async () => {
+      await kopieren(text);
+      clearTimeout(uhr); k.textContent = T.kopiert;
+      uhr = setTimeout(() => { k.textContent = T.textkopieren; }, 1800);
+    });
+    el.replaceChildren(p, k);
+  }
 
   kopffarbe();
 
@@ -304,11 +436,16 @@
     const n = +vfeld.dataset.n || 60, vsets = {};
     let art = vknoepfe[0].dataset.variante, pos = +vfeld.dataset.start || 0, zug = null, tempo = 0;
     const quadrat = () => c.clientWidth / Math.max(1, c.clientHeight) < 1.3;   // Handy: quadratische Fläche, eigene Serie mit mittiger Uhr
-    const satz = a => { const s = quadrat() ? a + "-q" : a; return (vsets[s] ||= serie(s, n, c)); };
+    const satz = a => {
+      const s = quadrat() ? a + "-q" : a;
+      if (!vsets[s]) { vsets[s] = serie(s, n, c); meldung(vfeld, vsets[s], true); }
+      for (const [k, x] of Object.entries(vsets)) if (k !== s) x.freigeben();   // nur die gezeigte Variante bleibt im Speicher
+      return vsets[s];
+    };
     const zeig = () => { const m = satz(art).bei(Math.round(pos) % n); if (m) malen(c, m); vpunkt.style.left = (pos / (n - 1)) * 100 + "%"; vfeld.setAttribute("aria-valuenow", Math.round(pos)); };
-    const dreh = p => { pos = ((p % n) + n) % n; zeig(); };   // ganze Drehung, läuft ringsum
-    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); satz(art).start(zeig); } }, { rootMargin: "700px" }).observe(vfeld);
-    vfeld.addEventListener("pointerdown", e => { zug = { x: e.clientX, p: pos }; tempo = 0; vfeld.setPointerCapture(e.pointerId); });
+    const malZeig = einmal(zeig), dreh = p => { pos = ((p % n) + n) % n; malZeig(); };   // ganze Drehung, läuft ringsum
+    new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); spaeter(() => satz(art).start(zeig)); } }, { rootMargin: "300px" }).observe(vfeld);
+    vfeld.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; zug = { x: e.clientX, p: pos }; tempo = 0; vfeld.setPointerCapture(e.pointerId); });
     vfeld.addEventListener("pointermove", e => { if (!zug) return; const v = pos; dreh(zug.p - ((e.clientX - zug.x) / vfeld.clientWidth) * 70); tempo = pos - v; });
     const los = () => { if (!zug) return; zug = null; if (ruhig) return; (function aus() { if (zug || Math.abs(tempo) < 0.05) return; dreh(pos + tempo); tempo *= 0.93; requestAnimationFrame(aus); })(); };
     vfeld.addEventListener("pointerup", los); vfeld.addEventListener("pointercancel", los);
@@ -328,10 +465,16 @@
   })();
 
   // E-Mail-Adresse kopieren (für Büros ohne Mailprogramm)
-  for (const k of document.querySelectorAll(".kopie")) k.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(k.dataset.kopie); } catch { const t = document.createElement("textarea"); t.value = k.dataset.kopie; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
-    const alt = k.textContent; k.textContent = k.dataset.ok; setTimeout(() => (k.textContent = alt), 1800);
-  });
+  for (const k of document.querySelectorAll(".kopie")) {
+    const alt = k.textContent, st = k.parentElement.querySelector("[role=status]");   // Originaltext nur einmal sichern
+    let uhr = 0;
+    k.addEventListener("click", async () => {
+      await kopieren(k.dataset.kopie);
+      clearTimeout(uhr);   // zwei schnelle Klicks: Zeitgeber neu starten
+      k.textContent = k.dataset.ok; if (st) st.textContent = k.dataset.ok;
+      uhr = setTimeout(() => { k.textContent = alt; if (st) st.textContent = ""; }, 1800);
+    });
+  }
 
   // Abos: am Computer gleich offen, am Handy eingeklappt
   const ak = document.querySelector(".aboklappe"); if (ak && innerWidth >= 700) ak.open = true;

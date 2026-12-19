@@ -19,6 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <title>Identité visuelle avec logo 3D | Swisseroo</title>
 
+  <link rel="preload" href="/schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     @font-face {
       font-family: Familjen;
@@ -140,6 +141,7 @@
     }
 
     .angebot {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.5em;
       color: var(--leise);
       font-size: 0.9375rem;
       font-weight: 500;

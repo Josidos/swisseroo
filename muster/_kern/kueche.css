@@ -24,3 +24,7 @@ fieldset{border:0;padding:0;margin:0 0 1.6rem}legend{font-size:.9rem;color:var(-
 @media(max-width:56rem){.konf,.kopf-k{grid-template-columns:1fr}.schritte{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:34rem){.schritte{grid-template-columns:1fr}.ueberblend{aspect-ratio:4/3}}
 .rundgang{padding-top:0}.rundgang .dreh{border-radius:var(--rund)}
+
+/* Befund 2: Schild «Muster» im ersten Bildschirm oben rechts, damit es die Front-Knöpfe nicht verdeckt */
+.muster.wartet{top:calc(var(--kopf) + env(safe-area-inset-top) + .6rem);bottom:auto}
+@media(max-width:52rem){.konfigurator{padding-top:calc(var(--kopf) + 4.2rem)}}

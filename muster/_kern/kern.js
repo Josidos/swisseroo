@@ -76,8 +76,8 @@
         const hol = () => {
           if (k >= liste.length || r !== runde || ausfall) return;
           const i = liste[k++];
-          if (bild[i]) return weiter();
           const weiter = () => { if (r !== runde) return; if (erst) { erst = false; for (let j = 0; j < 6; j++) hol(); } else hol(); };
+          if (bild[i]) return weiter();
           const weg = () => { if (r === runde && !geladen && ++fehl >= 1 && !ausfall) { ausfall = true; fertig(); } weiter(); };
           holeBild(BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp", m => vorbereiten(m, ziel, b => { b.nr = i; if (b !== m) { quelle[i] = m; offen++; } bild[i] = b; geladen++; aufraeumen(); fertig(); weiter(); }), weg);
         };
@@ -109,7 +109,12 @@
     const x = c.getContext("2d"), s = Math.max(w / breite(m), h / hoehe(m)), bw = breite(m) * s, bh = hoehe(m) * s;
     x.globalAlpha = deckung; x.drawImage(m, (w - bw) / 2, (h - bh) * ay, bw, bh); x.globalAlpha = 1;
   }
-  const nachLaden = f => (document.readyState === "complete" ? f() : addEventListener("load", f, { once: true }));
+  // Hängt eine Datei und load kommt nie: spätestens nach 4 s trotzdem starten
+  const nachLaden = f => {
+    if (document.readyState === "complete") return f();
+    let los = false; const g = () => { if (!los) { los = true; f(); } };
+    addEventListener("load", g, { once: true }); setTimeout(g, 4000);
+  };
   const mischen = (c, s, p, weit = 14, ay = 0.5) => { const m = s.bei(Math.round(p), weit); if (m) malen(c, m, 1, ay); return m; };
 
   // ---------- Scroll-Flug mit Halt bei jedem Text ----------
@@ -280,15 +285,16 @@
     }
     // K-010: Hinweis «Das Bild kommt nicht an» mit Knopf «Nochmals» (im Feld, nicht in der Leinwand: role=slider hat keine bedienbaren Kinder)
     const fr = /^fr/i.test(document.documentElement.lang);
+    // Live-Region steht von Anfang an leer im Feld; nur der Inhalt wechselt, damit Bildschirmleser den Hinweis vorlesen
+    const ansage = document.createElement("div"); ansage.className = "ausfall"; ansage.setAttribute("role", "status"); feld.append(ansage);
     function hinweis(s) {
-      let el = $(":scope > .ausfall", feld);
-      if (!s) { if (el) el.remove(); return; }
-      if (el) return;
-      el = document.createElement("div"); el.className = "ausfall"; el.setAttribute("role", "status");
+      const el = ansage;
+      if (!s) { if (el.firstChild) el.replaceChildren(); return; }
+      if (el.firstChild) return;
       const t = document.createElement("p"), k = document.createElement("button");
       t.textContent = fr ? "L’image n’arrive pas." : "Das Bild kommt nicht an."; k.type = "button"; k.className = "knopf"; k.textContent = fr ? "Réessayer" : "Nochmals";
-      k.addEventListener("click", () => { const f = document.activeElement === k; el.remove(); s.nochmal(); letzt = null; zeichne(Math.round(d.pos) % D.n, d.pos); if (f) c.focus(); });
-      el.append(t, k); feld.append(el);
+      k.addEventListener("click", () => { const f = document.activeElement === k; el.replaceChildren(); s.nochmal(); letzt = null; zeichne(Math.round(d.pos) % D.n, d.pos); if (f) c.focus(); });
+      el.append(t, k);
     }
     // Variantenwechsel wie bei der Materialwahl weich (280 ms): altes Bild als Schnappschuss darüber, blendet aus, sobald die neue Variante gezeichnet ist
     function schnappschuss() {

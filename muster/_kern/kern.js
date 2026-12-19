@@ -283,14 +283,22 @@
     addEventListener("keydown", e => { if (e.key === "Escape" && !b.hidden) { setze(false); k.focus(); } });
     // Verkleinern (Q-022): bleibt als kleines Schild «Muster» sichtbar, Wahl gilt für die Sitzung
     const zu = $(".muster-zu", hinweis), auf = $(".muster-auf", hinweis);
+    let frei = false;   // Schild angeklickt: volle Leiste auch oben zeigen
     const klein = an => { hinweis.classList.toggle("klein", an); setze(false); try { sessionStorage.setItem("musterKlein", an ? "1" : ""); } catch (x) {} };
     if (zu && auf) {
       zu.addEventListener("click", () => { klein(true); auf.focus(); });
-      auf.addEventListener("click", () => { klein(false); k.focus(); });
+      auf.addEventListener("click", () => { frei = true; klein(false); lage(); k.focus(); });
     }
     if (zu && auf) try { if (sessionStorage.getItem("musterKlein")) klein(true); } catch (x) {}
-    // Q-026: nur sichtbar, wenn mehr als 200 px gescrollt ist; darunter wieder weg. Kein Zeitgeber.
-    const lage = () => { const weg = scrollY <= 200; if (weg && k.getAttribute("aria-expanded") === "true") setze(false); hinweis.classList.toggle("wartet", weg); };
+    // Q-026: volle Leiste erst ab 200 px Scrollen; darunter nur das kleine Schild «Muster» (Hinweis ab dem Laden). Kein Zeitgeber.
+    const lage = () => {
+      const weg = scrollY <= 200 && !frei; if (weg === hinweis.classList.contains("wartet")) return;
+      const fokus = hinweis.contains(document.activeElement);
+      if (weg && k.getAttribute("aria-expanded") === "true") setze(false);
+      hinweis.classList.toggle("wartet", weg);
+      // Fokus nicht verlieren: auf das jetzt sichtbare Element setzen
+      if (fokus) (weg || hinweis.classList.contains("klein") ? auf : k).focus({ preventScroll: true });
+    };
     addEventListener("scroll", lage, { passive: true }); lage();
   }
   }

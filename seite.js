@@ -7,11 +7,11 @@
   const breite = m => m.naturalWidth || m.width, hoehe = m => m.naturalHeight || m.height;
   const schliessen = b => { if (b && b.close) b.close(); };   // ImageBitmap gibt seinen Speicher erst mit close() frei
   // Bild fertig entschlüsselt und höchstens so gross wie nötig: iPhone-Safari entschlüsselt <img> sonst bei jedem Zeichnen neu
-  function vorbereiten(m, ziel, fertig) {
+  function vorbereiten(m, ziel, fertig, qmax = 1) {
     if (!window.createImageBitmap) return fertig(m);
     const r = ziel && ziel.clientWidth ? [ziel.clientWidth, ziel.clientHeight] : [innerWidth, innerHeight];
-    const q = Math.min(devicePixelRatio || 1, 1), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
-    const o = s < 0.9 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "medium" } : {};   // fast Zielgrösse: nicht verkleinern
+    const q = Math.min(devicePixelRatio || 1, qmax), s = Math.min(1, Math.max(r[0] * q / m.naturalWidth, r[1] * q / m.naturalHeight));
+    const o = s < 0.9 ? { resizeWidth: Math.round(m.naturalWidth * s), resizeHeight: Math.round(m.naturalHeight * s), resizeQuality: "low" } : {};   // fast Zielgrösse: nicht verkleinern
     createImageBitmap(m, o).then(fertig, () => fertig(m));
   }
 
@@ -36,7 +36,7 @@
   // fenster=true (lange Folgen): dauerhaft nur jedes 8. Bild plus ±RADIUS Bilder um die Stelle, an der man gerade ist.
   // Alles andere wird mit close() freigegeben und kommt wieder, sobald man hinscrollt.
   function serie(ordner, n, ziel, fenster = false) {
-    const bild = Array(n).fill(null), laedt = new Set(), fehl = new Set();
+    const bild = Array(n).fill(null), laedt = new Set(), fehl = new Set(), sperre = new Map();   // sperre: Bild -> {n Versuche, bis Zeitpunkt}: Wiederholung wartet ohne Ladeplatz
     let warte = 0, grobDa = false, gen = 0, gestartet = false, erst = true, laufend = 0, liste = [], mitte = 0, merk = -99, fertigFn = () => {}, uhr = 0, gemeldet = false;
     const grob = i => i % RASTER === 0 || i === n - 1;
     const gewollt = i => !fenster || grob(i) || Math.abs(i - mitte) <= RADIUS;
@@ -46,7 +46,7 @@
     function naechstes() {
       let best, rang = Infinity;
       for (const i of liste) {
-        if (bild[i] || laedt.has(i) || fehl.has(i) || !gewollt(i)) continue;
+        if (bild[i] || laedt.has(i) || fehl.has(i) || !gewollt(i) || (sperre.has(i) && sperre.get(i).bis > performance.now())) continue;
         if (!fenster) return i;
         const r = grob(i) ? -1 : Math.abs(i - mitte);
         if (r < 0) return i;
@@ -65,14 +65,14 @@
         if (gewollt(i)) { b.nr = i; bild[i] = b; melde(false); fertigFn(); } else schliessen(b);
         pumpe();
       };
-      let versuch = 0; const pausen = [1000, 3000, 8000];
+      const pausen = [1000, 3000, 8000];
       m.onload = () => vorbereiten(m, ziel, ok);
       m.onerror = () => {
-        if (versuch < pausen.length) { const q = m.src.replace(/[?&]w=\d+$/, ""), w = ++versuch; setTimeout(() => { if (g === gen) m.src = q + (q.includes("?") ? "&" : "?") + "w=" + w; }, pausen[w - 1]); return; }   // 503 von GitHub: nach 1 s, 3 s und 8 s wiederholen
+        const e = sperre.get(i) || { n: 0, bis: 0 }; if (e.n < pausen.length) { const p = pausen[e.n++]; e.bis = performance.now() + p; sperre.set(i, e); frei(); setTimeout(() => { if (g === gen) pumpe(); }, p + 20); pumpe(); return; }   // 503 von GitHub: nach 1 s, 3 s und 8 s wiederholen
         frei();
         if (g === gen) { fehl.add(i); erst = false; pumpe(); }
       };
-      m.src = BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp";
+      m.src = BILDER + ordner + "/" + String(i).padStart(3, "0") + ".webp" + (sperre.has(i) ? "?w=" + sperre.get(i).n : "");
     }
     function pumpe() {
       if (!gestartet) return;
@@ -322,7 +322,7 @@
     for (const i of liste) {
       const m = new Image(), p = ordner + "/" + String(i).padStart(3, "0");
       const fertig = () => { geladen++; el.style.setProperty("--anteil", geladen / liste.length); if (geladen === liste.length) spielen(); };
-      m.onload = () => vorbereiten(m, c, b => { bild[i] = b; fertig(); }); m.onerror = fertig;
+      m.onload = () => vorbereiten(m, c, b => { bild[i] = b; fertig(); }, 1.5); m.onerror = fertig;
       if (window.BILD) { if (window.BILD[p]) m.src = window.BILD[p]; else fertig(); } else m.src = BILDER + p + ".webp";
     }
     setTimeout(() => { if (!el.classList.contains("spielt")) spielen(); }, 1200);

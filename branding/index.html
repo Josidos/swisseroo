@@ -28,6 +28,21 @@
       font-display: swap;
     }
 
+    /* Ersatzschrift mit Breite von Familjen, damit beim Schriftwechsel nichts springt */
+    @font-face {
+      font-family: "Familjen Ersatz";
+      src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+      font-weight: 400 599;
+      size-adjust: 94.5%;
+    }
+
+    @font-face {
+      font-family: "Familjen Ersatz";
+      src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold");
+      font-weight: 600 700;
+      size-adjust: 91.7%;
+    }
+
     :root {
       --tinte: #1b1826;
       --beton: #e8e5ea;
@@ -50,7 +65,7 @@
     html {
       background: var(--hell);
       color: var(--tinte);
-      font-family: Familjen, Arial, sans-serif;
+      font-family: Familjen, "Familjen Ersatz", Arial, sans-serif;
       -webkit-text-size-adjust: 100%;
     }
 

@@ -5,6 +5,9 @@
   const M = window.M || {}, BILDER = M.bilder || "../_bilder/";
   const ruhig = matchMedia("(prefers-reduced-motion:reduce)").matches;
   const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
+  // K-011/K-012: Ring am Intro-Knopf und an der Hauptüberschrift nach dem Intro nur, wenn die Tastatur im Spiel ist (Klasse html.taste, CSS in basis.css)
+  addEventListener("keydown", e => { if (!["Shift", "Control", "Alt", "Meta"].includes(e.key)) document.documentElement.classList.add("taste"); }, true);
+  addEventListener("pointerdown", () => document.documentElement.classList.remove("taste"), true);
   const breite = m => m.naturalWidth || m.width, hoehe = m => m.naturalHeight || m.height;
 
   // Bild fertig entschlüsselt und nur so gross wie nötig (iPhone-Safari entschlüsselt <img> sonst bei jedem Zeichnen neu)
@@ -220,6 +223,8 @@
     }, { passive: false });
     addEventListener("touchend", () => { fy = null; }, { passive: true });
     addEventListener("keydown", e => {
+      // Home/End mitten im Flug: Flug vor dem Browser-Sprung beenden. Chrome rechnet den Sprung beim Tastendruck als Strecke; ein weiteres Flugbild verschob sonst das Ende um 26 bis 44 px
+      if (auto && (e.key === "Home" || e.key === "End") && !(e.target.closest && e.target.closest("input,textarea,select,[role=slider],[contenteditable]"))) { fahrNr++; fahrAus(); }
       if (e.target.closest && e.target.closest("input,textarea,select,button,a,summary,[role=slider],dialog")) return;
       const dir = { ArrowDown: 1, PageDown: 1, " ": 1, ArrowUp: -1, PageUp: -1 }[e.key];
       if (dir && document.documentElement.style.overflow !== "hidden" && schub(dir)) e.preventDefault();
@@ -257,6 +262,7 @@
     regler.addEventListener("keydown", e => {
       const d = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2 }[e.key];
       if (d) { e.preventDefault(); hand = true; dreh(pos + d); }
+      else if (e.key === "Home" || e.key === "End") { e.preventDefault(); hand = true; dreh(e.key === "Home" ? 0 : n - 1); }   // ARIA-Regler: Home/End auf Min/Max, nicht die Seite
     });
     return { dreh, get pos() { return pos; }, get gezogen() { return feld.classList.contains("gezogen"); }, get hand() { return hand; } };
   }
@@ -390,7 +396,7 @@
       // erst inert lösen, sonst schlägt der Fokus auf #inhalt fehl und landet auf body
       html.style.overflow = ""; html.classList.add("intro-aus", "intro-ein"); for (const x of hinten) x.inert = false;
       // Fokus auf die Hauptüberschrift (Screenreader lesen den Seitentitel statt den ganzen Bereich), sonst auf #inhalt
-      if (el.contains(document.activeElement)) { const z = $("main h1") || $("#inhalt"); if (z) { z.tabIndex = -1; z.focus({ preventScroll: true }); } else document.activeElement.blur(); }
+      if (el.contains(document.activeElement)) { const z = $("main h1") || $("#inhalt"); if (z) { z.tabIndex = -1; if (!html.classList.contains("taste")) { z.dataset.still = ""; z.addEventListener("blur", () => delete z.dataset.still, { once: true }); } z.focus({ preventScroll: true }); } else document.activeElement.blur(); }
       setTimeout(() => el.remove(), 700);
       removeEventListener("keydown", taste);
     };

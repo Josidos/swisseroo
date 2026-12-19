@@ -321,3 +321,6 @@ html:not(.js) .fortschritt,html:not(.js) [data-hineinschauen],html:not(.js) .zie
 .dreh>.ausfall p{margin:0}
 .dreh>.ausfall:empty{padding:0;background:none;pointer-events:none}   /* leer im Accessibility-Tree lassen (Live-Region), aber unsichtbar */
 .dreh>.ausfall .knopf{white-space:nowrap}
+
+/* K-011/K-012: Fokus beim Intro (Knopf «Überspringen») und danach (h1 mit tabindex=-1) wird per Script gesetzt; ohne Tastatur kein Ring. Mit Tastatur (html.taste, ab dem ersten keydown) bleibt der Ring, damit man sieht, wo man ist. Lief das Intro ohne Taste aus, trägt das Ziel data-still bis zum Verlassen: späteres Scrollen mit Tasten zeichnet dort keinen Ring */
+html:not(.taste) .intro .weiter:focus-visible,html:not(.taste) main h1[tabindex="-1"]:focus-visible,html:not(.taste) #inhalt[tabindex="-1"]:focus-visible,[data-still]:focus-visible{outline:none;box-shadow:none}

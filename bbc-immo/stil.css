@@ -1,8 +1,15 @@
 @font-face{font-family:Archivo;src:url(schrift/archivo-latin.woff2) format("woff2");font-weight:400 800;font-stretch:62% 125%;font-display:swap}
+/* Ersatzschrift mit Breite von Archivo, damit beim Schriftwechsel nichts springt */
+@font-face{font-family:"Archivo Ersatz";src:local("Arial"),local("Helvetica"),local("Liberation Sans");font-weight:400 599;font-stretch:62% 105%;size-adjust:99.3%}
+@font-face{font-family:"Archivo Ersatz";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold"),local("Liberation Sans Bold");font-weight:600 800;font-stretch:62% 105%;size-adjust:95.4%}
+@font-face{font-family:"Archivo Ersatz";src:local("Arial"),local("Helvetica"),local("Liberation Sans");font-weight:400 599;font-stretch:105.01% 114%;size-adjust:109%}
+@font-face{font-family:"Archivo Ersatz";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold"),local("Liberation Sans Bold");font-weight:600 800;font-stretch:105.01% 114%;size-adjust:109.5%}
+@font-face{font-family:"Archivo Ersatz";src:local("Arial"),local("Helvetica"),local("Liberation Sans");font-weight:400 599;font-stretch:114.01% 125%;size-adjust:116%}
+@font-face{font-family:"Archivo Ersatz";src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Bold"),local("Liberation Sans Bold");font-weight:600 800;font-stretch:114.01% 125%;size-adjust:116%}
 :root{--schatten:#0b2b2f;--nacht:#0b2b2f;--petrol:#0f5257;--hell:#e6edec;--weiss:#f7faf9;--tinte:#0e2326;--leise:#41595c;--linie:#b5c7c6;--licht:#ffc98a;--rand:clamp(1.15rem,4.5vw,4.5rem)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--petrol) var(--hell);scroll-padding-top:4.5rem}   /* feste Kopfzeile verdeckt nichts, was den Fokus bekommt */
-body{font:400 1.0625rem/1.6 Archivo,system-ui,sans-serif;color:var(--tinte);background:var(--hell);-webkit-tap-highlight-color:transparent}
+body{font:400 1.0625rem/1.6 Archivo,"Archivo Ersatz",system-ui,sans-serif;color:var(--tinte);background:var(--hell);-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--petrol);color:#fff}
 h1,h2,h3{font-stretch:118%;font-weight:650;line-height:1.04;letter-spacing:-.028em;text-wrap:balance}
 h2{font-size:clamp(2.1rem,5vw,4.1rem)}

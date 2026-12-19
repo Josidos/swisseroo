@@ -111,7 +111,7 @@ footer p{max-width:44rem}footer p+p{margin-top:.9em}
 }
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
- .flug{height:auto}
+ .flug,.js .flug,.js .uhr{height:auto}
  .buehne{position:relative;height:auto;padding-bottom:3rem}
  .still{position:static;height:70vh;height:70svh}
  .buehne::after,.fortschritt,.buehne canvas,.nurbewegt{display:none}
@@ -234,3 +234,49 @@ main{overflow-x:clip}
 @media(max-width:26rem){.knopf{padding-inline:1.2rem}.zweit{padding-inline:1.1rem}.licht button{padding-inline:.9rem}}
 /* Hängende Anführungszeichen für Zitate (Klasse .haengt bzw. blockquote/q) */
 blockquote,.zitat{hanging-punctuation:first}
+/* Neue Startseite (vorlage-neu.html): Hineinschauen zuoberst, Referenz hell 4:5, Vorschaubilder bei den Preisen */
+.start{padding:0;background:var(--tinte);color:#fff}
+.start-buehne{position:relative}
+.start-text{position:relative;z-index:3;padding:calc(5.4rem + env(safe-area-inset-top)) var(--rand) 1.8rem}
+.start h1{font-size:clamp(2.3rem,6.4vw,5rem);line-height:.98;letter-spacing:-.035em;max-width:15ch}
+.start-text>p:first-of-type{margin-top:1rem;max-width:32rem;color:#ded8e6}
+.start-taten{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem;margin-top:1.7rem}
+.start-taten .knopf{margin-top:0}
+.start-mehr{color:#fff;text-underline-offset:.25em;min-height:44px;display:inline-flex;align-items:center}
+.drehstill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.start .drehbild{max-height:none}
+.start-fuss{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.1rem var(--rand) 1.5rem}
+.start-fuss .drehnote{padding:0;max-width:46rem}
+@media(hover:hover) and (pointer:fine){.start-mehr:hover{text-decoration-thickness:2px}}
+@media(min-width:48rem) and (min-aspect-ratio:5/4) and (min-height:30rem){
+ .start-buehne{height:100vh;height:100svh}
+ .start .drehbild{position:absolute;inset:0;aspect-ratio:auto;height:100%}
+ .start .ausfall.unten{position:absolute;inset:auto 0 0;z-index:4}
+ .start-text{position:absolute;left:0;top:0;max-width:min(40rem,50vw);padding-top:calc(7rem + env(safe-area-inset-top));pointer-events:none}
+ .start h1{font-size:clamp(2.3rem,4.6vw,4.25rem);letter-spacing:-.04em}
+ .start-text>p:first-of-type{font-size:1.06rem;max-width:27rem;color:#e9e4ef}
+ .start-text a,.start-text button{pointer-events:auto}
+ .start-buehne::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,#1b1826e8 0%,#1b1826b8 24%,#1b18264d 42%,#1b182600 56%),linear-gradient(180deg,#1b18268c 0,#1b182600 15%),linear-gradient(0deg,#1b18268c 0,#1b182600 16%)}
+ .start .drehbild .vis{top:calc(4.6rem + env(safe-area-inset-top))}
+ .start .rb-antippen{left:auto;right:var(--rand);top:auto;bottom:1.5rem;max-width:22rem;text-align:right}
+}
+html:not(.js) .start .drehbild{display:block}
+html:not(.js) .start .drehbild canvas,html:not(.js) .start .drehleiste,html:not(.js) .start-taten button{display:none}
+.angebot-bild{display:block;margin-bottom:1.2rem;border-radius:12px;overflow:hidden;aspect-ratio:1200/630;background:var(--hell)}
+.angebot-bild img{display:block;width:100%;height:100%;object-fit:cover}
+.referenz2{background:var(--hell);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2.5rem clamp(2rem,7vw,7rem);align-items:center}
+.ref-text h2{font-size:clamp(1.9rem,3.6vw,3rem)}
+.ref-text p{margin-top:.9rem;max-width:34rem;color:var(--leise)}
+.ref-spalte{order:-1;width:100%;max-width:30rem;justify-self:center}
+.ref-bild{position:relative;display:block;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:var(--beton)}
+.ref-bild img{display:block;width:100%;height:100%;object-fit:cover}
+.ref-bild .vis{top:.8rem;right:.9rem}
+.referenz2 .refknoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem;margin-top:1.2rem}
+.referenz2 .refknoepfe .knopf{margin-top:0}
+.referenz2 .refknoepfe a:not(.knopf){color:var(--tinte);min-height:44px;display:inline-flex;align-items:center;text-underline-offset:.25em}
+@media(max-width:44rem){.referenz2{grid-template-columns:minmax(0,1fr)}.ref-spalte{order:0;max-width:none}}
+
+@media (max-width:30rem){.start .rb-antippen{top:2.5rem;max-width:calc(100% - 2rem)}}
+
+/* F-008: Stufe 2 (Wisch beantwortet, Kamera wartet) und Stufe 3 (Überblendung) */
+.wartet .spruch{filter:opacity(.25);transition:filter .1s}.blendet .spruch{transition:opacity .35s,transform .35s,filter .35s}

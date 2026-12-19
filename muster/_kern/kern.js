@@ -173,13 +173,14 @@
       return k === undefined ? null : oben + k * lang;
     };
     let fahrNr = 0, fahrDir = 0, frei = 0, fahrEnde = 0, vY = 0, vT = 0, vV = 0;   // vV: aktuelle Geschwindigkeit der Fahrt in px/ms
-    const fahrAus = () => { auto = false; fahrEnde = performance.now(); };
+    const fahrAus = () => { auto = false; fahrEnde = performance.now(); dispatchEvent(new CustomEvent("fahrziel", { detail: null })); };
     function fahrZu(y, dir) {
+      // Q-026: «fahrziel» meldet der Musterleiste das Ziel schon beim Start (und null am Ende)
       // Gegenrichtung mitten in der Fahrt: Start mit der Geschwindigkeit der laufenden Fahrt, bremst weich, kehrt um (kubische Hermite-Kurve)
       const umkehr = auto && vT > 0, v0 = umkehr ? vV : 0;
       const y0 = scrollY, d = y - y0, { lang } = masse(), dauer = Math.min(1800, 650 + Math.abs(d) / lang * 2000), t0 = performance.now(), nr = ++fahrNr;
       const m0 = umkehr && d ? Math.max(-1.5, Math.min(1.5, v0 * dauer / d)) : 0;
-      auto = true; fahrDir = dir; clearTimeout(frei); weck(); let gesetzt = null; if (!umkehr) vT = 0;
+      auto = true; fahrDir = dir; clearTimeout(frei); weck(); dispatchEvent(new CustomEvent("fahrziel", { detail: y })); let gesetzt = null; if (!umkehr) vT = 0;
       requestAnimationFrame(function f(t) {
         if (nr !== fahrNr) return;
         const u = Math.max(0, Math.min(1, (t - t0) / dauer));
@@ -455,9 +456,15 @@
       auf.addEventListener("click", () => { frei = true; klein(false); lage(); k.focus(); });
     }
     if (zu && auf) try { if (sessionStorage.getItem("musterKlein")) klein(true); } catch (x) {}
-    // Q-026: volle Leiste erst ab 200 px Scrollen; darunter nur das kleine Schild «Muster» (Hinweis ab dem Laden). Kein Zeitgeber.
+    // Q-026: volle Leiste erst ab 120 px Scrollen; darunter nur das kleine Schild «Muster» (Hinweis ab dem Laden). Kein Zeitgeber.
+    // Während einer Flugfahrt zählt das Ziel der Fahrt, nicht die laufende Lage (sonst reagiert die Leiste erst am Ende, ca. 1 s).
+    // «Muster» oben angetippt: volle Leiste bis zum nächsten Weg nach unten; wer danach wieder an den Anfang kommt, sieht wieder nur das Schild.
+    let zielY = null;
+    addEventListener("fahrziel", e => { zielY = e.detail; lage(); });
     const lage = () => {
-      const weg = scrollY <= 200 && !frei; if (weg === hinweis.classList.contains("wartet")) return;
+      const y = zielY ?? scrollY;
+      if (frei && y > 120) frei = false;
+      const weg = y <= 120 && !frei; if (weg === hinweis.classList.contains("wartet")) return;
       const fokus = hinweis.contains(document.activeElement);
       if (weg && k.getAttribute("aria-expanded") === "true") setze(false);
       hinweis.classList.toggle("wartet", weg);

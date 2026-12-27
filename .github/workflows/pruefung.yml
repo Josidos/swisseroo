@@ -1,8 +1,10 @@
 # Automatische Seitenprüfung für swisseroo.ch (statisch, GitHub Pages).
-# Läuft bei jedem Push auf main und von Hand. Es wird nichts veröffentlicht.
+# Prüft Pull Requests vor dem Zusammenführen. Es wird nichts veröffentlicht.
 name: Seitenprüfung
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,18 +22,23 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Lokale Freigabe und HTML-Richtlinie testen
+        run: python3 .github/pruefung/test_ausgabe.py
 
       - name: Node 22
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22
 
       - name: Playwright-Bibliothek installieren (nur für das Prüfskript)
-        run: npm install --no-save --no-audit --no-fund --prefix .github/pruefung playwright@${{ env.PLAYWRIGHT_VERSION }}
+        run: npm install --ignore-scripts --no-save --no-audit --no-fund --prefix .github/pruefung playwright@${{ env.PLAYWRIGHT_VERSION }}
 
       - name: Chromium installieren
-        run: npx --yes playwright@${{ env.PLAYWRIGHT_VERSION }} install --with-deps chromium
+        run: .github/pruefung/node_modules/.bin/playwright install --with-deps chromium
 
       - name: Seiten prüfen
         run: node .github/pruefung/pruefen.mjs

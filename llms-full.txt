@@ -1,84 +1,26 @@
-# Swisseroo – Webdesign und 3D-Visualisierung aus Biel/Bienne
+# Swisseroo – 3D-Touren für Immobilien, Biel/Bienne
 
-Swisseroo gestaltet Websites für Schweizer Unternehmen auf Deutsch und Französisch. Wir verbinden Webdesign mit interaktiven 3D-Ansichten. So können Kaufinteressierte ein Haus vor dem Bau besichtigen oder beim Scrollen sehen, wie eine mechanische Uhr aufgebaut ist. Die Ansichten laufen direkt im Browser, auch auf dem Smartphone.
+> Swisseroo baut aus Bauplänen eine 3D-Tour für den Browser. Käuferinnen und Käufer wählen Stockwerk und Wohnung, gehen hinein und fragen an, bevor das Haus steht. Deutsch, Französisch, Italienisch, Englisch. Standort Biel/Bienne, tätig in der ganzen Schweiz.
 
-## Für welche Projekte eignet sich Swisseroo?
+## Angebot und Festpreise (Stand 27.12.2026)
 
-### Eine zweisprachige Firmenwebsite erstellen lassen
+- 3D-Tour Wohnung: CHF 890
+- 3D-Tour Haus: CHF 2'490
+- 3D-Tour Gebäude mit Wohnungswahl: CHF 4'900
+- 3D-Tour Überbauung: CHF 7'900
+- Einzelne Visualisierung: CHF 390, Film 20 Sekunden: CHF 690
+- Massgebend ist die Preisliste: https://swisseroo.ch/#preise
 
-Für Architektur- und Immobilienbüros sowie andere Unternehmen gestalten wir Firmenwebsites mit bis zu sechs Seiten. Dazu können etwa Projekte, Team und offene Stellen gehören. Im Paket enthalten sind die deutsche und die französische Fassung, der Umzug der bisherigen Website und eine 3D-Projektseite für ein Gebäude.
+## Seiten
 
-### Einen Neubau ab Plan verkaufen oder vermieten
-
-Eine einzelne Projektseite ergänzt die bestehende Website. Interessierte sehen die Lage, Eckdaten und Grundrisse und können direkt Kontakt aufnehmen. Beim Scrollen führt eine Kamerafahrt von aussen ins Gebäude. In der Drehansicht lässt sich das Haus bei Tag und am Abend betrachten.
-
-Als Grundlage dienen Grundrisse, Schnitte und Ansichten als PDF oder DWG. Für bestehende Liegenschaften eignen sich Grundrisse und Fotos. Ein vorhandenes 3D-Modell kann helfen. Wir können das Modell auch aus den Plänen erstellen.
-
-### Eine Uhr oder Maschine erklären
-
-Für Uhrenmarken und Hersteller von Maschinen oder Geräten erstellen wir aus CAD-Daten eine interaktive Produktseite. Beim Scrollen öffnen sich die Bauteile und zeigen, wie sie zusammenspielen. Zum Paket gehört ein kurzer Film, der auch am Messestand laufen kann.
-
-### Ein Logo in 3D animieren
-
-Wir überarbeiten Logos, legen Farben und Schrift fest und animieren das Logo für die Website. Das Branding-Paket umfasst auch eine Fassung für Social Media und Druckdateien. Wer bereits ein Logo hat, kann die Animation einzeln beauftragen.
-
-## Referenz und Beispiele
-
-- [BBC Immo, Biel](https://swisseroo.ch/bbc-immo/) ist eine Referenz von Swisseroo. Auf einer drehbaren Karte des Seelands können Interessierte Liegenschaften auswählen und virtuell besichtigen.
-- Das [Musterhaus](https://swisseroo.ch/#drehen) und die [Musteruhr](https://swisseroo.ch/#atelier) haben wir zu Demonstrationszwecken gestaltet. Sie zeigen, wie sich Blickwinkel, Licht oder Zifferblatt im Browser verändern lassen.
-
-## Was kostet eine Website bei Swisseroo?
-
-Einzelpreise in Schweizer Franken · Stand 27. Dezember 2026
-
-- Projektseite für einen Neubau inklusive Inserat-Video – CHF 1’900, rund 15 Arbeitstage
-- 3D-Produktseite inklusive Film – CHF 2’900
-- Zweisprachige Firmenwebsite mit 3D für ein Gebäude – CHF 3’900, rund vier Wochen
-- Branding mit 3D-Logo – CHF 990, Animation eines bestehenden Logos – CHF 490
-
-Bei Einzelaufträgen bezahlen Kunden Domain und Hosting separat. Die genannten Fristen sind Richtwerte ab Eingang der erforderlichen Unterlagen und der Anzahlung. Für laufende Projekte gibt es auch Abos. Die aktuellen Konditionen stehen in der [Preisliste](https://swisseroo.ch/#preise) und im [Branding-Angebot](https://swisseroo.ch/branding/).
+- Deutsch: https://swisseroo.ch/
+- Français : https://swisseroo.ch/fr/
+- Italiano: https://swisseroo.ch/it/
+- English: https://swisseroo.ch/en/
+- Beispiele zum Ausprobieren: https://swisseroo.ch/#projekte (alle Namen erfunden, keine Kundenaufträge)
+- Referenz BBC Immo, Biel: https://swisseroo.ch/bbc-immo/
+- Branding mit 3D-Logo: https://swisseroo.ch/branding/
 
 ## Kontakt
 
-Swisseroo · Joss Schürmann · Zollhausstrasse 62 · 2504 Biel/Bienne · Schweiz
-
-[Website](https://swisseroo.ch/) · [Anfrage](https://swisseroo.ch/#kontakt) · [joss.schuermann@swisseroo.ch](mailto:joss.schuermann@swisseroo.ch) · [+41 76 322 07 35](tel:+41763220735)
-
----
-
-## Swisseroo – Création de sites internet et visualisation 3D à Bienne
-
-Swisseroo crée des sites internet en français et en allemand pour les entreprises suisses. Nos réalisations associent le webdesign à la visualisation 3D. Les visiteurs peuvent découvrir un logement avant sa construction ou observer le mécanisme d’une montre. Les animations fonctionnent directement dans le navigateur, y compris sur smartphone.
-
-### Sites d’entreprise bilingues
-
-Nous réalisons des sites de six pages au maximum pour les bureaux d’architecture, les agences immobilières et d’autres entreprises. Le forfait comprend les versions française et allemande, la reprise du site existant et une page de projet avec visite 3D d’un bâtiment.
-
-### Sites de promotion immobilière
-
-Pour vendre ou louer sur plan, une page dédiée peut compléter le site existant. Elle réunit les plans, la situation, les caractéristiques du bien et les coordonnées de contact. Le visiteur peut faire le tour du bâtiment, passer du jour au soir et entrer dans le logement en faisant défiler la page.
-
-Nous travaillons à partir de plans, de coupes et de vues au format PDF ou DWG. Pour un bâtiment existant, nous pouvons utiliser des plans et des photos.
-
-### Pages produits et identité visuelle
-
-Pour les marques horlogères et les fabricants de machines, nous créons des présentations à partir de fichiers de conception assistée par ordinateur. Les pièces se séparent au fil du défilement pour révéler le mécanisme. Le forfait comprend un court film utilisable sur un stand. Nous réalisons également des logos animés pour le web et les réseaux sociaux.
-
-### Référence et démonstrations
-
-Sur le site réalisé pour [BBC Immo à Bienne](https://swisseroo.ch/bbc-immo/fr/), une carte interactive du Seeland permet de choisir un bien et de le visiter en 3D. La [maison](https://swisseroo.ch/fr/#drehen) et la [montre](https://swisseroo.ch/fr/#atelier) présentées sur notre site sont des exemples de démonstration.
-
-### Tarifs et contact
-
-Tarifs à la prestation en francs suisses · État au 27 décembre 2026
-
-- Page de projet immobilier avec vidéo – CHF 1’900, environ 15 jours ouvrables
-- Page produit en 3D avec film – CHF 2’900
-- Site d’entreprise bilingue avec visite 3D d’un bâtiment – CHF 3’900, environ quatre semaines
-- Identité visuelle avec logo en 3D – CHF 990, animation d’un logo existant – CHF 490
-
-Pour les mandats ponctuels, le nom de domaine et l’hébergement sont facturés séparément. Les délais sont indicatifs et courent dès réception des documents nécessaires et de l’acompte. Consultez les [tarifs et abonnements](https://swisseroo.ch/fr/#preise) et les [prestations d’identité visuelle](https://swisseroo.ch/fr/branding/) pour connaître les conditions actuelles.
-
-Swisseroo · Joss Schürmann · Zollhausstrasse 62 · 2504 Biel/Bienne · Suisse
-
-[Site internet](https://swisseroo.ch/fr/) · [Demande de projet](https://swisseroo.ch/fr/#kontakt) · [joss.schuermann@swisseroo.ch](mailto:joss.schuermann@swisseroo.ch) · [+41 76 322 07 35](tel:+41763220735)
+https://swisseroo.ch/#kontakt

@@ -1,0 +1,1806 @@
+/* ═══════════════════════════════════════════════════════════════
+   THE RESIDENCE · design system + experience styles
+   Palette · graphite #0E0F11 / paper #F2EEE7 / champagne #CDB88F
+   Motion  · 200 / 400 / 700 / 1100 ms, two shared easings
+   ═══════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("assets/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("assets/fonts/manrope-latin.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #0E0F11;
+  --paper: #F2EEE7;
+  --champagne: #CDB88F;
+
+  --glass: rgba(14, 15, 17, .62);
+  --glass-solid: #141518;
+  --hairline: rgba(255, 255, 255, .10);
+  --hairline-strong: rgba(255, 255, 255, .34);
+  --text-dim: rgba(242, 238, 231, .70);
+  --text-faint: rgba(242, 238, 231, .58);
+
+  --ease-out: cubic-bezier(.22, .61, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --d1: 200ms;
+  --d2: 400ms;
+  --d3: 700ms;
+  --d4: 1100ms;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-ui: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --gutter: clamp(20px, 3.4vw, 56px);
+
+  /* 32 px wide WebP of the facade, inlined so it can paint on the
+     first frame while the hero variants are still decoding. */
+  --facade-lqip: url("data:image/webp;base64,UklGRvYAAABXRUJQVlA4IOoAAABwBQCdASogABIAPsFQoUqnpKMhsAgA8BgJZQDB7TugvRCf8qca9P3tUFelp+LBM2xKLdCEAP7BghKRaJ8pLSGvgTzvXG8cxMPsoSqTvBq0njSikF+oEIzPv8jGcNcz/xuWZS0xu/3ZTcN5r4DtqB6v6CEhi276YH164EVd360tmzSEg40qucPVB+D3I3zv8Emk79OYwISipHlnLe4jE/njY+20lbF8lpYIo74xVWcanFYL/ngpnkeaEVbBfKJieuM7A623J8CcHENa6OQSOdb5S7eUae8WqQZ8vXbbCwUIyEOt+00WMhLUAAA=");
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button { font: inherit; color: inherit; }
+img { max-width: 100%; }
+:focus-visible { outline: 1px solid var(--champagne); outline-offset: 3px; }
+
+/* ── scenes ──────────────────────────────────────────────────── */
+.scene {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--d3) var(--ease-out), visibility 0s linear var(--d3);
+}
+.scene.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--d3) var(--ease-out);
+}
+.scene-exterior { background: var(--ink); z-index: 1; }
+/* transparent: the facade stays visible underneath until the clip's
+   first frame is actually presented, so there is never a black card */
+.scene-video    { background: transparent; z-index: 20; }
+.scene-interior { background: var(--ink); z-index: 30; }
+
+/* ── prologue · opening image + cloud descent ─────────────────── */
+.scene-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--ink);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 700ms var(--ease-out), visibility 0s linear 700ms;
+}
+.scene-intro.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* blurred continuation of the opening artwork in the letterbox, so the
+   aspect-locked frame never sits inside a flat black band */
+.scene-intro::before {
+  content: "";
+  position: absolute;
+  inset: -6%;
+  background: url("assets/image%20et%20transition%20projet/first.jpg") center / cover no-repeat;
+  filter: blur(46px) saturate(.62) brightness(.26);
+  transform: scale(1.04);
+  pointer-events: none;
+}
+.intro-frame {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  background: #11100F;
+}
+.intro-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* the video is 16:9 (1.777) while the frame matches the opening image
+   (1.792); cover avoids stretching and keeps the final frame aligned
+   with the facade, which shares the same 1.792 aspect */
+.intro-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.intro-image { opacity: 0; transition: opacity 500ms var(--ease-out); }
+.intro-image.is-loaded { opacity: 1; }
+.intro-video {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms linear;
+}
+.intro-video.is-visible { opacity: 1; }
+.intro-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,9,11,.30) 0%, rgba(8,9,11,0) 42%, rgba(8,9,11,.28) 100%);
+  transition: opacity 500ms var(--ease-out);
+}
+.scene-intro.is-descending .intro-shade,
+.scene-intro.is-hidden .intro-shade { opacity: 0; }
+.intro-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 clamp(24px, 6vw, 96px) clamp(56px, 10vh, 112px);
+  text-align: center;
+  transition: opacity 420ms var(--ease-out), transform 620ms var(--ease-out);
+}
+.scene-intro.is-descending .intro-content {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+.intro-eyebrow {
+  font-size: clamp(9px, .72vw, 11px);
+  letter-spacing: .42em;
+  color: var(--champagne);
+  margin-bottom: 18px;
+  opacity: .88;
+  animation: introFadeUp 900ms var(--ease-out) 200ms both;
+}
+.intro-title {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(30px, min(4.8vw, 7.2vh), 72px);
+  line-height: .98;
+  letter-spacing: -.02em;
+  color: var(--paper);
+  text-shadow: 0 2px 26px rgba(8,9,11,.42);
+  animation: introFadeUp 1050ms var(--ease-out) 320ms both;
+}
+@keyframes introFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.intro-cta {
+  margin-top: clamp(22px, 4.6vh, 40px);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px 12px;
+  border: 1px solid rgba(205,184,143,.48);
+  border-radius: 0;
+  background: rgba(14,15,17,.20);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: clamp(10px, .86vw, 12px);
+  font-weight: 500;
+  letter-spacing: .30em;
+  cursor: pointer;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 280ms var(--ease-out), background 280ms var(--ease-out), color 280ms var(--ease-out), transform 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+  /* opacity-only entrance: an animated transform here would outrank the
+     hover lift for the whole session because the keyframes use `both` */
+  animation: introFade 900ms var(--ease-out) 480ms both;
+}
+@keyframes introFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.intro-cta svg { width: 18px; height: 18px; color: var(--champagne); transition: transform 280ms var(--ease-out); }
+.intro-cta:hover,
+.intro-cta:focus-visible {
+  border-color: rgba(244,224,181,.86);
+  background: rgba(205,184,143,.14);
+  color: #FFF9EE;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 34px rgba(0,0,0,.22);
+}
+.intro-cta:hover svg,
+.intro-cta:focus-visible svg { transform: translateX(5px); }
+.intro-cta:active {
+  transform: translateY(0);
+  background: rgba(205,184,143,.22);
+  box-shadow: none;
+}
+@media (max-width: 640px) {
+  .intro-eyebrow { letter-spacing: .30em; margin-bottom: 12px; }
+  .intro-content { padding-bottom: clamp(42px, 9vh, 76px); }
+  .intro-cta { letter-spacing: .22em; padding: 12px 18px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXTERIOR · stage
+   ═══════════════════════════════════════════════════════════════ */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: transform 520ms var(--ease-out);
+}
+/* the panel re-composes the image a little without touching layout.
+   Desktop only: on mobile the panel is a bottom sheet that overlays the
+   bottom of the screen, so shifting the stage left would move the traced
+   floors under the visitor's finger and break hit alignment. */
+@media (min-width: 768px) {
+  .scene-exterior.panel-open .stage { transform: translateX(-3.2%); }
+}
+
+/* soft, dark environmental fill, only visible where the photograph
+   cannot reach the edges (portrait / letterboxed viewports). The 400 px
+   copy is blurred to 46 px, so the full-size hero is never wasted here. */
+.stage-backdrop {
+  position: absolute;
+  inset: -6%;
+  /* the same photograph, blurred: it paints only in the letterbox left
+     by the aspect-locked stage, never behind the hero itself */
+  background: var(--ink) url("assets/facade/facade-blur.webp") center / cover no-repeat;
+  filter: blur(46px) saturate(.65) brightness(.30);
+  transform: scale(1.04);
+  opacity: .95;
+  pointer-events: none;
+}
+
+/* the aspect-locked frame: photograph + SVG share this geometry */
+.stage-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 100px;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.stage-frame.is-zoomed {
+  transition: transform var(--entry-dur, 1000ms) var(--ease-in-out);
+}
+
+.stage-kb {
+  position: absolute;
+  inset: 0;
+  animation: kenburns 28s ease-in-out infinite alternate;
+  transform-origin: 51% 50%;
+}
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to   { transform: scale(1.015); }
+}
+
+.facade-picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  /* LQIP: a 32 px WebP, inlined, blurred — paints before the hero */
+  background: var(--facade-lqip) center / cover no-repeat;
+}
+.facade-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* `fill`, not `cover`: the frame is already locked to the artwork's
+     exact aspect, and filling guarantees the photo and the SVG overlay
+     occupy one identical box at every viewport size. */
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity var(--d3) var(--ease-out);
+}
+.facade-img.is-loaded { opacity: 1; }
+
+/* the SVG overlay is exactly the same box as the photograph */
+.floor-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+/* ── hit areas ────────────────────────────────────────────────
+   transparent fill + a generous invisible stroke so shared slab
+   edges have no dead pixels. 9 viewBox units ≈ 6 px at 1280. */
+.floor {
+  fill: rgba(0, 0, 0, .001);
+  stroke: rgba(0, 0, 0, .001);
+  /* a constant 7 screen px halo around every polygon: shared slab
+     edges therefore have no dead zone at any viewport size */
+  stroke-width: 7px;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  pointer-events: all;
+  cursor: pointer;
+  outline: none;
+}
+.floor--lobby { cursor: default; pointer-events: all; }
+
+/* ── dim + lift ─────────────────────────────────────────────── */
+.floor-dim {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-out);
+}
+.floor-dim.is-on { opacity: .17; }
+.floor-dim.is-entry { opacity: .5; }
+
+.floor-tint,
+.floor-glow {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+.floor-tint {
+  fill: rgba(236, 222, 196, .16);
+  stroke: rgba(255, 255, 255, .46);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+.floor-glow {
+  stroke: rgba(205, 184, 143, .42);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.floor-tint.is-on,
+.floor-glow.is-on { opacity: 1; }
+
+/* One-shot selection acknowledgement on the SAME floor silhouette.
+   Hover/selection CSS above is untouched: this only lifts the tint and
+   glow for 320 ms, then hands the frame back to the film. */
+.floor-tint.is-acknowledging {
+  animation: floorClickTint 320ms var(--ease-out) both;
+}
+.floor-glow.is-acknowledging {
+  animation: floorClickGlow 320ms var(--ease-out) both;
+}
+@keyframes floorClickTint {
+  0%   { fill: rgba(205, 184, 143, .18); stroke: rgba(205, 184, 143, .42); stroke-width: 1.4px; }
+  32%  { fill: rgba(205, 184, 143, .34); stroke: rgba(244, 224, 181, .72); stroke-width: 1.8px; }
+  100% { fill: rgba(205, 184, 143, .06); stroke: rgba(205, 184, 143, .18); stroke-width: 1.4px; }
+}
+@keyframes floorClickGlow {
+  0%   { stroke: rgba(205, 184, 143, .14); stroke-width: 2.5px; filter: blur(3px); }
+  32%  { stroke: rgba(244, 224, 181, .40); stroke-width: 3.2px; filter: blur(7px); }
+  100% { stroke: rgba(205, 184, 143, .05); stroke-width: 2.5px; filter: blur(4px); }
+}
+.scene-exterior.is-video-playing .floor-svg,
+.scene-exterior.is-video-playing .floor-tag {
+  opacity: 0;
+  transition: none;
+}
+
+/* floor number tag, anchored in image space inside the frame */
+.floor-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(0, -50%) translateX(-100%);
+  padding: 7px 10px;
+  background: rgba(14, 15, 17, .78);
+  border: 1px solid rgba(205, 184, 143, .42);
+  color: var(--paper);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .22em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out);
+}
+.floor-tag.is-on { opacity: 1; }
+
+/* cinematic grade — keeps type legible without touching the building */
+.stage-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 200px 40px rgba(14, 15, 17, .38);
+}
+.stage-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(14, 15, 17, .66), rgba(14, 15, 17, 0) 56%),
+    linear-gradient(180deg, rgba(14, 15, 17, .30) 0%, rgba(14, 15, 17, 0) 20%,
+                    rgba(14, 15, 17, 0) 68%, rgba(14, 15, 17, .58) 100%);
+}
+
+/* ── exterior copy ──────────────────────────────────────────── */
+.exterior-copy {
+  position: absolute;
+  left: var(--gutter);
+  top: clamp(24px, 5.2vh, 62px);
+  z-index: 6;
+  max-width: min(520px, 44vw);
+  pointer-events: none;
+  transition: opacity 250ms var(--ease-out), transform var(--d2) var(--ease-out);
+}
+.eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 231, .74);
+  text-indent: .42em;
+}
+.project-title {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(42px, 5.6vw, 88px);
+  line-height: .93;
+  letter-spacing: -.012em;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, .28);
+}
+.project-intro {
+  margin-top: 18px;
+  max-width: 32ch;
+  font-size: clamp(12.5px, 1.05vw, 14.5px);
+  line-height: 1.65;
+  color: rgba(242, 238, 231, .8);
+}
+
+.exterior-hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(22px, 4.2vh, 46px);
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 231, .8);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 500ms var(--ease-out);
+}
+.exterior-hint::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgba(242, 238, 231, .7);
+  transform: rotate(45deg);
+  animation: hintPulse 2.4s var(--ease-out) infinite;
+}
+@keyframes hintPulse {
+  0%, 100% { opacity: .9; transform: rotate(45deg) scale(1); }
+  60%      { opacity: .25; transform: rotate(45deg) scale(1.35); }
+}
+.exterior-hint.is-hidden { opacity: 0; }
+
+/* Portrait-phone level index. Invisible everywhere else: it exists only
+   because the 1.79 artwork makes the traced slab bands thin on a tall
+   screen. Every button repeats one traced floor and reuses the same
+   selection path — it never invents a level or a mapping. */
+.floor-rail { display: none; }
+
+/* one-time entrance for the exterior chrome; purely additive, the page
+   is fully readable if JS never adds `is-ready` */
+@keyframes copyIn {
+  from { opacity: 0; transform: translateY(9px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes hintIn {
+  from { opacity: 0; }
+  to   { opacity: .8; }
+}
+
+/* arrival: chrome is already in its final state, no entrance replay */
+body.has-arrived .eyebrow,
+body.has-arrived .project-title,
+body.has-arrived .project-intro { animation: none; opacity: 1; transform: none; }
+/* keep the horizontal centring transform: only the entrance is bypassed */
+body.has-arrived .exterior-hint { animation: none; opacity: .8; }
+body.is-ready .eyebrow      { animation: copyIn 900ms var(--ease-out) 120ms both; }
+body.is-ready .project-title { animation: copyIn 1000ms var(--ease-out) 240ms both; }
+body.is-ready .project-intro { animation: copyIn 1000ms var(--ease-out) 400ms both; }
+body.is-ready .exterior-hint { animation: hintIn 1000ms var(--ease-out) 700ms both; }
+
+/* entry sequence: drop the chrome, keep the chosen floor lit */
+.scene-exterior.is-entering .exterior-copy,
+.scene-exterior.is-entering .exterior-hint { opacity: 0; }
+.scene-exterior.is-entering .floor-panel { opacity: 0; pointer-events: none; }
+.scene-exterior.is-entering .floor-svg { pointer-events: none; }
+.scene-exterior.is-entering .stage-kb { animation-play-state: paused; }
+
+/* ═══════════════════════════════════════════════════════════════
+   FLOOR PANEL
+   ═══════════════════════════════════════════════════════════════ */
+
+.floor-panel {
+  position: fixed;
+  z-index: 12;
+  top: 50%;
+  right: 32px;
+  width: clamp(320px, 26vw, 420px);
+  max-height: calc(100dvh - 64px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--paper);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  border: 1px solid var(--hairline);
+  border-radius: 2px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, .48);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(24px, -50%);
+  pointer-events: none;
+  transition: opacity var(--d2) var(--ease-out),
+              transform var(--d2) var(--ease-out),
+              visibility 0s linear var(--d2);
+}
+.floor-panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+  pointer-events: auto;
+  transition: opacity var(--d2) var(--ease-out),
+              transform var(--d2) var(--ease-out),
+              visibility 0s;
+}
+
+.panel-grip { display: none; }
+
+.panel-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  /* the staggered body copy creates stacking contexts of its own; without
+     an explicit level the close control is painted underneath them */
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color var(--d1), border-color var(--d1);
+}
+.panel-close svg { width: 15px; height: 15px; }
+.panel-close:hover { color: var(--paper); border-color: var(--hairline); }
+
+.panel-body {
+  padding: 32px 32px 28px;
+  transition: opacity 140ms var(--ease-out);
+}
+.panel-body.is-swapping { opacity: 0; }
+
+.panel-eyebrow {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+.panel-num {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 76px;
+  line-height: .78;
+  letter-spacing: -.04em;
+  color: var(--paper);
+}
+.panel-title {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: .005em;
+}
+.panel-desc {
+  margin-top: 14px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+.panel-availability {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: rgba(242, 238, 231, .82);
+}
+.panel-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chip {
+  padding: 5px 10px;
+  border: 1px solid rgba(205, 184, 143, .38);
+  color: var(--champagne);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: .2em;
+  line-height: 1;
+}
+.panel-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+.spec-label {
+  font-size: 9px;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.spec-value {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: .02em;
+  color: var(--paper);
+}
+.panel-features {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  gap: 11px;
+}
+.feature {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(242, 238, 231, .84);
+}
+.feature svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  stroke: var(--champagne);
+  fill: none;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel-plan {
+  position: relative;
+  margin-top: 20px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--hairline);
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 9px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.panel-plan img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+.panel-plan span {
+  font-size: 9px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.panel-cta {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: transparent;
+  border: 1px solid rgba(205, 184, 143, .5);
+  color: var(--paper);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background var(--d2) var(--ease-out), border-color var(--d2) var(--ease-out);
+}
+.panel-cta svg { width: 17px; height: 17px; transition: transform var(--d2) var(--ease-out); }
+.panel-cta:hover { background: rgba(205, 184, 143, .13); border-color: rgba(205, 184, 143, .8); }
+.panel-cta:hover svg { transform: translateX(4px); }
+.panel-secondary {
+  margin-top: 10px;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  text-align: center;
+}
+.panel-footnote {
+  margin-top: 16px;
+  font-size: 8.5px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 231, .52);
+}
+
+/* staggered reveal when the panel first opens */
+.floor-panel.is-open .panel-body > [data-stagger] {
+  animation: panelIn 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ENTRY CAMERA MOVE
+   The five floor films occupy the exact box of the facade photograph.
+   The scene itself is transparent, so the building stays visible under
+   the clip until its first real frame is presented — no black card and
+   no visible player is ever inserted.
+   ═══════════════════════════════════════════════════════════════ */
+
+.entry-media {
+  position: absolute;
+  overflow: hidden;
+  background: transparent;
+  /* JS keeps this box identical to #stage-frame and #interior-frame:
+     one presentation stage from facade through film to render */
+}
+.entry-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* never stretched: the clip keeps its native geometry, cropped by less
+     than 1 % where the frame is marginally wider than 16:9 */
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+  visibility: hidden;
+}
+.entry-video.is-selected {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* once a floor is committed, no second click can change the camera */
+.scene-exterior.is-entering .floor { pointer-events: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   INTERIOR · architectural renders
+   One aspect-locked frame holds the photograph, its hotspots, the
+   labels and the room films. The image is always complete: it is
+   contained, never cropped, stretched or re-framed.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* a blurred copy of the current render fills the letterbox area on
+   portrait / very wide screens; on 16:9 it is completely hidden */
+.interior-backdrop {
+  position: absolute;
+  inset: -6%;
+  background: center / cover no-repeat;
+  filter: blur(48px) saturate(.82) brightness(.46);
+  transform: scale(1.06);
+  opacity: .95;
+  pointer-events: none;
+}
+
+/* No padding, no centring grid: the frame is positioned by the same
+   JS layout pass that sizes the facade and the entry films. This is what
+   removes the apparent zoom-out when a film hands over to a render. */
+.interior-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.interior-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+}
+
+/* each room is a stacked layer: a small WebP preview paints first,
+   the full-resolution PNG fades in on top once decoded */
+.room-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: var(--preview) center / contain no-repeat;
+  transition: opacity 700ms var(--ease-out);
+  pointer-events: none;
+}
+.room-layer.is-current { opacity: 1; }
+.room-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: opacity 800ms var(--ease-out);
+}
+.room-img.is-loaded { opacity: 1; }
+
+/* ── hotspots ─────────────────────────────────────────────────
+   Transparent hit fill, a warm champagne wash on hover, a thin
+   outline that follows the traced polygon and a slow shimmer.
+   Everything is image-relative, so it stays registered at every
+   viewport size. */
+.hotspot-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 4;
+  pointer-events: none;
+}
+.hotspot { display: none; }
+.hotspot.is-current { display: block; }
+
+.hotspot-fill {
+  fill: rgba(205, 184, 143, 0);
+  pointer-events: fill;
+  cursor: pointer;
+  outline: none;
+  transition: fill 420ms var(--ease-out);
+}
+.hotspot-halo {
+  fill: none;
+  stroke: rgba(205, 184, 143, 0);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: stroke 420ms var(--ease-out), filter 420ms var(--ease-out);
+}
+.hotspot-line {
+  fill: none;
+  stroke: rgba(205, 184, 143, .26);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  transition: stroke 420ms var(--ease-out), stroke-dasharray 420ms var(--ease-out);
+}
+.hotspot-shimmer {
+  fill: none;
+  stroke: rgba(255, 249, 238, 0);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 13;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.hotspot.is-hovered .hotspot-fill { fill: rgba(205, 184, 143, .17); }
+.hotspot.is-hovered .hotspot-halo {
+  stroke: rgba(205, 184, 143, .20);
+  filter: blur(4px);
+}
+.hotspot.is-hovered .hotspot-line {
+  stroke: rgba(255, 249, 238, .88);
+  stroke-dasharray: none;
+}
+.hotspot.is-hovered .hotspot-shimmer {
+  stroke: rgba(255, 249, 238, .78);
+  animation: hotspotShimmer 3.2s linear infinite;
+}
+@keyframes hotspotShimmer {
+  to { stroke-dashoffset: -75; }
+}
+
+/* ── hover label + interaction indicator ─────────────────────── */
+.hotspot-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.hotspot-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 15px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-50%) translateX(-6px);
+  pointer-events: none;
+  text-shadow: 0 1px 20px rgba(0, 0, 0, .62), 0 1px 3px rgba(0, 0, 0, .40);
+  transition: opacity 420ms var(--ease-out), transform 520ms var(--ease-out);
+}
+.hotspot-label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(205, 184, 143, 0), var(--champagne));
+}
+.hotspot-label.is-current.is-visible {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+.hotspot-label-room {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .34em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+.hotspot-label-cta {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(14px, 1.25vw, 18px);
+  line-height: 1.1;
+  letter-spacing: .01em;
+  color: rgba(255, 252, 246, .96);
+}
+
+.hotspot-pulse {
+  position: absolute;
+  z-index: 5;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border: 1px solid rgba(255, 249, 238, .85);
+  border-radius: 50%;
+  background: rgba(205, 184, 143, .26);
+  box-shadow: 0 0 12px rgba(255, 246, 227, .32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-out);
+}
+.hotspot-pulse.is-current { opacity: .55; }
+.hotspot-pulse.is-current.is-hovered { opacity: 1; }
+.hotspot-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(255, 249, 238, .58);
+  border-radius: 50%;
+  animation: hotspotPulse 2.8s var(--ease-out) infinite;
+}
+@keyframes hotspotPulse {
+  0%        { transform: scale(.82); opacity: .80; }
+  72%, 100% { transform: scale(2.25); opacity: 0; }
+}
+
+/* The SVG groups are focusable for keyboard access. Chromium's UA focus
+   ring draws a rounded rectangle around the group's bounding box — that
+   is the orange card/white border seen after a click. Suppress it in
+   every focus mode; the existing focus handler expresses keyboard focus
+   on the traced polygon through the approved hover visual. */
+.hotspot:focus,
+.hotspot:focus-visible { outline: none; }
+
+/* Click acknowledgement: a one-shot 320 ms champagne pulse on the SAME
+   traced paths. Hover CSS above is untouched; this is neither a selected
+   state nor a new frame. Once the film is revealed the whole hotspot
+   layer is hidden until the film has gone. */
+.scene-interior.is-transitioning .hotspot { pointer-events: none; }
+.scene-interior.is-video-playing .hotspot,
+.scene-interior.is-video-playing .hotspot-labels { opacity: 0; }
+
+.hotspot.is-acknowledging .hotspot-fill {
+  animation: hotspotClickFill 320ms var(--ease-out) both;
+}
+.hotspot.is-acknowledging .hotspot-halo {
+  animation: hotspotClickHalo 320ms var(--ease-out) both;
+}
+.hotspot.is-acknowledging .hotspot-line {
+  animation: hotspotClickLine 320ms var(--ease-out) both;
+}
+.hotspot.is-acknowledging .hotspot-shimmer {
+  animation: hotspotClickShimmer 320ms var(--ease-out) both;
+}
+
+@keyframes hotspotClickFill {
+  0%   { fill: rgba(205, 184, 143, .18); }
+  32%  { fill: rgba(205, 184, 143, .34); }
+  100% { fill: rgba(205, 184, 143, .06); }
+}
+@keyframes hotspotClickHalo {
+  0%   { stroke: rgba(205, 184, 143, .10); filter: blur(3px); }
+  32%  { stroke: rgba(205, 184, 143, .34); filter: blur(7px); }
+  100% { stroke: rgba(205, 184, 143, .04); filter: blur(4px); }
+}
+@keyframes hotspotClickLine {
+  0%   { stroke: rgba(205, 184, 143, .72); stroke-width: 1px; stroke-dasharray: none; }
+  32%  { stroke: rgba(244, 224, 181, .98); stroke-width: 1.6px; stroke-dasharray: none; }
+  100% { stroke: rgba(236, 216, 176, .80); stroke-width: 1px; stroke-dasharray: none; }
+}
+@keyframes hotspotClickShimmer {
+  0%   { stroke: rgba(255, 249, 238, .42); stroke-dashoffset: 0; opacity: .55; }
+  32%  { stroke: rgba(255, 249, 238, .96); opacity: 1; }
+  100% { stroke: rgba(255, 249, 238, 0); stroke-dashoffset: -26; opacity: 0; }
+}
+
+/* ── room films ───────────────────────────────────────────────
+   The layer fades in only after the first frame is presented and
+   fades out only after the destination render is in place. Under
+   it, the current render is always visible: an error can never
+   leave the visitor on a black screen. */
+.room-video-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background: transparent;
+  transition: opacity 520ms var(--ease-out), visibility 0s linear 520ms;
+}
+.room-video-layer.is-active {
+  visibility: visible;
+  transition: opacity 520ms var(--ease-out), visibility 0s;
+}
+.room-video-layer.is-visible { opacity: 1; }
+.room-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* 16:9 films in a 1.792:1 frame: cover crops < 0.4 % of the height
+     and never stretches a single pixel */
+  object-fit: cover;
+  opacity: 0;
+}
+.room-video.is-playing { opacity: 1; }
+
+.pano-hud {
+  position: absolute;
+  top: max(24px, env(safe-area-inset-top));
+  left: var(--gutter);
+  z-index: 10;
+  pointer-events: none;
+  text-shadow: 0 1px 20px rgba(0, 0, 0, .7), 0 1px 3px rgba(0, 0, 0, .45);
+}
+/* the interiors are white-on-white; the HUD carries its own scrim so the
+   room name stays legible against a bright wall as well as a dark one */
+.pano-hud::before {
+  content: "";
+  position: absolute;
+  inset: -44px -140px -34px -48px;
+  z-index: -1;
+  background: radial-gradient(135% 150% at 0% 0%,
+              rgba(9, 10, 12, .58) 0%,
+              rgba(9, 10, 12, .26) 46%,
+              rgba(9, 10, 12, 0) 70%);
+}
+.hud-level {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 231, .62);
+}
+
+/* scene-aware back control — first child of the HUD, so it sits in the
+   top-left corner and the level/room block flows beneath it */
+.pano-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 13px;
+  padding: 7px 13px 7px 10px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 999px;
+  background: rgba(14, 15, 17, .32);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: rgba(242, 238, 231, .86);
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .2em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 1;
+  transition: background var(--d1) var(--ease-out),
+              border-color var(--d1) var(--ease-out),
+              color var(--d1) var(--ease-out),
+              opacity var(--d1) var(--ease-out);
+}
+.pano-back svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform var(--d1) var(--ease-out);
+}
+.pano-back:hover {
+  background: rgba(205, 184, 143, .16);
+  border-color: rgba(205, 184, 143, .52);
+  color: #fff;
+}
+.pano-back:hover svg { transform: translateX(-2px); }
+.pano-back:focus-visible {
+  outline: 1px solid var(--champagne);
+  outline-offset: 3px;
+}
+.pano-back[disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+.hud-room {
+  margin-top: 9px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1;
+  letter-spacing: .005em;
+  transition: opacity 260ms var(--ease-out);
+}
+.hud-room.is-swapping { opacity: 0; }
+.hud-hint {
+  margin-top: 14px;
+  font-size: 9.5px;
+  letter-spacing: .16em;
+  color: rgba(242, 238, 231, .58);
+  transition: opacity 600ms var(--ease-out);
+}
+.hud-hint.is-hidden { opacity: 0; }
+
+/* quiet room index — orientation, not another set of buttons */
+.hud-rail {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: rgba(242, 238, 231, .34);
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 800ms var(--ease-out) 600ms, transform 800ms var(--ease-out) 600ms;
+}
+#scene-interior.is-active .hud-rail { opacity: 1; transform: none; }
+.hud-rail span { transition: color 500ms var(--ease-out); }
+.hud-rail span + span::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 9px 0 0;
+  border: 1px solid currentColor;
+  transform: translateY(-1px) rotate(45deg);
+  opacity: .75;
+}
+.hud-rail span.is-on { color: var(--champagne); }
+
+.pano-controls {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(14, 15, 17, .42);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 600ms var(--ease-out) 300ms, transform 600ms var(--ease-out) 300ms;
+}
+#scene-interior.is-active .pano-controls { opacity: 1; transform: none; }
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: rgba(242, 238, 231, .82);
+  cursor: pointer;
+  transition: background var(--d1) var(--ease-out), color var(--d1);
+}
+.icon-btn svg { width: 17px; height: 17px; }
+.icon-btn:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.icon-btn--text {
+  width: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.icon-btn--text span { line-height: 1; }
+.ctrl-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: rgba(255, 255, 255, .18);
+}
+
+.ic-collapse { display: none; }
+:fullscreen .ic-expand,
+:-webkit-full-screen .ic-expand { display: none; }
+:fullscreen .ic-collapse,
+:-webkit-full-screen .ic-collapse { display: block; }
+
+/* iOS has no Fullscreen API on iPhone: grow the scene in place */
+#scene-interior.is-css-fullscreen {
+  z-index: 60;
+  height: 100dvh;
+  width: 100vw;
+}
+
+/* tiny non-blocking progress hairline (only if a texture is late) */
+.transition-hairline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  z-index: 20;
+  background: linear-gradient(90deg, transparent, var(--champagne), transparent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.transition-hairline.is-on {
+  opacity: .85;
+  animation: hairline 1500ms var(--ease-out) infinite;
+}
+/* the same hairline, page-level, for the opening and floor films */
+.net-hairline {
+  position: fixed;
+  z-index: 55;
+}
+@keyframes hairline {
+  0%   { transform: scaleX(0); }
+  50%  { transform: scaleX(.7); }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DEBUG (inert unless ?debug= is present)
+   ═══════════════════════════════════════════════════════════════ */
+
+.floor-debug { display: none; }
+.is-debug-floors .floor-debug { display: block; }
+.floor-debug path {
+  fill: none;
+  stroke: #00ff9d;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+.floor-debug text {
+  fill: #00ff9d;
+  font: 500 16px var(--font-ui);
+  letter-spacing: .08em;
+}
+
+/* ?debug=hotspots — every traced polygon and its label at rest */
+.scene-interior.is-debug .hotspot { display: block; }
+.scene-interior.is-debug .hotspot-fill { fill: rgba(0, 255, 157, .10); }
+.scene-interior.is-debug .hotspot-line {
+  stroke: #00ff9d;
+  stroke-dasharray: 4 3;
+}
+.scene-interior.is-debug .hotspot-halo { stroke: rgba(0, 255, 157, .22); }
+.scene-interior.is-debug .hotspot-label {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+.scene-interior.is-debug .hotspot-pulse { opacity: .85; }
+
+.debug-panel {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 99;
+  max-width: 360px;
+  max-height: 40vh;
+  overflow: auto;
+  padding: 12px 14px;
+  background: rgba(8, 9, 10, .92);
+  border: 1px solid rgba(0, 255, 157, .4);
+  color: #d8ffe9;
+  font: 11px/1.5 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+.debug-crosshair {
+  position: fixed;
+  z-index: 98;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  color: #ff3d81;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1100px) {
+  .floor-panel { width: clamp(288px, 30vw, 340px); right: 24px; }
+  .panel-body { padding: 28px 26px 24px; }
+  .panel-num { font-size: 64px; }
+}
+
+@media (max-width: 767px) {
+  :root { --gutter: 20px; }
+
+  .exterior-copy { max-width: 78vw; top: max(20px, env(safe-area-inset-top)); }
+  .project-title { font-size: clamp(36px, 11vw, 52px); }
+  .project-intro { font-size: 12px; max-width: 30ch; }
+  .exterior-hint {
+    bottom: max(18px, env(safe-area-inset-bottom));
+    font-size: 9px;
+    letter-spacing: .2em;
+    white-space: normal;
+    text-align: center;
+    width: 86vw;
+    justify-content: center;
+  }
+
+  /* bottom sheet */
+  .floor-panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 46vh;
+    max-height: 46dvh;
+    transform: translateY(100%);
+    border: 0;
+    border-top: 1px solid var(--hairline);
+    border-radius: 2px 2px 0 0;
+    background: rgba(11, 12, 15, .94);
+    box-shadow: 0 -20px 60px rgba(0, 0, 0, .5);
+    padding-bottom: env(safe-area-inset-bottom);
+    scroll-padding-bottom: 92px;
+    transition: opacity var(--d2) var(--ease-out),
+                transform var(--d2) var(--ease-out),
+                visibility 0s linear var(--d2);
+  }
+  .floor-panel.is-open {
+    transform: translateY(0);
+    transition: opacity var(--d2) var(--ease-out),
+                transform var(--d2) var(--ease-out),
+                visibility 0s;
+  }
+  .floor-panel.is-dragging { transition: none; }
+
+  /* the sheet takes the bottom 42 % of the screen; lift the building so
+     all five floors stay above it instead of hiding levels 01–02 */
+  .scene-exterior.panel-open .stage { transform: translateY(-19vh); }
+
+  .panel-grip {
+    display: block;
+    padding: 10px 0 4px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .panel-grip span {
+    display: block;
+    width: 38px;
+    height: 3px;
+    margin: 0 auto;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .28);
+  }
+  .panel-close { top: 6px; right: 6px; width: 44px; height: 44px; }
+  .panel-body { padding: 16px 20px 84px; }
+  .panel-eyebrow { padding-right: 52px; }
+  .panel-num { font-size: 48px; margin-top: 10px; }
+  .panel-title { font-size: 22px; }
+  .panel-desc { font-size: 12px; line-height: 1.6; }
+  .panel-plan { display: none; }
+  .panel-features { display: none; }
+  .panel-cta {
+    margin-top: 16px;
+    min-height: 48px;
+    padding: 14px;
+    /* the primary action never scrolls out of the sheet */
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: rgba(14, 15, 17, .92);
+    box-shadow: 0 -14px 22px rgba(11, 12, 15, .9);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .pano-hud { top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); }
+  .hud-room { font-size: 26px; }
+  /* three room names plus the title is too much on a phone */
+  .hud-rail { display: none; }
+  .pano-controls {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: auto;
+  }
+  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn--text { width: auto; padding: 0 14px; }
+
+  .interior-stage { --pad: 4px; }
+  .hotspot-label { padding-left: 10px; gap: 4px; }
+  .hotspot-label::before { width: 6px; }
+  .hotspot-label-cta { font-size: 13px; }
+
+}
+
+/* touch screens have no hover: the labels and indicators are shown
+   quietly at rest so the areas remain discoverable */
+@media (hover: none) {
+  .hotspot-label.is-current { opacity: .92; transform: translateY(-50%); }
+  .hotspot-pulse.is-current { opacity: .72; }
+
+  /* On touchscreens there is no hover, so the current room's hotspots are
+     highlighted by default: the interactive areas are identifiable without
+     a tap, using the same look as the desktop hover state. */
+  .hotspot.is-current .hotspot-fill { fill: rgba(205, 184, 143, .17); }
+  .hotspot.is-current .hotspot-halo {
+    stroke: rgba(205, 184, 143, .20);
+    filter: blur(4px);
+  }
+  .hotspot.is-current .hotspot-line {
+    stroke: rgba(255, 249, 238, .88);
+    stroke-dasharray: none;
+  }
+  .hotspot.is-current .hotspot-shimmer {
+    stroke: rgba(255, 249, 238, .78);
+    animation: hotspotShimmer 3.2s linear infinite;
+  }
+  /* higher specificity than the generic mobile rule above; this makes the
+     label fully visible and in its resting position without a hover */
+  .hotspot-label.is-current {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+  .hotspot-pulse.is-current { opacity: 1; }
+}
+
+@media (max-width: 767px) and (orientation: landscape) {
+  .exterior-copy { max-width: 52vw; }
+  .project-intro { display: none; }
+  .floor-panel { max-height: 58dvh; }
+  .exterior-hint { bottom: 20px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PORTRAIT PHONES · editorial composition
+   The artwork is a 1.79 landscape plate; on a tall screen the plain
+   `contain` box is centred in the viewport. The copy, the hint and the
+   level index occupy the space above
+   and below it. Desktop and landscape rules are untouched.
+   ═══════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) and (orientation: portrait) {
+  :root { --rail-h: 56px; }
+
+  /* ── opening: full-height scene, sharp 1.79 artwork band, copy under ── */
+  .scene-intro::before { filter: blur(38px) saturate(.85) brightness(.52); }
+  .intro-frame {
+    top: 0;
+    left: 0;
+    transform: none;
+    background: transparent;
+    overflow: visible;
+  }
+  .intro-frame::after {
+    content: "";
+    position: absolute;
+    left: var(--intro-band-left, 0px);
+    top: var(--intro-band-top, 0px);
+    width: var(--intro-band-w, 100%);
+    height: var(--intro-band-h, 0px);
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .42),
+                inset 0 0 0 1px rgba(255, 255, 255, .05);
+    pointer-events: none;
+  }
+  .intro-image,
+  .intro-video {
+    top: var(--intro-band-top, 0px);
+    bottom: auto;
+    left: var(--intro-band-left, 0px);
+    width: var(--intro-band-w, 100%);
+    height: var(--intro-band-h, calc(100vw * 0.5581));
+    object-fit: cover;
+  }
+  .intro-shade {
+    inset: auto;
+    top: var(--intro-band-top, 0px);
+    left: var(--intro-band-left, 0px);
+    width: var(--intro-band-w, 100%);
+    height: var(--intro-band-h, calc(100vw * 0.5581));
+    background: linear-gradient(180deg,
+                rgba(8, 9, 11, .18) 0%,
+                rgba(8, 9, 11, 0) 34%,
+                rgba(8, 9, 11, .10) 100%);
+  }
+  .intro-eyebrow { font-size: 9px; letter-spacing: .30em; margin-bottom: 12px; }
+  .intro-title { font-size: clamp(34px, 9.8vw, 50px); line-height: .99; }
+  .intro-cta { margin-top: 20px; font-size: 10px; letter-spacing: .20em; padding: 13px 18px; }
+  .intro-content { padding-bottom: clamp(22px, 5vh, 40px); }
+
+  /* ── facade: contained plate, copy above, level index below ──
+     No CSS transform on #stage-frame: the floor polygons and the
+     entry-media / interior-frame copies share this one inline geometry,
+     so hit-testing and hand-overs stay deterministic. */
+  .stage-backdrop { filter: blur(44px) saturate(.80) brightness(.42); }
+  .floor-tag { display: none; }
+
+  .exterior-copy {
+    top: max(16px, env(safe-area-inset-top));
+    left: max(20px, env(safe-area-inset-left));
+    max-width: min(82vw, 360px);
+  }
+  .eyebrow { font-size: 9px; letter-spacing: .34em; text-indent: .34em; }
+  .project-title {
+    margin-top: 10px;
+    font-size: clamp(34px, 10.2vw, 46px);
+    line-height: .95;
+  }
+  .project-intro {
+    margin-top: 10px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    max-width: 34ch;
+  }
+  .exterior-hint {
+    left: 50%;
+    bottom: calc(var(--rail-h) + env(safe-area-inset-bottom) + 14px);
+    width: auto;
+    max-width: calc(100vw - 40px);
+    white-space: nowrap;
+    font-size: 8.5px;
+    letter-spacing: .18em;
+    padding: 0;
+  }
+
+  .floor-rail {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: absolute;
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    height: var(--rail-h);
+    z-index: 7;
+    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(11, 12, 15, .46);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    backdrop-filter: blur(14px) saturate(1.05);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .24);
+    transition: opacity 260ms var(--ease-out), visibility 0s;
+  }
+  .floor-rail-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+    border: 0;
+    border-left: 1px solid rgba(255, 255, 255, .08);
+    background: transparent;
+    color: rgba(242, 238, 231, .70);
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 220ms var(--ease-out), color 220ms var(--ease-out);
+  }
+  .floor-rail-btn:first-child { border-left: 0; }
+  .floor-rail-btn.is-on,
+  .floor-rail-btn:active {
+    background: rgba(205, 184, 143, .16);
+    color: var(--paper);
+  }
+  .floor-rail-num {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 17px;
+    line-height: 1;
+    letter-spacing: .02em;
+    color: var(--champagne);
+  }
+  .floor-rail-btn.is-on .floor-rail-num { color: #F4E0B5; }
+  .floor-rail-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 6.5px;
+    font-weight: 500;
+    letter-spacing: .12em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: rgba(242, 238, 231, .50);
+  }
+  .floor-rail-btn.is-on .floor-rail-label { color: rgba(242, 238, 231, .82); }
+
+  /* the sheet owns the bottom of the screen; chrome gives way to it */
+  .scene-exterior.panel-open .exterior-copy,
+  .scene-exterior.panel-open .exterior-hint,
+  .scene-exterior.panel-open .floor-rail,
+  .scene-exterior.is-entering .floor-rail {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* ── interior: HUD above the render, instruction under it ── */
+  .pano-hud {
+    top: max(14px, env(safe-area-inset-top));
+    left: max(16px, env(safe-area-inset-left));
+  }
+  .pano-back {
+    min-height: 44px;
+    padding: 10px 14px 10px 11px;
+    font-size: 10px;
+  }
+  .hud-level { letter-spacing: .26em; }
+  .hud-hint {
+    /* the render is width-limited (1.79:1): sit just below its lower edge */
+    position: fixed;
+    left: max(18px, env(safe-area-inset-left));
+    right: max(18px, env(safe-area-inset-right));
+    top: calc(50% + (100vw * 0.2791) + 18px);
+    margin: 0;
+    padding: 0;
+    font-size: 9.5px;
+    letter-spacing: .12em;
+    line-height: 1.5;
+    color: rgba(242, 238, 231, .66);
+    text-align: left;
+  }
+  .pano-controls { z-index: 12; }
+  .hotspot-label { padding-left: 9px; gap: 3px; }
+  .hotspot-label-room { font-size: 8px; letter-spacing: .28em; }
+  .hotspot-label-cta { font-size: 12px; }
+}
+
+/* Short viewports: the plan placeholder is the first thing to go, so
+   the copy, the specs and the primary action all fit without scrolling
+   on a 1280×720 or 1024×768 screen. Landscape phones go further and
+   pin the action to the panel's bottom edge. */
+@media (max-height: 900px) {
+  .panel-plan { display: none; }
+  .panel-cta { margin-top: 18px; }
+}
+/* Below ~700 px the panel is only just taller than its own content, so
+   the redundant "click the floor to enter" hint gives way. */
+@media (max-height: 700px) {
+  .panel-secondary { display: none; }
+}
+@media (max-height: 560px) and (min-width: 768px) {
+  .hud-rail { display: none; }
+  .panel-body { padding: 22px 22px 18px; }
+  .panel-num { font-size: 52px; }
+  .panel-features { display: none; }
+  .panel-cta {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: rgba(14, 15, 17, .86);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PREFERENCES
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-kb { animation: none; }
+  .exterior-hint::before { animation: none; }
+  .hotspot-pulse::after, .hotspot-shimmer { animation: none; }
+  .hotspot-fill, .hotspot-halo, .hotspot-line,
+  .hotspot-label, .hotspot-pulse { transition-duration: 1ms; }
+  .pano-back svg { transition: none; }
+  .stage-frame.is-zoomed { transition-duration: 300ms !important; }
+  .scene, .scene.is-active { transition-duration: 250ms; }
+  .floor-panel, .floor-panel.is-open { transition-duration: 200ms; }
+  .floor-tint, .floor-glow, .floor-dim { transition-duration: 200ms; }
+  .panel-body > [data-stagger] { animation: none !important; }
+  .transition-hairline.is-on { animation-duration: 2.4s; }
+  .room-layer, .room-img { transition-duration: 200ms; }
+  .room-video-layer, .room-video-layer.is-active { transition-duration: 200ms; }
+  .hud-rail { transition-duration: 1ms; }
+  body.is-ready .eyebrow,
+  body.is-ready .project-title,
+  body.is-ready .project-intro,
+  body.is-ready .exterior-hint { animation: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .floor-panel {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .pano-controls { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pano-controls { background: var(--glass-solid); }
+  .pano-back { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14, 15, 17, .78); }
+}
+
+@media (prefers-contrast: more) {
+  .floor-panel { border-color: rgba(255, 255, 255, .4); }
+  .panel-desc, .exterior-hint, .project-intro { color: rgba(242, 238, 231, .92); }
+}

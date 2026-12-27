@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" fill="#0E0F11"/>
+  <!-- Architectural corner motif: two perpendicular bars forming an L -->
+  <rect x="6" y="6" width="3" height="20" fill="#CDB88F"/>
+  <rect x="6" y="6" width="20" height="3" fill="#CDB88F"/>
+  <!-- Paper highlight accent at the vertex -->
+  <rect x="6" y="6" width="3" height="3" fill="#F2EEE7"/>
+</svg>

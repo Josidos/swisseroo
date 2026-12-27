@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><script src="../_s/s.js" data-id="maison-aureve" data-rel=""></script><meta charset="utf-8"><title>Maison Aurève · Swisseroo</title><meta name="robots" content="noindex"><link rel="icon" href="s-icon.svg">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+
+<meta name="theme-color" content="#0E0F11">
+
+
+
+
+
+
+
+
+<!-- hero: preload the AVIF variant the <picture> will select. Browsers
+     without AVIF ignore this (the `type` gate) and simply fetch the WebP
+     from the <source> a few milliseconds later. Preloading both formats
+     would download the same artwork twice. -->
+<link rel="preload" as="image" type="image/avif" fetchpriority="high"
+      href="assets/facade/facade-1920.avif"
+      imagesrcset="assets/facade/facade-1280.avif 1280w, assets/facade/facade-1920.avif 1920w, assets/facade/facade-2576.avif 2576w"
+      imagesizes="100vw">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin.woff2" crossorigin>
+
+<!-- opening artwork, preloaded so the CTA can begin playback immediately.
+     The facade is already covered by the AVIF preload above; a JPEG
+     preload here would fetch the same artwork a second time. -->
+<link rel="preload" as="image" href="assets/image%20et%20transition%20projet/first.jpg" fetchpriority="high">
+<!-- Interior renders and films are deliberately NOT fetched here: app.js
+     requests them when a floor is chosen, so the opening film and the
+     facade get the whole connection. -->
+<link rel="stylesheet" href="style.css">
+<style>
+  .dev-logo, [data-dev-logo], .smarto_logo, .trp_logo, .w-footer__mark,
+  a[href*="smarto.agency"], a[href*="therenderpros"], a[href*="dorapuig"],
+  a[href*="dora.puig"], a[href*="wa.me/"], a[href*="api.whatsapp.com"],
+  a[href*="ascentastudio.com"], a[href*="watsi.ai"], a[href^="mailto:"], a[href^="tel:"] {display:none!important}
+  .w-footer__brand{text-transform:none!important}
+  .marca{text-transform:uppercase}
+  .tk .talon img.qr{border-radius:12%;height:auto;align-self:center}
+  .tk .cuerpo .info h2{font-size:clamp(24px,4vw,54px)}
+  .ss-contact{border:0;border-radius:16px;padding:30px 40px;text-align:center;color:#1c342e;background:#faf9f5;font:16px/1.3 system-ui;box-shadow:0 24px 80px #0003}
+  .ss-contact::backdrop{background:#10151060;backdrop-filter:blur(5px)}
+  .ss-contact button{position:absolute;inset:6px 9px auto auto;cursor:pointer;border:0;background:transparent;color:inherit;font-size:21px}
+  .ss-contact b{display:block;font:32px/1.6 Georgia,serif}
+  @media(max-width:560px){header .partido{font-size:9px;letter-spacing:.02em;max-width:47vw}header .marca{font-size:11px;letter-spacing:.08em}}
+</style></head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     OPENING · first image → "first transition" → the existing site
+     A self-contained prologue. Nothing in the scenes below changes.
+     ══════════════════════════════════════════════════════════════ -->
+<section id="scene-intro" class="scene-intro is-active" aria-label="Opening sequence">
+  <div class="intro-frame" id="intro-frame">
+    <img id="intro-image" class="intro-image is-loaded"
+         src="assets/image%20et%20transition%20projet/first.jpg"
+         width="1376" height="768" alt="Aerial view of the residence rising above the clouds"
+         decoding="async" fetchpriority="high">
+    <video id="intro-video" class="intro-video"
+           data-desktop="assets/optimized/intro-transition-1080.mp4"
+           data-mobile="assets/optimized/intro-transition-720.mp4"
+           width="1920" height="1080"
+           muted playsinline webkit-playsinline preload="auto"
+           disablepictureinpicture tabindex="-1"></video>
+    <div class="intro-shade" aria-hidden="true"></div>
+    <div class="intro-content">
+      <p class="intro-eyebrow">Maison Aurève · Swisseroo</p>
+      <h2 class="intro-title">Above the clouds,<br>home begins.</h2>
+      <button class="intro-cta" id="intro-cta" type="button">
+        <span>EXPLORER LE PROJET</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCENE 1 · EXTERIOR — interactive facade
+     One aspect-locked stage holds the photograph AND the SVG
+     overlay, so floor polygons can never drift from the slabs.
+     ══════════════════════════════════════════════════════════════ -->
+<section id="scene-exterior" class="scene scene-exterior is-active" aria-label="Building exterior">
+
+  <div class="stage" id="stage">
+    <div class="stage-backdrop" aria-hidden="true"></div>
+
+    <div class="stage-frame" id="stage-frame">
+      <div class="stage-kb" id="stage-kb">
+        <picture class="facade-picture">
+          <source type="image/avif"
+                  srcset="assets/facade/facade-1280.avif 1280w, assets/facade/facade-1920.avif 1920w, assets/facade/facade-2576.avif 2576w"
+                  sizes="100vw">
+          <source type="image/webp"
+                  srcset="assets/facade/facade-1280.webp 1280w, assets/facade/facade-1920.webp 1920w, assets/facade/facade-2576.webp 2576w"
+                  sizes="100vw">
+          <img id="facade-img" class="facade-img"
+               src="assets/facade/facade-1920.jpg"
+               srcset="assets/facade/facade-1280.jpg 1280w, assets/facade/facade-1920.jpg 1920w, assets/facade/facade-2576.jpg 2576w"
+               sizes="100vw"
+               width="2576" height="1438"
+               alt="Corner residence in white stone and dark spandrels, with a curved glazed corner and V-shaped pilotis."
+               decoding="async" fetchpriority="high" draggable="false">
+        </picture>
+
+        <!-- floor hit areas: same box, same transform as the photograph -->
+        <svg id="floor-svg" class="floor-svg" viewBox="0 0 2576 1438"
+             preserveAspectRatio="none" role="group" aria-label="Select a floor">
+          <defs>
+            <mask id="floor-dim-mask" maskUnits="userSpaceOnUse"
+                  x="0" y="0" width="2576" height="1438">
+              <rect x="0" y="0" width="2576" height="1438" fill="#fff"></rect>
+              <path id="floor-dim-hole" fill="#000" d=""></path>
+            </mask>
+            <filter id="floor-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="7" result="b"></feGaussianBlur>
+              <feMerge><feMergeNode in="b"></feMergeNode></feMerge>
+            </filter>
+          </defs>
+
+          <g id="floor-paths"></g>
+          <g id="floor-debug" class="floor-debug" aria-hidden="true"></g>
+
+          <!-- rest-of-building dim, masked out over the active floor -->
+          <rect id="floor-dim" class="floor-dim" x="0" y="0" width="2576" height="1438"
+                fill="#07080a" mask="url(#floor-dim-mask)"></rect>
+
+          <!-- champagne lift on the hovered/selected floor -->
+          <path id="floor-glow-path" class="floor-glow" d="" filter="url(#floor-glow)"></path>
+          <path id="floor-tint" class="floor-tint" d=""></path>
+        </svg>
+
+        <div class="stage-vignette" aria-hidden="true"></div>
+        <div class="stage-grade" aria-hidden="true"></div>
+
+        <!-- floor number tag, anchored in image space -->
+        <div class="floor-tag" id="floor-tag" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <header class="exterior-copy" id="exterior-copy">
+    <p class="eyebrow" id="copy-eyebrow"></p>
+    <h1 class="project-title" id="copy-project"></h1>
+    <p class="project-intro" id="copy-intro"></p>
+  </header>
+
+  <p class="exterior-hint" id="exterior-hint"></p>
+
+  <!-- portrait-phone level index: 44 px+ targets that mirror the traced
+       facade floors, hidden on desktop and in landscape -->
+  <nav class="floor-rail" id="floor-rail" aria-label="Sélectionner un niveau"></nav>
+
+  <!-- ══ floor panel ══════════════════════════════════════════ -->
+  <aside class="floor-panel" id="floor-panel" aria-live="polite" aria-label="Floor details">
+    <div class="panel-grip" id="panel-grip" aria-hidden="true"><span></span></div>
+    <button class="panel-close" id="panel-close" aria-label="Close floor details">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="panel-body" id="panel-body"></div>
+  </aside>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCENE 2 · facade → interior camera move
+     Five static videos, one per accessible floor, share ONE frame.
+     Their sources come from floors.config.js so the mapping can never
+     drift. No player chrome, no overlays, no second video underneath:
+     the selected clip is the only visible layer, laid exactly over the
+     facade photograph until its first presented frame, then crossfaded
+     into the same scene.
+     ══════════════════════════════════════════════════════════════ -->
+<section id="scene-video" class="scene scene-video" aria-hidden="true">
+  <div class="entry-media" id="entry-media">
+    <video class="entry-video" data-level="1" width="2560" height="1440"
+           playsinline webkit-playsinline muted preload="none"
+           disablepictureinpicture></video>
+    <video class="entry-video" data-level="2" width="2560" height="1440"
+           playsinline webkit-playsinline muted preload="none"
+           disablepictureinpicture></video>
+    <video class="entry-video" data-level="3" width="1924" height="1076"
+           playsinline webkit-playsinline muted preload="none"
+           disablepictureinpicture></video>
+    <video class="entry-video" data-level="4" width="1920" height="1080"
+           playsinline webkit-playsinline muted preload="none"
+           disablepictureinpicture></video>
+    <video class="entry-video" data-level="5" width="1924" height="1076"
+           playsinline webkit-playsinline muted preload="none"
+           disablepictureinpicture></video>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════
+     SCENE 3 · INTERIOR — architectural renders, shared by every floor
+     One aspect-locked frame holds the photographs, the SVG hotspots,
+     the labels and the two room-transition films, so they can never
+     drift apart at any viewport size.
+     ══════════════════════════════════════════════════════════════ -->
+<section id="scene-interior" class="scene scene-interior" aria-label="Visite de l'appartement">
+  <div class="interior-backdrop" id="interior-backdrop" aria-hidden="true"></div>
+
+  <div class="interior-stage">
+    <div class="interior-frame" id="interior-frame">
+      <!-- previews (--preview) and full renders (src) are assigned by
+           app.js from interior.config.js when the interior is needed -->
+      <div class="room-layer is-current" data-room="living">
+        <img class="room-img" data-room="living"
+             alt="Séjour traversant, cuisine ouverte et vue sur la ville"
+             decoding="async" fetchpriority="low" draggable="false">
+      </div>
+      <div class="room-layer" data-room="kitchen">
+        <img class="room-img" data-room="kitchen"
+             alt="Cuisine ouverte avec îlot central et porte du sanitaire"
+             decoding="async" fetchpriority="low" draggable="false">
+      </div>
+      <div class="room-layer" data-room="bathroom">
+        <img class="room-img" data-room="bathroom"
+             alt="Sanitaire en pierre claire, douche à l'italienne et vasque"
+             decoding="async" fetchpriority="low" draggable="false">
+      </div>
+
+      <!-- image-relative polygons; labels are placed by the controller -->
+      <svg id="hotspot-svg" class="hotspot-svg" viewBox="0 0 100 100"
+           preserveAspectRatio="none" role="group" aria-label="Zones interactives"></svg>
+      <div class="hotspot-labels" id="hotspot-labels" aria-hidden="true"></div>
+
+      <!-- the two room films: played on click, revealed only once a
+           frame is presented, and left in place until `ended` -->
+      <div class="room-video-layer" id="room-video-layer" aria-hidden="true">
+        <video id="video-living-kitchen" class="room-video"
+               width="1920" height="1080"
+               playsinline webkit-playsinline muted preload="none"
+               disablepictureinpicture></video>
+        <video id="video-kitchen-bathroom" class="room-video"
+               width="1920" height="1074"
+               playsinline webkit-playsinline muted preload="none"
+               disablepictureinpicture></video>
+      </div>
+    </div>
+  </div>
+
+  <div class="pano-hud">
+    <button type="button" class="pano-back" id="pano-back" aria-label="Revenir à la façade" title="Revenir à la façade">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14.5 5.5 8 12l6.5 6.5"/>
+      </svg>
+      <span class="pano-back-label" id="pano-back-label">Façade</span>
+    </button>
+    <p class="hud-level" id="room-level">Level 03 · Appartement témoin</p>
+    <h2 class="hud-room" id="room-name" aria-live="polite">Séjour</h2>
+    <p class="hud-hint" id="interior-hint">Survolez une zone pour explorer</p>
+    <p class="hud-rail" id="room-rail" aria-hidden="true">
+      <span data-room="living">Séjour</span>
+      <span data-room="kitchen">Cuisine</span>
+      <span data-room="bathroom">Sanitaire</span>
+    </p>
+  </div>
+
+  <div class="pano-controls" role="group" aria-label="Contrôles de la visite">
+    <button class="icon-btn" id="btn-fullscreen" aria-label="Plein écran" title="Plein écran">
+      <svg class="ic-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/></svg>
+      <svg class="ic-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4V4M20 8h-4V4M4 16h4v4M20 16h-4v4"/></svg>
+    </button>
+    <span class="ctrl-sep" aria-hidden="true"></span>
+    <button class="icon-btn icon-btn--text" id="btn-exit" aria-label="Quitter la visite" title="Quitter">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h9"/></svg>
+      <span>Quitter</span>
+    </button>
+  </div>
+
+  <div class="transition-hairline" id="transition-hairline" aria-hidden="true"></div>
+</section>
+
+<!-- network wait indicator for the opening and floor films: the same
+     champagne hairline the interior uses, shown only while a film is
+     buffering on a slow or unstable connection -->
+<div class="transition-hairline net-hairline" id="net-hairline" aria-hidden="true"></div>
+
+<!-- debug overlays (inert unless ?debug= is present) -->
+<div class="debug-panel" id="debug-panel" hidden></div>
+<svg class="debug-crosshair" id="debug-crosshair" hidden viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M50 6v88M6 50h88" stroke="currentColor" stroke-width=".4" fill="none"></path>
+</svg>
+
+<script src="content.js"></script>
+<script src="floors.config.js"></script>
+<script src="interior.config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

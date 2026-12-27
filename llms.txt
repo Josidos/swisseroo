@@ -1,25 +1,26 @@
-# Swisseroo – Webdesign und 3D-Visualisierung in Biel/Bienne
+# Swisseroo – 3D-Touren für Immobilien, Biel/Bienne
 
-> Swisseroo gestaltet zweisprachige Firmenwebsites, Immobilien-Projektseiten und interaktive Produktseiten in der Schweiz. Wir verbinden Webdesign mit 3D-Rundgängen und Produktanimationen. Unser Standort ist Biel/Bienne. Wir arbeiten auf Deutsch und Französisch.
+> Swisseroo baut aus Bauplänen eine 3D-Tour für den Browser. Käuferinnen und Käufer wählen Stockwerk und Wohnung, gehen hinein und fragen an, bevor das Haus steht. Deutsch, Französisch, Italienisch, Englisch. Standort Biel/Bienne, tätig in der ganzen Schweiz.
 
-Swisseroo crée à Bienne des sites internet en français et en allemand. Nous réalisons des sites d’entreprise, des sites de promotion immobilière et des présentations de produits en 3D pour les fabricants de montres et de machines.
+## Angebot und Festpreise (Stand 27.12.2026)
 
-## Deutsch
+- 3D-Tour Wohnung: CHF 890
+- 3D-Tour Haus: CHF 2'490
+- 3D-Tour Gebäude mit Wohnungswahl: CHF 4'900
+- 3D-Tour Überbauung: CHF 7'900
+- Einzelne Visualisierung: CHF 390, Film 20 Sekunden: CHF 690
+- Massgebend ist die Preisliste: https://swisseroo.ch/#preise
 
-- [Webdesign und 3D für Unternehmen](https://swisseroo.ch/)
-- [Immobilien visualisieren – drehbares Musterhaus bei Tag und am Abend](https://swisseroo.ch/#drehen)
-- [Interaktive Produktseite – Musteruhr mit wechselbarem Zifferblatt](https://swisseroo.ch/#atelier)
-- [Referenz für Immobilien-Webdesign – BBC Immo in Biel](https://swisseroo.ch/bbc-immo/)
-- [Branding und animierte 3D-Logos](https://swisseroo.ch/branding/)
-- [Leistungen, Einzelpreise und Abos in CHF](https://swisseroo.ch/#preise)
-- [Projektanfrage und Kontakt](https://swisseroo.ch/#kontakt)
+## Seiten
 
-## Français
+- Deutsch: https://swisseroo.ch/
+- Français : https://swisseroo.ch/fr/
+- Italiano: https://swisseroo.ch/it/
+- English: https://swisseroo.ch/en/
+- Beispiele zum Ausprobieren: https://swisseroo.ch/#projekte (alle Namen erfunden, keine Kundenaufträge)
+- Referenz BBC Immo, Biel: https://swisseroo.ch/bbc-immo/
+- Branding mit 3D-Logo: https://swisseroo.ch/branding/
 
-- [Création de sites internet et visualisation 3D pour les entreprises](https://swisseroo.ch/fr/)
-- [Immobilier – maison de démonstration de jour et de soir](https://swisseroo.ch/fr/#drehen)
-- [Horlogerie – montre de démonstration avec choix du cadran](https://swisseroo.ch/fr/#atelier)
-- [Référence immobilière – BBC Immo à Bienne](https://swisseroo.ch/bbc-immo/fr/)
-- [Identité visuelle et animation de logos 3D](https://swisseroo.ch/fr/branding/)
-- [Prestations, tarifs et abonnements en CHF](https://swisseroo.ch/fr/#preise)
-- [Demande de projet et coordonnées](https://swisseroo.ch/fr/#kontakt)
+## Kontakt
+
+https://swisseroo.ch/#kontakt

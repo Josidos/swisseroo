@@ -1,15 +1,14 @@
-# Swisseroo – 3D-Touren für Immobilien, Biel/Bienne
+# Swisseroo · 3D-Touren für Immobilien, Biel/Bienne
 
 > Swisseroo baut aus Bauplänen eine 3D-Tour für den Browser. Käuferinnen und Käufer wählen Stockwerk und Wohnung, gehen hinein und fragen an, bevor das Haus steht. Deutsch, Französisch, Italienisch, Englisch. Standort Biel/Bienne, tätig in der ganzen Schweiz.
 
-## Angebot und Festpreise (Stand 27.12.2026)
+## Angebot und Offerte
 
-- 3D-Tour Wohnung: CHF 890
-- 3D-Tour Haus: CHF 2'490
-- 3D-Tour Gebäude mit Wohnungswahl: CHF 4'900
-- 3D-Tour Überbauung: CHF 7'900
-- Einzelne Visualisierung: CHF 390, Film 20 Sekunden: CHF 690
-- Massgebend ist die Preisliste: https://swisseroo.ch/#preise
+Swisseroo erstellt 3D-Touren für Wohnungen, Häuser, Gebäude mit Wohnungswahl und Überbauungen. Bilder und Filme können Sie auch ohne Tour anfragen.
+
+Der Preis hängt vom Umfang des Projekts und den gewünschten Funktionen ab. Nach Sichtung Ihrer Pläne erhalten Sie eine massgeschneiderte schriftliche Offerte. Die Anfrage ist kostenlos und unverbindlich.
+
+[Offerte anfragen](https://swisseroo.ch/#offerte)
 
 ## Seiten
 

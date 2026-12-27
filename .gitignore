@@ -1,0 +1,26 @@
+# Lokale Zugangsdaten, Exporte und Arbeitskopien
+.env
+.env.*
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+id_rsa
+id_ed25519
+*.sqlite*
+*.db
+*.sql
+*.csv
+*.xlsx
+*.log
+*.bak
+*.zip
+*.tar*
+/dist/
+/privat/
+/intern/
+/backups/
+__pycache__/

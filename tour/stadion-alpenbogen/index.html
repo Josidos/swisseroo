@@ -217,7 +217,7 @@ const TIER={0:['Lower tier',1450],1:['Middle tier',1250],2:['Upper tier',850]};
 const CHOSEN_ZONE=6, CHOSEN_BLOCK=232;
 const fmt=n=>n.toLocaleString('de-CH').replace(/'/g,'’');
 const avail=n=>n<=0?['Sold out','no']:n<=20?[n+' left','few']:[n+' left','ok'];
-const blockLeft=n=>n===CHOSEN_BLOCK?48:(n%11===3?0:((n*37)%140)+6);
+let freiePlaetze=0;const blockLeft=n=>n!==CHOSEN_BLOCK&&n%11===3?0:freiePlaetze;
 const seatFree=(i,pick)=>pick||((i*73+11)%9===0);
 const BAR='<div class="bars">'+'<i></i>'.repeat(30)+'</div>';
 
@@ -235,7 +235,7 @@ const PV={};const getV=n=>PV[n]||(PV[n]=blob(clipFile(n)).then(u=>V[n]=u));
 let DONE=0,TOTAL=1;const tickLoad=p=>p.then(r=>{DONE++;$('pct').textContent=Math.min(99,Math.round(DONE/TOTAL*100));return r});
 async function loadRest(){for(const v of ['C2_or','C2','C3_or','C4','C5_or_1','C5_or_2','C5_or_3','C5_or_4','C5_or_5','C5_or_6','C5_or_7','C5_or_8','C6','C7','C3','C5'])try{await getV(v)}catch(e){}}
 async function loadAll(){
-  TOTAL=5*5+4+2;
+  TOTAL=5*5+4;
   META=await (await fetch('assets/meta.json')).json();
   const names=['s1','s2','s3','s4','s5'];
   await Promise.all(names.map(async n=>{
@@ -250,10 +250,17 @@ async function loadAll(){
 
     P.ids=ids;P.al=al;P.lists=lists;L[n]=P;
   }));
+  const freieBloecke=META.blocks.filter((b,i)=>L.s2.lists[i+1] && (b.n===CHOSEN_BLOCK || b.n%11!==3));
+  freiePlaetze=META.seats.filter((s,i)=>L.s3.lists[i+1] && seatFree(i,s.pick)).length;
+  const mindestpreis=Math.min(...freieBloecke.map(b=>TIER[b.t][1]));
+  for (const z of Object.keys(ZP)) {
+    ZP[z]=mindestpreis;
+    if (ZL[z]) ZL[z]=freieBloecke.length*freiePlaetze;
+  }
   L.s3.pk=pixels(await tickLoad(img('s3_pk.jpg')));
   const bk=pixels(await tickLoad(img('s3_block.png')));L.s3.block=new Uint8Array(bk.length/4);for(let p=0;p<L.s3.block.length;p++)L.s3.block[p]=bk[p*4];
   L.s3.blockList=Int32Array.from([...L.s3.block.keys()].filter(p=>L.s3.block[p]>0));
-  await Promise.all([tickLoad(getV('C1_or')),tickLoad(getV('C1')),tickLoad(img('v_seat.jpg')),tickLoad(img('v_vip.jpg'))]);
+  await Promise.all([tickLoad(img('v_seat.jpg')),tickLoad(img('v_vip.jpg'))]);
 }
 
 // ---------- disegno: foto + arancio/grigio sui pezzi ----------
@@ -293,7 +300,7 @@ const CROP={x:0,y:0};
 function crop(){const s=document.getElementById('st'),r=s.getBoundingClientRect();CROP.y=Math.max(0,(r.height-innerHeight)/2)/r.width*1920;CROP.x=Math.max(0,(r.width-innerWidth)/2)/r.width*1920;s.style.setProperty('--fit',Math.min(1,innerWidth/r.width/.98));s.style.setProperty('--cy',CROP.y/19.2+'cqw')}
 addEventListener('resize',crop);crop();
 const tkOff=()=>$('tk').classList.remove('on');
-function play(name,then){busy=true;tkOff();hint(0);hover=0;const w=$('wait');if(!V[name])w.classList.add('on');
+function originalFilm(name,then){busy=true;tkOff();hint(0);hover=0;const w=$('wait');if(!V[name])w.classList.add('on');
   getV(name).then(u=>{w.classList.remove('on');vd.src=u;vd.currentTime=0;
   const go=()=>{vd.classList.add('on');const p=vd.play();if(p&&p.catch)p.catch(()=>{})};vd.oncanplay=()=>{vd.oncanplay=null;go()};
   vd.onended=()=>{busy=false;then()}}).catch(()=>{w.classList.remove('on');window.OmnyaLoad&&OmnyaLoad.fail()})}
@@ -349,14 +356,14 @@ function enter3(){showStill('s3');STEP=3;hover=0;hintStep();
   // il blocco si accende, poi i posti presi diventano grigi a onda dal centro
   TBW=1;kick();const cxm=SEATS.reduce((a,s)=>a+s.c[0],0)/SEATS.length,cym=SEATS.reduce((a,s)=>a+s.c[1],0)/SEATS.length;
   setTimeout(()=>{TBW=0;SEATS.forEach((s,i)=>{if(!s.free){const d=Math.hypot(s.c[0]-cxm,s.c[1]-cym);setTimeout(()=>{TG[i+1]=1;kick()},d*.9)}});kick()},500)}
-function face1(){const p=PICKED,v='<img src="assets/v_seat.jpg" alt="">',c='<div class="chip"><i></i>Your view</div>',keep='<button class="btn ghost" data-a="keep">Keep my seat</button>';
+function face1(){const p=PICKED,v='<img src="assets/v_seat.jpg" alt="">',c='<div class="chip"><i></i>Sample view</div>',keep='<button class="btn ghost" data-a="keep">Keep my seat</button>';
   if(VAR==='B1')return `<div class="face f1"><div class="hd"><b>${p.stand}</b><span>${fmt(p.price)} CHF</span></div><div class="view">${v}${c}</div><div class="bd"><div class="row3"><div class="fld"><span class="k">Block</span><b>${p.block}</b></div><div class="fld"><span class="k">Row</span><b>${p.row}</b></div><div class="fld"><span class="k">Seat</span><b>${p.seat}</b></div></div><div class="row3"><div class="fld"><span class="k">Gate</span><b style="font-size:2cqw">${p.gate}</b></div><div class="fld"><span class="k">Tier</span><b style="font-size:2cqw">${p.tier.split(' ')[0]}</b></div></div></div><div class="ft">${BAR}<div class="btns">${keep}<button class="btn" data-a="up">Upgrade</button></div></div></div>`;
   if(VAR==='B3')return `<div class="face f1"><div class="view">${v}${c}<div class="ov"><div class="row3"><div class="fld"><span class="k">${p.stand}</span><b>Block ${p.block}</b></div><div class="fld"><span class="k">Row</span><b>${p.row}</b></div><div class="fld"><span class="k">Seat</span><b>${p.seat}</b></div></div><div class="btns">${keep}<button class="btn" data-a="up">Upgrade</button></div></div></div><div class="stub"><span class="k">Gate ${p.gate}</span>${BAR}<div><span class="k">CHF</span><b>${fmt(p.price)}</b></div></div></div>`;
-  return `<div class="face f1"><div class="view">${v}${c}</div><div class="mid"><div class="t"><span class="k">${p.stand} · ${p.tier}</span><b>Block ${p.block}</b></div><div class="row3"><div class="fld"><span class="k">Row</span><b>${p.row}</b></div><div class="fld"><span class="k">Seat</span><b>${p.seat}</b></div><div class="fld"><span class="k">Gate</span><b>${p.gate}</b></div></div><div class="btns"><button class="btn" data-a="up">Upgrade · +2’500 CHF</button>${keep}</div></div><div class="stub"><span class="k">CHF</span>${BAR}<b>${fmt(p.price)}</b></div><div class="stamp" id="stamp">BOOKED</div></div>`}
-function face2(seat){const v='<img src="assets/v_vip.jpg" alt="">',c='<div class="chip"><i></i>Your view from the box</div>';
+  return `<div class="face f1"><div class="view">${v}${c}</div><div class="mid"><div class="t"><span class="k">${p.stand} · ${p.tier}</span><b>Block ${p.block}</b></div><div class="row3"><div class="fld"><span class="k">Row</span><b>${p.row}</b></div><div class="fld"><span class="k">Seat</span><b>${p.seat}</b></div><div class="fld"><span class="k">Gate</span><b>${p.gate}</b></div></div><div class="btns"><button class="btn" data-a="up">Upgrade · +${fmt(3750-PICKED.price)} CHF</button>${keep}</div></div><div class="stub"><span class="k">CHF</span>${BAR}<b>${fmt(p.price)}</b></div><div class="stamp" id="stamp">BOOKED</div></div>`}
+function face2(seat){const v='<img src="assets/v_vip.jpg" alt="">',c='<div class="chip"><i></i>Sample VIP view</div>';
   const b=seat?'<div class="ns"><span class="k">Not satisfied?</span><button class="btn" data-a="view">Another view →</button></div>':'<button class="btn" data-a="go">Choose your VIP seat →</button>';
   const f2=seat?`<div class="fld"><span class="k">Seat</span><b>${seat}</b></div>`:`<div class="fld"><span class="k">Seats</span><b>8</b></div>`;
-  if(VAR==='B1')return `<div class="face f2"><div class="hd"><b>VIP Skybox 12</b><span>3’750 CHF</span></div><div class="view">${v}${c}</div><div class="bd"><div class="row3"><div class="fld"><span class="k">Box</span><b>12</b></div>${f2}<div class="fld"><span class="k">Level</span><b>2</b></div></div><div class="row3"><div class="fld"><span class="k">Entry</span><b style="font-size:2cqw">VIP lift</b></div><div class="fld"><span class="k">Upgrade</span><b style="font-size:2cqw">+2’500</b></div></div></div><div class="ft">${BAR}${b}</div></div>`;
+  if(VAR==='B1')return `<div class="face f2"><div class="hd"><b>VIP Skybox 12</b><span>3’750 CHF</span></div><div class="view">${v}${c}</div><div class="bd"><div class="row3"><div class="fld"><span class="k">Box</span><b>12</b></div>${f2}<div class="fld"><span class="k">Level</span><b>2</b></div></div><div class="row3"><div class="fld"><span class="k">Entry</span><b style="font-size:2cqw">VIP lift</b></div><div class="fld"><span class="k">Upgrade</span><b style="font-size:2cqw">+${fmt(3750-PICKED.price)}</b></div></div></div><div class="ft">${BAR}${b}</div></div>`;
   if(VAR==='B3')return `<div class="face f2"><div class="view">${v}${c}<div class="ov"><div class="row3"><div class="fld"><span class="k">VIP · Level 2</span><b>Skybox 12</b></div>${f2}</div>${b}</div></div><div class="stub"><span class="k">VIP lift</span>${BAR}<div><span class="k">CHF</span><b>3’750</b></div></div></div>`;
   return `<div class="face f2"><div class="view">${v}${c}</div><div class="mid"><div class="t"><span class="k">VIP · Level 2</span><b>Skybox 12</b></div><div class="row3">${f2}<div class="fld"><span class="k">Entry</span><b>VIP</b></div></div><div>${b}</div></div><div class="stub"><span class="k">CHF</span>${BAR}<b>3’750</b></div></div>`}
 function enter4(){STEP=4;$('fin').innerHTML=face1()+face2();$('big').classList.remove('turn');$('dim').classList.add('on');setTimeout(()=>$('big').classList.add('on'),250)}
@@ -374,7 +381,7 @@ $('acts').addEventListener('click',e=>{if(AUTO&&e.isTrusted)return;const b=e.tar
   if(b.dataset.b==='ok'){$('t4').textContent='Booked · see you at the VIP lift';$('t4').className='av ok';b.textContent='Confirmed ✓';return}
   $('acts').classList.remove('on');if(V.C7){tkOff();STEP=-1;play('C7',()=>{$('acts').querySelector('.ok').textContent='Confirm ticket';enter1()})}else restart()});
 function pill(t,fn){const p=$('pill');p.textContent=t;p.onclick=e=>{if(AUTO&&e.isTrusted)return;e.stopPropagation();p.classList.remove('on');fn()};p.classList.add('on')}
-function restart(){$('pill').classList.remove('on');$('acts').classList.remove('on');$('acts').querySelector('.ok').textContent='Confirm ticket';$('big').classList.remove('on','turn');$('dim').classList.remove('on');tkOff();vd.pause();busy=false;PICKED={};VIPSEAT=0;enter1()}
+function restart(){abbruchFilm();$('pill').classList.remove('on');$('acts').classList.remove('on');$('acts').querySelector('.ok').textContent='Confirm ticket';$('big').classList.remove('on','turn');$('dim').classList.remove('on');tkOff();vd.pause();busy=false;PICKED={};VIPSEAT=0;enter1()}
 
 // ---------- giro automatico: spazio, frecce, invio o clic e parte da solo ----------
 const CUR={x:1560,y:960,run:0};
@@ -457,7 +464,7 @@ if(Q.get('rec')){
 }
 
 window.OmnyaLoad&&OmnyaLoad.watch();
-loadAll().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();setTimeout(()=>{$('loader').classList.add('out');enter1();$('load').classList.add('off')},250);setTimeout(loadRest,600);
+loadAll().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();setTimeout(()=>{$('loader').classList.add('out');enter1();$('load').classList.add('off')},250);if (AUTO) setTimeout(loadRest,600);
   if(AUTO&&Q.get('go'))setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:' '})),900);   // ?go=1 parte da solo (per registrare il video)
   if(Q.get('demo')==='ticket'){PICKED={zone:6,stand:'North Stand',gate:'N3',block:232,tier:'Middle tier',price:1250,row:10,seat:8};  // solo per controllo: salta al biglietto
     showStill('s3');enter4()}
@@ -466,7 +473,50 @@ loadAll().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();
 
 
 <script defer src="../_s/voll.js"></script>
-<script>// Stadion Alpenbogen mit der Tastatur: je Tribüne, Block, freier Platz und VIP-Sessel ein Knopf an seiner Stelle.
+<script>// Jeder Übergang führt nur einmal zum Folgeschritt. Ohne Decoder bleibt die
+// Auswahl auf den vorhandenen Standbildern nutzbar.
+let abbruchFilm = () => {};
+function play(name, dann) {
+  if (AUTO || Q.get('rec')) return originalFilm(name, dann);
+  abbruchFilm();
+  busy = true; hover = 0; tkOff(); hint(0);
+  const w = $('wait');
+  let aktiv = true, timer;
+  const stop = () => {
+    aktiv = false;
+    clearTimeout(timer);
+    vd.oncanplay = vd.onended = vd.onerror = vd.ontimeupdate = null;
+    w.classList.remove('on');
+    abbruchFilm = () => {};
+  };
+  const weiter = (ohneFilm = true) => {
+    if (!aktiv) return;
+    stop();
+    if (ohneFilm) { vd.pause(); vd.classList.remove('on'); }
+    busy = false;
+    dann();
+  };
+  abbruchFilm = stop;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return queueMicrotask(weiter);
+  if (!V[name]) w.classList.add('on');
+  const frist = () => { clearTimeout(timer); timer = setTimeout(weiter, 6000); };
+  frist();
+  getV(name).then(u => {
+    if (!aktiv) return;
+    frist();
+    vd.onerror = () => weiter();
+    vd.onended = () => weiter(false);
+    vd.ontimeupdate = frist;
+    vd.oncanplay = () => {
+      vd.oncanplay = null;
+      w.classList.remove('on');
+      vd.play().then(() => { if (aktiv) vd.classList.add('on'); }, () => weiter());
+    };
+    vd.src = u;
+  }, () => weiter());
+}
+
+// Stadion Alpenbogen mit der Tastatur: je Tribüne, Block, freier Platz und VIP-Sessel ein Knopf an seiner Stelle.
 // Tab führt hinein, Pfeiltasten wechseln, Enter wählt. Der Fokus löst dieselbe Anzeige aus wie die Maus.
 (() => {
   const box = document.createElement('div'), tx = s => window.SWI ? SWI.tx(s) : s; box.id = 'tasten'; box.setAttribute('role', 'group'); st.append(box);
@@ -477,16 +527,104 @@ loadAll().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();
     3: () => SEATS.map((s, i) => s.free && [i + 1, s.c, ['Row ' + s.r + ' · Seat ' + s.s, fmt(PICKED.price) + ' CHF']]).filter(Boolean),
     5: () => META.chairs4.slice(0, 8).map((c, i) => [i + 1, c, ['Skybox 12 · Front row', 'Seat ' + (i + 1), '3’750 CHF']])
   };
+  const sprache = SWI.l, texte = {
+    de: ['Ansehen', 'Zurück zum Platz', 'Auswahl'],
+    fr: ['Voir', 'Retour à la place', 'Sélection'],
+    it: ['Vedi', 'Torna al posto', 'Selezione'],
+    en: ['View', 'Back to seat', 'Selection']
+  }[sprache];
+  css.textContent += `
+    .big,.acts{transform-origin:0 0}
+    .B2 .big{scale:1;width:min(94vw,max(700px,62cqw));height:min(94vh,max(264px,25cqw))}
+    .B2 .big .btn,.pill,.acts button{min-height:44px;min-width:44px}
+    .B2 .big .k{color:#52565d}
+    .B2 .big .f2 .k{color:#ecd1a7}
+    .B2 .big .btn.ghost{opacity:1}
+    .B2 .f1 .btn:not(.ghost){background:#b94600}
+    .B2 .f1 .stub b{color:#b94600}
+    .B2 .chip{background:#16151adb}
+    #swi-zurueck{position:absolute;bottom:12px;left:10px;max-width:calc(100% - 20px);padding:6px 12px;white-space:normal;font-size:15px;background:#191820;color:white;border:1px solid white}
+    #swi-auswahl{display:none}
+    @media (pointer:coarse),(max-width:1024px){
+      #swi-auswahl:not([hidden]){position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;width:min(570px,calc(100vw - 132px));gap:5px;z-index:12}
+      #swi-auswahl select,#swi-auswahl button{min-height:44px;border-radius:10px;background:#17171bf2;border:1px solid #fffe;color:white;font:600 16px/1.2 system-ui;padding:5px 10px}
+      #swi-auswahl select{color-scheme:light;color:#15141c;background:#fff;min-width:0;flex:1;text-overflow:ellipsis}
+      #swi-auswahl button{background:#fff;color:#15141c}
+      #swi-auswahl button:disabled{opacity:.7}
+      .hint{font-size:14px;max-width:94vw;white-space:normal;text-align:center}
+    }
+    @media(max-width:1170px){
+      .B2 .big{width:min(94vw,740px);height:min(94vh,288px)}
+      .B2 .big .face{grid-template-columns:34% minmax(0,1fr) 17%!important}
+      .B2 .big .k{font-size:12px;letter-spacing:.04em}
+      .B2 .big .chip{font-size:13px;max-width:90%;white-space:normal}
+      .B2 .big .mid,.B2 .big .stub{padding:12px}
+      .B2 .big .mid .t b,.B2 .big .stub b,.B2 .big .fld b{font-size:21px}
+      .B2 .big .btn{font-size:15px;padding:7px 12px;white-space:normal}
+      .B2 .big .btns{gap:2px}
+    }
+    @media(max-width:590px){
+      #swi-auswahl:not([hidden]){top:max(58px,env(safe-area-inset-top));width:94vw}
+      .B2 .big{height:min(94vh,490px);width:min(94vw,430px)}
+      .B2 .big .face{grid-template-columns:minmax(0,1fr) 76px!important;grid-template-rows:minmax(94px,1fr) minmax(230px,auto);overflow-y:auto}
+      .B2 .big .view{grid-column:1/-1}
+      .B2 .big .chip{top:10px;left:10px;padding:6px 10px}
+      .B2 .big .mid,.B2 .big .stub{padding:9px}
+      .B2 .big .mid{gap:8px}
+      .B2 .big .btn{font-size:14px;padding:6px 10px}
+      .B2 .big .stub b{font-size:18px}
+      .B2 .big .stub .bars{width:80px;height:34px;margin:16px -10px;justify-self:center}
+      .B2 .big .row3{gap:6px}
+      .B2 .big .k{font-size:11px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #st *,#st .big .face{transition:none!important;animation:none!important}
+    }`;
+  const leiste = document.createElement('div'), liste = document.createElement('select'), zeig = document.createElement('button');
+  leiste.id = 'swi-auswahl'; leiste.hidden = true;
+  zeig.type = 'button'; zeig.textContent = texte[0];
+  liste.setAttribute('aria-label', texte[2]); leiste.append(liste, zeig); document.body.append(leiste);
+  const ziel = () => box.children[liste.selectedIndex];
+  const auswahl = () => {
+    liste.replaceChildren();
+    for (const b of box.children) {
+      const lang = b.getAttribute('aria-label');
+      const teile = lang.split(', ');
+      const opt = new Option(STEP === 3 || SOLD(+b.dataset.k) ? lang : teile[0] + ' · ' + teile[2], b.dataset.k);
+      opt.setAttribute('aria-label', lang);
+      opt.disabled = !!SOLD(+b.dataset.k);
+      liste.add(opt);
+    }
+    liste.selectedIndex = Array.from(liste.options).findIndex(o => !o.disabled);
+    leiste.hidden = !ziel() || ![1,2,3].includes(STEP) || AUTO || !!Q.get('rec');
+  };
+  liste.addEventListener('change', () => { if (!busy && ziel()) { zeige(ziel()); if (innerHeight < 430) tkOff(); } });
+  zeig.addEventListener('click', () => { if (!busy && ziel()) ziel().click(); });
+  const rueckweg = () => {
+    const ort = document.querySelector('#fin .f2 .view');
+    if (!ort || VAR !== 'B2') return;
+    const b = document.createElement('button');
+    b.id = 'swi-zurueck'; b.type = 'button'; b.className = 'btn'; b.textContent = texte[1];
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      if (busy || STEP !== 4) return;
+      $('big').classList.remove('turn');
+      setTimeout(() => { if (STEP === 4 && !$('big').classList.contains('turn')) $('fin').querySelector('[data-a=up]')?.focus({preventScroll:true}); }, 460);
+    });
+    ort.append(b);
+  };
+
   let drin = false; const an = b => { [...box.children].forEach(x => x.tabIndex = x === b ? 0 : -1); };
   const zeige = b => { hover = 0; onMove(toClient(...ptOf(+b.dataset.k, b.c))); hint(0); };
   const baue = () => {
     const war = drin || box.contains(document.activeElement); box.textContent = ''; drin = false; const f = LISTE[STEP]; if (!f) return; box.setAttribute('aria-label', tx(TXT.first[STEP]));
     for (const [k, c, t] of f()) { if (!L[cur].lists[k]) continue; const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.c = c; b.tabIndex = -1; b.style.left = c[0] / 19.2 + '%'; b.style.top = c[1] / 10.8 + '%'; b.setAttribute('aria-label', t.map(tx).join(', ')); box.append(b); }
+    auswahl();
     if (box.firstChild) { an(box.firstChild); if (war) box.firstChild.focus(); }
   };
   box.addEventListener('focusin', e => { an(e.target); if (!busy && e.target.matches(':focus-visible')) zeige(e.target); });
   box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget) && !busy && LISTE[STEP]) { hover = 0; TW = {}; kick(); tkOff(); } });
-  box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b || busy) return; zeige(b); drin = true; onClick(toClient(...ptOf(+b.dataset.k, b.c))); if (STEP > 0) drin = false; });
+  box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b || busy) return; zeige(b); drin = true; onClick(toClient(...ptOf(+b.dataset.k, b.c))); if (STEP < 0) leiste.hidden = true; if (STEP > 0) drin = false; });
   box.addEventListener('keydown', e => {
     const r = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key], b = document.activeElement; if (!r || !box.contains(b)) return; e.preventDefault(); let z, best = 1e9;
     for (const x of box.children) { const dx = x.c[0] - b.c[0], dy = x.c[1] - b.c[1], vor = dx * r[0] + dy * r[1], quer = Math.abs(dx * r[1]) + Math.abs(dy * r[0]); if (x !== b && vor > 2 && vor + quer * 2.5 < best) { best = vor + quer * 2.5; z = x; } }
@@ -494,11 +632,12 @@ loadAll().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();
   });
   // nach jedem Schritt neu aufbauen; beim Ticket und beim VIP-Ausblick springt der Fokus auf den sichtbaren Knopf
   const nach = (name, f) => { const alt = window[name]; window[name] = function () { alt.apply(this, arguments); f(); }; };
-  const knopf = (q, ms) => () => { const war = drin || box.contains(document.activeElement) || document.activeElement === document.body; box.textContent = ''; drin = false; if (war) setTimeout(() => { const b = document.querySelector(q); b && b.focus({ preventScroll: true }); }, ms); };
+  const knopf = (q, ms) => () => { const war = drin || box.contains(document.activeElement) || document.activeElement === document.body; leiste.hidden = true; box.textContent = ''; drin = false; if (war) setTimeout(() => { const b = document.querySelector(q); b && b.focus({ preventScroll: true }); }, ms); };
   for (const n of ['enter1', 'enter2', 'enter3', 'enter5']) nach(n, baue);
   nach('enter4', knopf('#fin .f1 [data-a=up]', 700)); nach('enter6', knopf('#fin .f2 [data-a=view]', 800)); nach('enter7', knopf('#acts .ok', 100));
   document.getElementById('big').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'up') setTimeout(() => { const b = document.querySelector('#fin .f2 [data-a]'); b && b.focus({ preventScroll: true }); }, 1100); else if (a.dataset.a === 'keep') setTimeout(() => $('pill').focus(), 200); else drin = true; }, true);
   document.getElementById('acts').addEventListener('click', e => { if (e.target.closest('.again')) drin = true; }, true);
+  nach('enter4', rueckweg);
   if (STEP === 1) baue();
 })();
 </script></body>

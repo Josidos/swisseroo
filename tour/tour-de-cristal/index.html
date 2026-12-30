@@ -18,7 +18,7 @@
 
 
 
-<link rel="preload" as="image" href="assets/poster.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/v6.jpg" fetchpriority="high">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #000; color: #fff; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
@@ -236,13 +236,103 @@
       show();
     }
   },true);
-})({"title":"Tour de Cristal","company":"Swisseroo","person":"Joss Schürmann","key":"burj-al-ballur"})</script></head>
+})({"title":"Tour de Cristal","company":"Swisseroo","person":"","key":"burj-al-ballur"})</script><style>#stand{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0b1118;z-index:1;pointer-events:none}
+#stand.weg{visibility:hidden}
+#stand.ohne-bild,#stand.ohne-bild:not(.weg)~video{visibility:hidden}
+#bigimg.ohne-bild,#list .ohne-vorschau img{visibility:hidden}
+#list .it.ohne-vorschau .nm{display:flex;justify-content:center;padding:3px;background:#101428;color:white;text-align:center;font-size:12px;overflow-wrap:anywhere}
+#erneut:not([hidden]){display:block;position:fixed;top:43%;left:50%;transform:translate(-50%,-50%);z-index:9;min-height:46px;max-width:76vw;padding:10px 18px;border-radius:22px;border:1px solid #fff;background:#151d35;color:white;font:600 15px/1.25 system-ui;cursor:pointer}
+@media (min-width:701px) and (min-height:521px){body:not(.weit) #erneut{left:38%}}
+@media (orientation:portrait){#erneut:not([hidden]){top:32%}}
+.bar{gap:10px;align-items:center;padding:15px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}
+.bar #gross,.bar .register{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin:0;border-radius:24px;font:600 15px/1.18 Arial,sans-serif;letter-spacing:0;color:#fff;padding:9px 16px;background:#6234bb;border:1px solid #b29aff;box-shadow:0 2px 12px #0004}
+.bar #gross{margin-left:auto;background:#0d1529ed;border-color:#ffffff89}
+.bar .register:hover,.bar #gross:hover{background:#4e3298}
+button:focus-visible,#list .it:focus-visible{outline:3px solid #ffe08f;outline-offset:2px}
+.panel.glass{background:#101428f0;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;contain:layout paint;will-change:transform}
+.flying .dot{animation:none}
+#stage video{will-change:opacity}
+@media (hover:none),(pointer:coarse){
+  #stage .it .th img{transition:none;filter:none}
+}
+.panel h1{font-size:clamp(28px,2.5vw,34px);line-height:1.03}
+.panel .it{min-height:44px}
+#list .it{pointer-events:auto}
+#list .it .nm{background:linear-gradient(90deg,#070818db 0%,#070818b8 66%,#07081833);font-size:15px}
+#list .it.on{outline:2px solid #d2beff;outline-offset:-1px}
+.panel .cap .count{color:white;font-size:13px}
+body.weit .panel{visibility:hidden;pointer-events:none}
+body.weit #stage{inset:0;width:100%;height:100%;transform:none;background:#080b10}
+body.weit #stand{object-fit:contain}
+body.weit .bar .register,body.weit .bar .ttl,.arr.weit-pfeil{display:none!important}
+body.weit .arr.weit-pfeil{display:grid!important;position:fixed;z-index:6;top:calc(50% - 24px);bottom:auto;width:48px;height:48px;border-radius:50%;background:#09101eea;border:1px solid #ffffff98}
+#g-prev{left:max(12px,env(safe-area-inset-left))}
+#g-nextv{right:max(12px,env(safe-area-inset-right))}
+body.weit .bar{padding-top:max(10px,env(safe-area-inset-top))}
+@media (min-width:701px) and (min-height:521px){
+  #stage .panel{width:clamp(264px,21vw,338px);max-height:calc(100% - 92px);top:calc(50% + 32px);transform:translateY(-50%)!important;overflow:auto;overscroll-behavior:contain;padding:15px 13px}
+  .panel .eyebrow{font-size:13px}
+  .panel .big{margin-top:12px}
+  .panel .it{height:clamp(44px,5.4vh,58px)}
+  .panel .list{gap:6px}
+}
+@media (min-width:701px) and (min-height:521px) and (max-height:775px){
+  #stage .panel{padding:10px 12px}
+  .panel .eyebrow,.panel h1 br{display:none}
+  .panel h1{font-size:23px;margin:0}
+  .panel .big{margin-top:8px;max-height:120px}
+  .panel .list{margin-top:8px;gap:4px}
+  .panel .it{height:44px}
+}
+@media (max-width:700px),(max-height:520px) and (orientation:landscape){
+  .bar{padding:8px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));gap:6px}
+  .bar #gross,.bar .register{font-size:13px;padding:6px 12px;white-space:normal;text-align:center;max-width:46vw}
+  #list{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:5px;scrollbar-width:thin;overflow-x:auto;padding:4px 2px}
+  #list .it{width:100%;height:46px;min-width:44px;aspect-ratio:auto}
+  #list .it .nm{display:none}
+  #list .it.ohne-vorschau .nm{font-size:0}
+  #list .it.ohne-vorschau .nm::after{content:attr(data-position);font-size:14px}
+  .panel .it .th img{object-fit:cover}
+  #list .it:focus-visible{outline-offset:-3px}
+  .bar .ttl{font-size:15px;min-width:0}
+}
+@media (max-width:700px) and (orientation:portrait){
+  #stage .panel{left:6px;right:6px;padding:12px 9px 6px;bottom:max(9px,env(safe-area-inset-bottom));max-height:calc(100% - 80px);overflow:auto}
+  #stage .panel h1{font-size:clamp(19px,5.9vw,26px)}
+  .panel .big{margin:8px auto 0;max-height:min(27vh,188px)}
+  .panel .list{margin-top:6px}
+  #stage #stand:not(.weg),#stage video{object-position:center}
+  body:not(.weit) #stage #stand,body:not(.weit) #stage video{height:calc(100% - min(27vh,188px) - 76px)}
+}
+@media (max-width:371px) and (orientation:portrait){
+  #list{grid-template-columns:repeat(4,minmax(44px,1fr));gap:4px}
+  #stage .panel .big{max-height:19vh;width:100%;aspect-ratio:auto;height:19vh}
+  #stage .panel .big img{object-fit:contain}
+  #stage .panel .it{height:44px}
+  body:not(.weit) #stage #stand,body:not(.weit) #stage video{height:calc(100% - 19vh - 118px)}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .bar .ttl b{font-size:16px}
+  .bar .ttl{margin-left:0;padding-left:0}
+  .bar .ttl small{font-size:13px}
+  .panel .list{margin:0}
+  #stage .panel{padding:4px 6px;bottom:max(6px,env(safe-area-inset-bottom))}
+  #stage .panel .it{height:44px}
+}
+@media (max-width:660px) and (orientation:landscape){
+  .bar .ttl b{display:none}
+  .bar #gross,.bar .register{max-width:28vw}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style></head>
 <body class="loading">
-<div id="stage">
-<video id="fw" class="on" muted playsinline preload="auto" poster="assets/poster.jpg"></video>
+<div id="stage"><img id="stand" alt="" fetchpriority="high" src="assets/v6.jpg">
+<video id="fw" class="on" muted playsinline preload="auto" poster="assets/v6.jpg"></video>
 <video id="bw" muted playsinline preload="auto"></video>
 
-<div class="panel glass" id="panel">
+<div class="panel glass" id="panel" aria-label="Tour de Cristal">
   <div class="eyebrow">Tour de Cristal</div>
   <h1>Choose<br> your <em>view</em></h1>
   <div class="big"><img id="bigimg" alt="">
@@ -256,7 +346,7 @@
 
 <header class="bar">
   <div class="ttl"><b>Choose your view</b><small id="ttlnm"></small></div>
-  <button class="register">Swisseroo</button>
+  <button type="button" id="gross"></button><button type="button" class="register">Swisseroo</button>
 </header>
 
 <div class="rotate"><div><i></i>Turn your phone<small>This tower is best seen in landscape</small></div></div>
@@ -272,7 +362,7 @@
 const Q = new URLSearchParams(location.search);
 const fw = document.getElementById('fw'), bw = document.getElementById('bw');
 // site version: 1080p on a computer (26 + 26 MB), 720p on a phone (11 + 11 MB)
-const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
+const phone = (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window) && Math.min(innerWidth, innerHeight) < 700;
 const SUF = phone ? '_m' : '';
 const D = 625 / 24, EPS = 0.5 / 24;
 const AT = f => (f + 0.5) / 24;                            // il fotogramma f del giro (fine di una clip)
@@ -289,41 +379,7 @@ const VIEWS = [
 // video caricati in memoria: i salti al fotogramma funzionano con qualunque server
 // the number (L4, like the tower) counts the forward tour; it opens as soon as that one is in, and the
 // reverse tour (for going back) loads while you look: until it is there, every move goes forward
-const got = [0, 0], len = [0, 0];
-const $pct = document.getElementById('pct');
-let shown = false;   // once the tour is on screen the number stays at 100
-const tick = () => { if (!shown && len[0]) $pct.textContent = Math.min(99, Math.floor(got[0] / len[0] * 100)); };
-async function load(el, src, k) {
-  try {
-    const res = await fetch(src);
-    len[k] = +res.headers.get('content-length') || 0;
-    let blob;
-    if (!len[k] || !res.body) blob = await res.blob();
-    else {
-      const rd = res.body.getReader(), parts = [];
-      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got[k] += value.length; tick(); }
-      blob = new Blob(parts, { type: 'video/mp4' });
-    }
-    el.__q = src; el.src = URL.createObjectURL(blob);
-  } catch (e) { el.src = src; }   // the download broke: let the browser stream it instead
-  // 12/11: wait until the video can really show itself (iPhone never said so here: the 99% that stayed)
-  await (window.OmnyaLoad ? OmnyaLoad.ready(el) : new Promise(r => { if (el.readyState >= 2) r(); else el.addEventListener('loadeddata', r, { once: true }); }));
-}
-function reveal() {
-  shown = true; $pct.textContent = 100;
-  window.OmnyaLoad && OmnyaLoad.done();
-  setTimeout(() => {
-    document.getElementById('loader').classList.add('out'); document.getElementById('veil').style.opacity = 0;
-    document.body.classList.add('reveal'); document.body.classList.remove('loading');
-    setTimeout(() => { document.body.classList.remove('reveal'); document.getElementById('loader').remove(); document.getElementById('veil').remove(); }, 1000);
-  }, 350);
-}
-window.OmnyaLoad && OmnyaLoad.watch();   // no progress for 25 s = a card that says to reload
 let bwReady = false;
-load(fw, `assets/giro${SUF}.mp4`, 0).then(() => { reveal(); return load(bw, `assets/giro_rev${SUF}.mp4`, 1); }).then(() => { bwReady = true; });
-fw.addEventListener('loadeddata', () => { fw.currentTime = 0; }, { once: true });
-
-// pannello: in grande la vista dove vai, sotto le altre cinque nell'ordine del giro
 const LOOP = [6, 0, 1, 2, 3, 4, 5];                         // torre, Sky pool, Lounge, City, Side, Crown, Top
 const list = document.getElementById('list'), bigimg = document.getElementById('bigimg');
 const bignm = document.getElementById('bignm'), count = document.getElementById('count'), ttlnm = document.getElementById('ttlnm');
@@ -332,7 +388,7 @@ const cards = VIEWS.map((w, i) => {
   b.innerHTML = `<span class="th"><img src="assets/v${w.img}.jpg" alt=""></span><span class="nm">${w.name}</span>`;
   b.onclick = () => go(i); return b;
 });
-VIEWS.forEach(w => { new Image().src = `assets/b${w.img}.jpg`; });
+
 list.replaceChildren(...LOOP.map(k => cards[k]));                // tutte e sette nell'ordine del giro
 function show(i) {
   bigimg.src = `assets/b${VIEWS[i].img}.jpg`; bignm.textContent = VIEWS[i].name;
@@ -340,7 +396,7 @@ function show(i) {
   ttlnm.textContent = `${VIEWS[i].name} · ${LOOP.indexOf(i) + 1}/7`;
   cards.forEach((c, k) => c.classList.toggle('on', k === i));
 }
-show(6);
+
 document.getElementById('prev').onclick = () => next(-1);
 document.getElementById('nextv').onclick = () => next(1);
 
@@ -360,29 +416,273 @@ let t = 0, here = 6, busy = false, timer = 0;               // t: dove sta il dr
 const click = new Audio();
 const mod = x => ((x % D) + D) % D;
 
-function go(i) {
-  if (busy || i === here || document.body.classList.contains('loading')) return;
-  if (Q.get('sound') === '1') { click.currentTime = 0; click.play().catch(() => {}); }
-  show(i);                                                  // l'anteprima grande passa subito alla vista scelta
-  const tt = VIEWS[i].t;
-  const fwd = mod(tt - t), back = mod(t - tt);
-  let dir = (VIEWS[i].fog ? (t > D / 2 ? 1 : -1) : (fwd <= back ? 1 : -1));   // la nebbia: dal lato più vicino
-  if (!bwReady) dir = 1;
-  const dist = dir > 0 ? (VIEWS[i].fog ? D - t : fwd) : (VIEWS[i].fog ? t : back);
-  busy = true; curDir = dir; document.body.classList.add('flying');
-  fly(dir, dist, () => {
-    here = i; busy = false; document.body.classList.remove('flying');
-    if (queued) { const q = queued; queued = 0; next(q); }
+// Freie Wahl bereits mit den vorhandenen Ansichten. Filme sind eine Ergänzung.
+const ruhe = matchMedia('(prefers-reduced-motion: reduce)');
+const stand = document.getElementById('stand'), gross = document.getElementById('gross');
+const erneut = document.createElement('button');
+erneut.id = 'erneut';
+erneut.type = 'button';
+erneut.hidden = true;
+erneut.textContent = ({
+  de:'Bild fehlt. Erneut laden', fr:'Vue indisponible. Réessayer',
+  it:'Immagine non disponibile. Riprova', en:'Image unavailable. Retry'
+})[window.SWI.l];
+document.body.appendChild(erneut);
+const text = ({
+  de: ['Ansicht vergrössern','Zurück zur Auswahl','Anfragen','Skypool','Lounge','Stadtblick','Seitenansicht','Turmkrone','Draufsicht','Turmansicht'],
+  fr: ['Agrandir la vue','Retour aux vues','Nous contacter','Piscine panoramique','Salon','Vue sur la ville','Vue de côté','Sommet de la tour','Vue du dessus','Vue sur la tour'],
+  it: ['Ingrandisci','Torna alle viste','Ci contatti','Piscina panoramica','Salone','Vista sulla città','Vista laterale','Sommità','Vista dall’alto','Vista della torre'],
+  en: ['Enlarge view','Back to views','Enquire','Sky pool','Lounge','City view','Side view','Crown','Top view','Tower view']
+})[window.SWI.l];
+let letzteWahl = 6, bildNr = 0, bewachen = 0, startet = false, bisher = 0;
+let lastWheel = 0, used = false, acc = 0;
+const titel = i => text[i + 3];
+const adresse = i => '#blick-' + (LOOP.indexOf(i) + 1);
+const vonAdresse = h => /^#blick-[1-7]$/.test(h) ? LOOP[Number(h.slice(-1)) - 1] : 6;
+const zielbild = i => i === 6 ? 'assets/poster.jpg' : 'assets/stand' + i + '.webp';
+let flugziel = null;
+function merken(i) {
+  if (parent !== window) parent.postMessage({ cristal: adresse(i) }, location.origin);
+  else if (location.hash !== adresse(i)) history.pushState(null,'',adresse(i));
+}
+function waehlen(i) {
+  letzteWahl = i;
+  erneut.hidden = true;
+  bigimg.onerror = () => {
+    bigimg.onerror = null;
+    const klein = cards[i].querySelector('img');
+    if (klein.naturalWidth) bigimg.src = klein.src;
+    else bigimg.classList.add('ohne-bild');
+  };
+  bigimg.classList.remove('ohne-bild');
+  show(i);
+  bigimg.alt = titel(i) + ' · Tour de Cristal';
+  bignm.textContent = titel(i);
+  ttlnm.textContent = titel(i) + ' · ' + (LOOP.indexOf(i) + 1) + '/7';
+  cards.forEach((b,k) => b.setAttribute('aria-pressed', String(i === k)));
+}
+function zeigeBild(i, ausFilm) {
+  const nr = ++bildNr;
+  const bild = flugziel?.getAttribute('src') === zielbild(i) ? flugziel : new Image();
+  flugziel = null;
+  const klein = cards[i].querySelector('img');
+  stand.alt = titel(i) + ' · Tour de Cristal';
+  if (!ausFilm) {
+    const vorab = bigimg.complete && bigimg.naturalWidth ? bigimg : klein;
+    stand.classList.toggle('ohne-bild', !vorab.naturalWidth);
+    if (vorab.naturalWidth) stand.src = vorab.src;
+    stand.classList.remove('weg');
+  }
+  const anzeigen = () => {
+    if (nr !== bildNr || letzteWahl !== i) return;
+    stand.src = bild.src;
+    stand.classList.remove('weg','ohne-bild');
+    if (!bigimg.naturalWidth || bigimg.src === klein.src) {
+      bigimg.onerror = null;
+      bigimg.src = bild.src;
+      bigimg.classList.remove('ohne-bild');
+    }
+    if (!klein.naturalWidth) klein.src = bild.src;
+  };
+  bild.onload = anzeigen;
+  bild.onerror = () => {
+    if (nr !== bildNr || letzteWahl !== i) return;
+    bild.onerror = () => {
+      if (nr !== bildNr || letzteWahl !== i) return;
+      erneut.hidden = false;
+    };
+    bild.src = 'assets/b' + i + '.jpg';
+  };
+  bild.fetchPriority = 'high';
+  if (!bild.hasAttribute('src')) bild.src = zielbild(i);
+  else if (bild.complete) {
+    if (bild.naturalWidth) anzeigen();
+    else bild.onerror();
+  }
+}
+function anhalten(i, ausFilm = false) {
+  ++flight;
+  clearInterval(timer); clearTimeout(bewachen);
+  fw.pause(); bw.pause();
+  busy = false;
+  here = i; t = VIEWS[i].t;
+  document.body.classList.remove('flying');
+  zeigeBild(i, ausFilm);
+}
+function startFilm(el, id) {
+  if (id !== flight || !busy) return;
+  const zeigen = () => {
+    if (id !== flight || !busy) return;
+    stand.classList.add('weg');
+    bisher = performance.now();
+  };
+  el.play().then(zeigen, () => { if (id === flight) anhalten(letzteWahl); });
+}
+function go(i, speichern = true, sofort = false) {
+  if (!Number.isInteger(i) || !VIEWS[i]) return;
+  if (i === letzteWahl && !sofort) {
+    if (erneut.hidden) return;
+    sofort = true;
+  }
+  const warBeschaeftigt = busy;
+  ++bildNr;
+  waehlen(i);
+  if (speichern) merken(i);
+  const tt = VIEWS[i].t, fwd = mod(tt - t), back = mod(t - tt);
+  const dir = fwd <= back ? 1 : -1, dist = Math.min(fwd,back);
+  const el = dir > 0 ? fw : bw;
+  if (sofort || warBeschaeftigt || ruhe.matches || document.body.classList.contains('weit') ||
+      el.readyState < 2 || el.error || (dir < 0 && !bwReady) || dist < EPS) {
+    anhalten(i);
+    return;
+  }
+  busy = true;
+  // Das scharfe Ziel schon während der Fahrt holen, bei einem Wechsel nur das letzte einsetzen.
+  flugziel = new Image();
+  flugziel.src = zielbild(i);
+  document.body.classList.add('flying');
+  bisher = performance.now();
+  let punkt = el.currentTime;
+  const pruefen = () => {
+    if (!busy || i !== letzteWahl) return;
+    if (el.error || performance.now() - bisher > 1900) { anhalten(i); return; }
+    if (Math.abs(el.currentTime-punkt) > .005) { punkt = el.currentTime; bisher = performance.now(); }
+    bewachen = setTimeout(pruefen, 270);
+  };
+  bewachen = setTimeout(pruefen, 270);
+  fly(dir,dist,() => anhalten(i,true));
+}
+function next(d) {
+  go(LOOP[(LOOP.indexOf(letzteWahl) + d + LOOP.length) % LOOP.length]);
+}
+async function filme() {
+  if (startet || ruhe.matches || navigator.connection?.saveData) return;
+  startet = true;
+  const laden = async (el, name) => {
+    const src = 'assets/' + name + SUF + '.mp4';
+    try {
+      const r = await fetch(src, { priority:'low' });
+      if (!r.ok) return false;
+      const blob = new Blob([await r.arrayBuffer()], { type:'video/mp4' });
+      el.addEventListener('error', () => {
+        if (el.src.startsWith('blob:') && !ruhe.matches) el.src = src;
+      }, { once:true });
+      el.src = URL.createObjectURL(blob);
+      if (window.OmnyaLoad) await OmnyaLoad.ready(el);
+      // Beim Direkteinstieg schon vor dem ersten Klick zum aktuellen Standbild spulen.
+      if (!busy && !ruhe.matches && t && el.readyState >= 2) el.currentTime = el === fw ? t : mod(D - t);
+      return true;
+    } catch { if (!ruhe.matches) el.src = src; return false; }
+  };
+  if (await laden(fw,'giro') && !ruhe.matches) bwReady = await laden(bw,'giro_rev');
+}
+function startCristal() {
+  const nummer = vonAdresse(location.hash);
+  erneut.onclick = () => {
+    const weit = document.body.classList.contains('weit');
+    (weit ? gross : cards[letzteWahl]).focus({preventScroll:true});
+    go(letzteWahl,false,true);
+  };
+  const [vor, nach] = ({
+    de: ['Vorige Ansicht','Nächste Ansicht'],
+    fr: ['Vue précédente','Vue suivante'],
+    it: ['Vista precedente','Vista successiva'],
+    en: ['Previous view','Next view']
+  })[window.SWI.l];
+  for (const [id, name, richtung] of [['prev',vor,-1],['nextv',nach,1]]) {
+    const taste = document.getElementById(id);
+    taste.setAttribute('aria-label', name);
+    const pfeil = taste.cloneNode(true);
+    pfeil.id = 'g-' + id;
+    pfeil.classList.add('weit-pfeil');
+    pfeil.onclick = () => next(richtung);
+    document.body.appendChild(pfeil);
+  }
+  const pfad = window.SWI.l === 'de' ? '/' : '/' + window.SWI.l + '/';
+  addEventListener('click', e => {
+    if (!e.target.closest?.('.register')) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    if (parent !== window) parent.postMessage({swi:'kontakt'}, location.origin);
+    else location.href = pfad + '?projekt=tour-de-cristal#kontakt';
+  }, true);
+  cards.forEach((b,i) => {
+    b.setAttribute('aria-label', titel(i) + ' · ' + (LOOP.indexOf(i)+1) + '/7');
+    const mini = b.querySelector('img');
+    const anzeige = () => b.classList.toggle('ohne-vorschau', !mini.naturalWidth);
+    mini.addEventListener('load', anzeige);
+    mini.addEventListener('error', anzeige);
+    if (mini.complete) anzeige();
+    b.querySelector('.nm').textContent = titel(i);
+    b.querySelector('.nm').dataset.position = (LOOP.indexOf(i)+1) + '/7';
+    b.title = titel(i);
+  });
+  document.querySelector('.register').textContent = text[2];
+  document.querySelector('.cap').setAttribute('role','status');
+  gross.textContent = text[0]; gross.setAttribute('aria-pressed','false');
+  const grossbild = offen => {
+    if (busy) anhalten(letzteWahl);
+    document.body.classList.remove('clean');
+    document.body.classList.toggle('weit', offen);
+    gross.setAttribute('aria-pressed', String(offen));
+    gross.textContent = text[offen ? 1 : 0];
+    document.querySelector('.panel').inert = offen;
+    gross.focus({preventScroll:true});
+  };
+  gross.addEventListener('click', () => {
+    const auf = !document.body.classList.contains('weit');
+    grossbild(auf);
+    if (auf && document.fullscreenEnabled && !document.fullscreenElement)
+      document.documentElement.requestFullscreen().catch(()=>{});
+    if (!auf && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && document.body.classList.contains('weit')) grossbild(false);
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'h' && !e.altKey && !e.metaKey && !e.ctrlKey && !e.repeat) {
+      if (document.fullscreenElement) gross.click();
+      else grossbild(!document.body.classList.contains('weit') && !document.body.classList.contains('clean'));
+    }
+    if (e.key === 'Escape' && document.body.classList.contains('clean')) grossbild(false);
+    if (e.key === 'Escape' && document.body.classList.contains('weit')) {
+      grossbild(false);
+      if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    }
+  });
+  addEventListener('message',e=>{
+    const h = e.data?.blickZurueck;
+    if (e.source === parent && e.origin === location.origin && /^#blick-[1-7]$/.test(h))
+      go(vonAdresse(h),false,true);
+  });
+  if (window === parent) addEventListener('popstate',()=>go(vonAdresse(location.hash),false,true));
+  waehlen(nummer);
+  if (nummer !== 6) stand.src = cards[nummer].querySelector('img').src;
+  const startbilder = cards.map(b=>b.querySelector('img'));
+  let bereit = 0;
+  const los = () => {
+    if (!document.body.classList.contains('loading')) return;
+    go(letzteWahl,false,true);
+    window.OmnyaLoad?.done();
+    document.body.classList.remove('loading');
+    document.getElementById('loader')?.remove();
+    document.getElementById('veil')?.remove();
+    setTimeout(filme, 600);
+  };
+  const fertig = () => {
+    if (++bereit === startbilder.length) los();
+    else document.getElementById('pct')?.replaceChildren(String(Math.round(bereit * 100 / startbilder.length)));
+  };
+  startbilder.forEach(img => {
+    if (img.complete) fertig();
+    else img.onload = img.onerror = fertig;
+  });
+  setTimeout(los, 4500);
+  ruhe.addEventListener?.('change', () => {
+    if (ruhe.matches) anhalten(letzteWahl); else filme();
   });
 }
 
-// scroll e swipe: ogni gesto porta alla vista dopo (giù = avanti nel giro, su = indietro)
-let curDir = 1, queued = 0, lastWheel = 0, used = false, acc = 0;
-function next(d) {
-  if (busy) { if (d === curDir) queued = d; return; }       // un gesto in più durante il volo = prosegue alla vista dopo
-  const k = LOOP.indexOf(here);
-  go(LOOP[(k + d + LOOP.length) % LOOP.length]);
-}
 addEventListener('wheel', e => {
   e.preventDefault();
   const now = performance.now();
@@ -401,15 +701,16 @@ addEventListener('touchend', e => {
 
 // vola per `dist` secondi nella direzione `dir` (1 avanti, -1 indietro) e si ferma preciso
 let flight = 0;
+startCristal();
 function fly(dir, dist, done) {
   const id = ++flight;                                      // ogni volo ha il suo numero: i giri vecchi si fermano da soli
   const el = dir > 0 ? fw : bw, other = dir > 0 ? bw : fw;
   const start = dir > 0 ? mod(t) : mod(D - t);
   let left = dist, last = start;
   const rate = dist > 6 ? Math.min(3, dist / 5) : 1;
-  const begin = () => {
+  const begin = () => { if (!busy || id !== flight) return;
     el.classList.add('on'); other.classList.remove('on');
-    el.playbackRate = rate; el.play();
+    el.playbackRate = rate; startFilm(el,id);
     clearInterval(timer); timer = setInterval(step, 8);
     if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(function f() { if (busy && id === flight) { step(); el.requestVideoFrameCallback(f); } });
   };
@@ -420,7 +721,7 @@ function fly(dir, dist, done) {
     left -= Math.max(0, now - last); last = now;
     const atEnd = el.ended || now >= D - EPS;
     if (atEnd && left > 0.04) {                            // passa dalla nebbia: si continua da capo
-      el.currentTime = 0; last = 0; el.play(); return;
+      el.currentTime = 0; last = 0; startFilm(el,id); return;
     }
     if (left <= 0.02 || atEnd) {
       el.pause(); clearInterval(timer);
@@ -441,16 +742,18 @@ function fly(dir, dist, done) {
 if (Q.get('clean') === '1') document.body.classList.add('clean');
 if (Q.get('hover') !== null) cards[+Q.get('hover')]?.classList.add('hover');
 addEventListener('keydown', e => {
-  if (e.key >= '1' && e.key <= '7') go(+e.key - 1);
-  if (e.key === 'h') document.body.classList.toggle('clean');
+  if (e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key >= '1' && e.key <= '7') go(LOOP[+e.key - 1]);
+  
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next(1);
   if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next(-1);
+  if (/^(?:[1-7]|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.key) && cards.includes(document.activeElement)) { e.preventDefault(); cards[letzteWahl].focus(); }
 });
 window.__go = go; window.__state = () => ({ t: +t.toFixed(3), here: VIEWS[here].name, busy, fw: +fw.currentTime.toFixed(3), bw: +bw.currentTime.toFixed(3), on: fw.classList.contains('on') ? 'fw' : 'bw' });
 </script>
 
 <!-- 12/11 (Nico, board A): the Omnya Lab logo in the middle, so a recording cannot crop it off -->
 
-<script defer src="../_s/voll.js"></script>
+
 </body>
 </html>

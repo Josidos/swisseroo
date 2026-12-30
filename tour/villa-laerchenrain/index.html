@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="lock">
+<html lang="en">
 <head><script src="../_s/s.js" data-id="villa-laerchenrain" data-rel=""></script><meta charset="utf-8"><title>Villa Lärchenrain · Swisseroo</title><meta name="robots" content="noindex"><link rel="icon" href="s-icon.svg">
 <script>/* 10/12 Nico: senza la «/» finale i file del 3D si cercano nella cartella sbagliata e compare «The 3D didn't load» (link vecchi mandati dal bot): si aggiunge la barra */if(!/\/$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
 <meta charset="utf-8">
@@ -18,7 +18,7 @@
 
 <!-- Web version (8/11): the same 960 frames as AVIF, 1280 px on computers, a vertical cut at 540 px on phones (one frame in two),
      the first frame shown at once, then the milestones, then ever denser passes. -->
-<link rel="preload" as="image" href="d/0000.avif" fetchpriority="high">
+
 
 
 <!-- the fonts no longer hold up the first frame: the drawing shows at once, the words follow (9/11) -->
@@ -154,25 +154,137 @@
   .ss-contact button{position:absolute;inset:6px 9px auto auto;cursor:pointer;border:0;background:transparent;color:inherit;font-size:21px}
   .ss-contact b{display:block;font:32px/1.6 Georgia,serif}
   @media(max-width:560px){header .partido{font-size:9px;letter-spacing:.02em;max-width:47vw}header .marca{font-size:11px;letter-spacing:.08em}}
+</style><style>/* Die Kamera bleibt vollständig sichtbar, auch wenn das Fenster schmaler als das Bild ist. */
+html:root{--mono:ui-monospace,"Consolas",monospace;--text:"Segoe UI",Arial,sans-serif}
+#stage #rail{-webkit-backdrop-filter:none;backdrop-filter:none}
+#stage #c{will-change:transform;transform:translateZ(0)}
+#stage #caps{position:absolute;inset:0;pointer-events:none}
+.rail,.bar,.shade,.meter{will-change:transform}
+#stage{position:fixed;inset:0;height:100%;background:#111410}
+#stage [hidden]{display:none!important}
+#outro[hidden],body.weit #outro{display:none!important}
+#stage #c,#stage .poster{inset:0;width:100%;height:100%;object-fit:contain}
+#stage .poster img{object-fit:contain}
+#stage .shade{background:linear-gradient(180deg,rgba(8,10,9,.73),transparent 19%,transparent 56%,rgba(7,9,8,.95))}
+header.bar{display:flex;padding:10px clamp(12px,3vw,46px);gap:8px}
+header .brand b,header .brand span{font-size:clamp(16px,1.5vw,23px)}
+header .brand span{color:#ffdc90}
+#werk{pointer-events:auto;display:flex;gap:7px}
+body.eingebettet:not(.weit) #werk #kontaktVilla{display:none}
+#stage #c.lupe{cursor:grab;touch-action:none}
+#stage #c.lupe:active{cursor:grabbing}
+#werk #lupe{padding:0;width:44px;font:500 22px/1 var(--text)}
+#meterTxt{white-space:nowrap}
+#werk button,#ladeinfo button,#rail button{cursor:pointer;min-height:44px;min-width:44px;color:#fff;border:1px solid #97968a;background:#161914;font:600 14px/1.15 var(--text);touch-action:manipulation}
+#werk button,#ladeinfo button{border-radius:30px;padding:0 16px}
+#werk #kontaktVilla{background:#f5d58c;color:#1d1d19;border-color:transparent}
+#werk button:hover,#werk #kontaktVilla:hover,#ladeinfo button:hover{background:white;color:#171914}
+#werk button:focus-visible,#rail button:focus-visible,#ladeinfo button:focus-visible{outline:3px solid #fff!important;outline-offset:-5px!important;box-shadow:inset 0 0 0 6px #342411}
+#stage .rail{top:50%;right:clamp(12px,2vw,36px);display:grid;grid-template-columns:44px;gap:0;padding:4px;border:1px solid #746f60;border-radius:32px;background:#191a16ed;transform:translateY(-50%);z-index:4}
+#rail button,#rail button.on{display:block;width:44px;height:44px;transform:none;border:0;border-radius:50%;background:transparent;color:#f5f3ef;font:500 14px/1 var(--mono);font-variant-numeric:tabular-nums;transition:none}
+#rail button:hover{background:#393c32}
+#rail button.on{color:#171a13;background:#f5d58c;font-weight:bold}
+#stage .cap{opacity:1;transform:none;filter:none;bottom:80px;width:min(61%,620px);left:4%;max-width:none;transition:none}
+#stage .cap h2{font-size:clamp(34px,4vw,66px);line-height:1.06;letter-spacing:-.02em;text-transform:none;color:#fff4d8;text-shadow:0 2px 9px #13130c}
+#stage .cap p{font-size:clamp(16px,1.18vw,20px);line-height:1.35;margin-top:10px;max-width:475px;color:white;text-shadow:0 2px 5px black}
+#stage .meter{left:4%;bottom:32px;display:flex;color:#f5d58c;letter-spacing:.07em;font-size:13px}
+#stage .meter svg{flex:none}
+#ladeinfo{position:absolute;z-index:6;top:30%;left:50%;transform:translateX(-50%);width:max-content;max-width:85%;color:white;font:500 15px/1.3 var(--text)}
+#ladeinfo:not(:empty){border-radius:22px;background:#171914e8;padding:10px 16px}
+#outro{inset:30% auto auto 50%;transform:translateX(-50%);padding:14px 24px;background:#111410ed;border-radius:16px}
+#outro .logo img{width:42px;height:42px}
+#outro .logo b{font:600 22px/1 var(--text)}
+body.weit .brand,body.weit #caps,body.weit .meter,body.weit .shade{visibility:hidden}
+body.weit #werk{margin-left:auto}
+@media (max-height:754px),(max-width:850px){
+  #stage .rail{grid-template-columns:repeat(14,44px);top:auto;left:50%;right:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%)}
+  #stage .cap{bottom:88px;left:4%;width:64%}
+  #stage .meter{left:auto;right:4%;bottom:88px;font-size:11px}
+  #stage .cap h2{font-size:clamp(27px,3.4vw,43px)}
+  #stage .cap p{max-width:480px}
+}
+@media(max-width:674px){
+  #stage .rail{grid-template-columns:repeat(7,44px);bottom:max(6px,env(safe-area-inset-bottom));padding:2px;border-radius:25px}
+  header .brand b,header .brand i{display:none}
+  header.bar{padding:6px 10px}
+  #werk button{padding:0 12px;font-size:13px}
+  #stage .cap{left:5%;bottom:147px;width:90%}
+  #stage .meter{left:5%;right:auto;bottom:114px}
+  #stage .cap h2{font-size:clamp(26px,7vw,40px)}
+  #stage .cap p{font-size:15px;line-height:1.3;margin-top:5px}
+}
+@media (orientation:portrait){
+  #stage #c,#stage .poster{top:56px;height:calc(100% - 305px)}
+  #stage .shade{background:none}
+  body.weit #stage #c{top:56px;height:calc(100% - 168px)}
+  #stage .cap{left:5%;bottom:144px;width:90%}
+  #stage .meter{left:5%;right:auto;bottom:112px}
+  #stage .cap h2{font-size:clamp(25px,6vw,38px)}
+  #stage .cap p{font-size:clamp(14px,3.85vw,18px);max-width:100%}
+}
+@media (orientation:portrait) and (min-width:675px){
+  #stage .rail{grid-template-columns:repeat(14,44px);top:auto;left:50%;right:auto;bottom:10px;transform:translateX(-50%)}
+}
+@media (max-width:460px){
+  header.bar{padding:6px 8px}
+  header .brand span{font-size:14px;letter-spacing:0}
+  #werk{gap:4px}
+  #werk button{padding:0 10px;font-size:12px}
+}
+@media (max-width:399px){
+  #werk #kontaktVilla{display:none}
+  body.weit #werk #kontaktVilla{display:block}
+}
+@media (max-height:480px) and (orientation:landscape){
+  header.bar{padding:5px 12px}
+  #stage .cap{bottom:72px;left:3%;width:65%}
+  #stage .cap h2{font-size:24px;line-height:1.1}
+  #stage .cap p{margin-top:4px;font-size:14px;max-width:none}
+  #stage .meter{bottom:72px;right:3%;font-size:11px;max-width:31%;letter-spacing:0;gap:6px}
+  #stage .rail{bottom:max(4px,env(safe-area-inset-bottom))}
+  #stage .shade{background:linear-gradient(180deg,#111511cf,transparent 25%,transparent 40%,#070806f7 82%)}
+  #outro{top:24%}
+}
+@media (max-height:480px) and (max-width:674px) and (orientation:landscape){
+  #stage .rail{right:4px;left:auto;transform:none;bottom:4px}
+  #stage .cap{width:calc(100% - 340px);bottom:38px}
+  #stage .meter{bottom:8px;left:3%;max-width:calc(100% - 342px)}
+  #stage .cap h2{font-size:20px}
+  #stage .cap p{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage *,#werk *,#outro{transition:none!important;animation:none!important}
+}
+@media(max-width:674px){
+  body.weit .brand{display:none}
+  body:not(.eingebettet) .brand{display:none}
+  body:not(.eingebettet) #werk{margin-left:auto}
+  body:not(.eingebettet) #werk #kontaktVilla{display:block}
+}
+@media(max-height:480px) and (min-width:675px) and (orientation:landscape){
+  #stage .cap{width:58%}
+  #stage .meter{max-width:35%}
+}
+@media(max-width:375px){
+  #werk button{font-size:12px;padding:0 8px}
+  header .brand span{font-size:13px}
+}
 </style></head>
 <body>
 
 <header class="bar">
   <div class="brand"><b>Swisseroo</b><i></i><span>Villa Lärchenrain</span></div>
-</header>
+<div id="werk"><button type="button" id="kontaktVilla"></button><button type="button" id="lupe" aria-pressed="false">+</button><button type="button" id="weit"></button></div></header>
 
 <section id="build">
-  <div class="stage loading" id="stage">
-    <picture class="poster" id="poster"><img src="d/0000.avif" alt="The drawing of a wooden house on its lot in the woods" fetchpriority="high"></picture>
-    <canvas id="c"></canvas>
-    <div class="shade"></div>
-    <div id="caps"></div>
-    <div class="rail" id="rail"></div>
+  <div class="stage" id="stage">
+    <picture class="poster" id="poster" hidden><img alt="The drawing of a wooden house on its lot in the woods" fetchpriority="high"></picture>
+    <canvas id="c" role="img"></canvas>
+    <div id="ladeinfo" role="status"></div><div class="shade"></div>
+    <div id="caps" aria-live="polite" aria-atomic="true"></div>
+    <div class="rail" id="rail" role="group"></div>
     <div class="meter"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" stroke="rgba(255,255,255,.25)"/><circle id="ring" cx="11" cy="11" r="9" stroke="#e9c46a" stroke-dasharray="56.5" stroke-dashoffset="56.5" stroke-linecap="round"/></svg><span id="meterTxt">Blueprint</span></div>
-    <div class="rotate"><div><i></i>Turn your phone<small>This house is best seen in landscape</small></div></div>
-    <div class="veil" id="veil"></div>
-    <div class="loader" id="loader" role="status" aria-live="polite"><p>Watch it rise · loading</p><b><span id="pct">0</span><small>%</small></b></div>
-  </div>
+    </div>
 </section>
 
 <div class="outro" id="outro">
@@ -183,153 +295,371 @@
 </div>
 
 <script>
-const META = { frames: 960, bounds: [0, 72, 168, 240, 312, 384, 456, 552, 624, 720, 840, 959] };
-const PHASES = [
-  { tag: 'The plan',    deg: 'Blueprint',    a: 'From blueprint', b: 'to front door',  p: 'Every home starts on paper, drawn for your land, your family, your light.' },
-  { tag: 'Site',        deg: '0°',           a: 'Staked on',      b: 'your lot',       p: 'We mark the footprint before a single shovel moves.' },
-  { tag: 'Foundation',  deg: '67°',          a: 'Rock-solid',     b: 'foundation',     p: 'Poured concrete, cured and checked.' },
-  { tag: 'Framing',     deg: '112°',         a: 'The walls',      b: 'go up',          p: 'Floor deck down, first-floor walls standing.' },
-  { tag: 'Framing',     deg: '157°',         a: 'Fully',          b: 'framed',         p: 'Second floor, rafters and dormers in place.' },
-  { tag: 'Sheathing',   deg: '202°',         a: 'Closed in,',     b: 'sheathed tight', p: 'Every wall and roof wrapped in structural panels.' },
-  { tag: 'Dried in',    deg: '247°',         a: 'Dried in.',      b: 'Weather-tight',  p: 'House wrap on, windows set, roof shingled.' },
-  { tag: 'Masonry',     deg: '292°',         a: 'Brick',          b: 'by brick',       p: 'A real masonry chimney, laid by hand.' },
-  { tag: 'Exterior',    deg: '315°',         a: 'Exterior',       b: 'complete',       p: 'Siding, trim and shutters. Now it looks like home.' },
-  { tag: 'Landscape',   deg: '360°',         a: 'The final',      b: 'touches',        p: 'Lawn, gravel drive and gardens.' },
-  { tag: 'Step inside', deg: 'Front door',   a: 'Welcome',        b: 'home',           p: 'Open the door and walk in.' },
-  { tag: 'Inside',      deg: 'Living room',  a: 'Made',           b: 'to live in',     p: 'Oak, stone and morning light in every room.' },
-];
-let target = 0, cur = 0, dirty = true;
-const PX_PER_FRAME = 9;                       // lunghezza dello scroll del cantiere
-const N = META.frames, last = N - 1;
-const build = document.getElementById('build');
-const OUTRO = 1.4;                            // viewport di coda: sfocato + logo
-const setH = () => { build.style.height = (N * PX_PER_FRAME + innerHeight * (1 + OUTRO)) + 'px'; };
-setH(); addEventListener('resize', setH);
-
-/* ---- didascalie e puntini ---- */
-const capsEl = document.getElementById('caps'), rail = document.getElementById('rail');
-const caps = PHASES.map((ph, i) => {
-  const d = document.createElement('div'); d.className = 'cap';
-  d.innerHTML = `                 <h2>${ph.a}<em>${ph.b}</em></h2><p>${ph.p}</p>`;
-  capsEl.appendChild(d);
-  const dot = document.createElement('button'); dot.title = ph.tag;
-  dot.onclick = () => scrollToFrame(META.bounds[i], 1100); rail.appendChild(dot);
-  return d;
-});
-const dots = [...rail.children];
-
-/* ---- frame: carica prima le tappe, poi a griglie sempre più fitte ---- */
-const imgs = new Array(N), ok = new Uint8Array(N);
-// phones (held sideways, like the tower) get the same frames as computers, one in two; computers every frame
-const MOB = /iPhone|Android.+Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
-const pad = n => String(n).padStart(4, '0');
-const src = i => `d/${pad(i)}.avif`;
-const order = [], seen = new Set();
-const push = i => { if (MOB) i -= i % 2; if (i >= 0 && i < N && !seen.has(i)) { seen.add(i); order.push(i); } };
-META.bounds.forEach(push);
-for (const step of [24, 12, 6, 3, 2, 1]) for (let i = 0; i < N; i += step) push(i);
-let loaded = 0, qi = 0;
-// the number counts until the house can already rise smoothly (every third frame here), the rest arrives while you scroll
-const READY = (() => { const st = new Set(); const p = i => { if (MOB) i -= i % 2; if (i >= 0 && i < N) st.add(i); }; META.bounds.forEach(p); for (const step of (MOB ? [24, 12, 6] : [24, 12, 6, 3])) for (let i = 0; i < N; i += step) p(i); return st.size; })();
-let shown = 0, done = false;
-const pctEl = document.getElementById('pct');
-function tick() {
-  if (done) return;
-  const want = Math.min(100, Math.floor(loaded / READY * 100));
-  if (want > shown) { shown = want; pctEl.textContent = shown; }
-  if (loaded >= READY) {
-    done = true; pctEl.textContent = 100;
-    window.OmnyaLoad && OmnyaLoad.done();
-    setTimeout(() => {
-      document.getElementById('loader').classList.add('out'); document.getElementById('veil').style.opacity = 0;
-      document.getElementById('stage').classList.remove('loading'); document.documentElement.classList.remove('lock');
-      setTimeout(() => { document.getElementById('loader').remove(); document.getElementById('veil').remove(); }, 1000);
-    }, 350);
-  }
-}
-scrollTo(0, 0);
-window.OmnyaLoad && OmnyaLoad.watch();   // 12/11: no progress for 25 s = a card that says to reload
-function next() {
-  if (qi >= order.length) return;
-  const i = order[qi++], im = new Image(); im.decoding = 'async';
-  im.onload = () => { imgs[i] = im; ok[i] = 1; if (MOB && i + 1 < N) { imgs[i + 1] = im; ok[i + 1] = 1; } loaded++; tick(); dirty = true; next(); };
-  im.onerror = () => { loaded++; tick(); next(); }; im.src = src(i);
-}
-for (let k = 0; k < 6; k++) next();
-
-/* ---- canvas ---- */
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-function size() { const r = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * r; cv.height = innerHeight * r; dirty = true; }
-addEventListener('resize', size); size();
-function nearest(i) { if (ok[i]) return i; for (let d = 1; d < N; d++) { if (ok[i - d]) return i - d; if (ok[i + d]) return i + d; } return -1; }
-function draw(f) {
-  const i = nearest(Math.round(f)); if (i < 0) return;
-  const im = imgs[i], W = cv.width, H = cv.height;
-  const zoom = 1.0 + 0.035 * (f / last);                       // leggerissimo zoom lungo tutto il cantiere
-  const s = Math.max(W / im.width, H / im.height) * zoom, w = im.width * s, h = im.height * s;
-  ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-}
-
-/* ---- scroll → frame, con morbidezza ---- */
-function progress() { const r = build.getBoundingClientRect(); const span = N * PX_PER_FRAME; return Math.min(1, Math.max(0, -r.top / span)); }
-function outroK() { const r = build.getBoundingClientRect(); const k = (-r.top - N * PX_PER_FRAME) / (innerHeight * OUTRO * 0.8); return Math.min(1, Math.max(0, k)); }
-let outCur = 0;
-addEventListener('scroll', () => { target = progress() * last; }, { passive: true });
-const ring = document.getElementById('ring'), meterTxt = document.getElementById('meterTxt');
-function phaseState(f) {
-  // ogni scritta vive attorno alla sua tappa: entra prima, resta piena sulla tappa, esce dopo
-  caps.forEach((el, i) => {
-    const b = META.bounds[i], prev = i ? META.bounds[i - 1] : -60, nextB = i < 9 ? META.bounds[i + 1] : N + 60;
-    const inStart = b - (b - prev) * 0.42, inEnd = b - (b - prev) * 0.12, outStart = b + (nextB - b) * 0.18, outEnd = b + (nextB - b) * 0.45;
-    let o = 0;
-    if (f >= inStart && f < inEnd) o = (f - inStart) / (inEnd - inStart);
-    else if (f >= inEnd && f <= outStart) o = 1;
-    else if (f > outStart && f < outEnd) o = 1 - (f - outStart) / (outEnd - outStart);
-    if (i === 0 && f <= outStart) o = 1;
-    if (i === PHASES.length - 1 && f >= inEnd) o = 1;
-    o = o * o * (3 - 2 * o);
-    el.style.opacity = o.toFixed(3);
-    el.style.transform = `translateY(${((1 - o) * 18).toFixed(1)}px)`;
-    el.style.filter = `blur(${((1 - o) * 8).toFixed(1)}px)`;
+(() => {
+  const l = window.SWI.l;
+  const punkte = [0, 72, 168, 240, 312, 384, 456, 552, 624, 720, 804, 840, 888, 959];
+  const t = ({
+    de: ['Bauphasen','Anfragen','Vollbild','Schliessen','Bild wird geladen','Bild fehlt. Erneut laden',[
+      ['Bauplan','Die Zeichnung zeigt die Fassade und den Grundriss des Holzhauses.'],
+      ['Grundstück','Die weissen Linien zeigen die Lage des Hauses auf der Waldlichtung.'],
+      ['Fundament','Die Bodenplatte gibt die Form des Hauses vor.'],
+      ['Holzrahmen','Die Wandrahmen lassen Platz für Türen und Fenster.'],
+      ['Dachstuhl','Über dem Obergeschoss stehen die Sparren und die Gauben.'],
+      ['Beplankung','Holzplatten schliessen Wände und Dachflächen.'],
+      ['Gebäudehülle','Die Fenster sind eingesetzt, das Dach ist gedeckt.'],
+      ['Kamin','Der gemauerte Kamin reicht über den Dachfirst.'],
+      ['Fassade','Dunkle Fensterläden gliedern die weisse Holzfassade.'],
+      ['Garten','Ein Weg führt durch den Vorgarten zur Veranda.'],
+      ['Haustür','Durch die offene Tür fällt der Blick in den Wohnraum.'],
+      ['Wohnbereich','Eine Holzdecke verbindet den Wohnbereich mit der offenen Küche.'],
+      ['Küche','Hinter der Kochinsel verläuft die Arbeitsfläche entlang der Wand.'],
+      ['Wohnzimmer','Neben der Treppe steht der Kamin unter den hohen Fenstern.']
+    ]],
+    fr: ['Étapes de construction','Nous contacter','Plein écran','Fermer','Chargement de la vue','Vue indisponible. Réessayer',[
+      ['Plan','Le dessin présente la façade et le plan de la maison en bois.'],
+      ['Terrain','Les lignes blanches situent la maison dans la clairière.'],
+      ['Fondations','La dalle dessine les contours de la maison.'],
+      ['Ossature','Les montants en bois délimitent les portes et les fenêtres.'],
+      ['Charpente','Les chevrons et les lucarnes se dressent au-dessus de l’étage.'],
+      ['Panneaux','Des panneaux de bois recouvrent les murs et les pans du toit.'],
+      ['Enveloppe','Les fenêtres sont posées et la toiture est en place.'],
+      ['Cheminée','La cheminée en brique dépasse le faîte du toit.'],
+      ['Façade','Les volets foncés rythment la façade en bois blanc.'],
+      ['Jardin','Une allée traverse le jardin jusqu’à la véranda.'],
+      ['Entrée','La porte ouverte laisse entrevoir le séjour.'],
+      ['Pièce à vivre','Le plafond en bois relie le séjour à la cuisine ouverte.'],
+      ['Cuisine','Derrière l’îlot, le plan de travail longe le mur.'],
+      ['Salon','Près de l’escalier, la cheminée se dresse sous les fenêtres hautes.']
+    ]],
+    it: ['Fasi di costruzione','Ci contatti','Schermo intero','Chiudi','Caricamento della vista','Vista non disponibile. Riprovi',[
+      ['Progetto','Il disegno mostra la facciata e la pianta della casa in legno.'],
+      ['Terreno','Le linee bianche indicano la posizione della casa nella radura.'],
+      ['Fondazioni','La platea delinea il perimetro della casa.'],
+      ['Struttura','Il telaio in legno delimita le aperture per porte e finestre.'],
+      ['Tetto','Sopra il piano superiore si vedono le travi e gli abbaini.'],
+      ['Rivestimento','I pannelli in legno ricoprono le pareti e le falde del tetto.'],
+      ['Involucro','Le finestre sono montate e il tetto è coperto.'],
+      ['Camino','Il camino in mattoni supera il colmo del tetto.'],
+      ['Facciata','Le persiane scure scandiscono la facciata in legno bianco.'],
+      ['Giardino','Un vialetto attraversa il giardino fino alla veranda.'],
+      ['Ingresso','Dalla porta aperta si intravede il soggiorno.'],
+      ['Zona giorno','Il soffitto in legno unisce il soggiorno alla cucina a vista.'],
+      ['Cucina','Dietro l’isola, il piano di lavoro segue la parete.'],
+      ['Soggiorno','Accanto alla scala, il camino si trova sotto le finestre alte.']
+    ]],
+    en: ['Construction stages','Enquire','Full screen','Close','Loading view','View unavailable. Retry',[
+      ['Blueprint','The drawing shows the elevation and floor plan of the timber house.'],
+      ['Site','White lines mark the position of the house in the clearing.'],
+      ['Foundation','The concrete slab outlines the footprint of the house.'],
+      ['Framing','The timber frames leave openings for doors and windows.'],
+      ['Roof frame','Rafters and dormers rise above the upper floor.'],
+      ['Sheathing','Wood panels cover the walls and the roof.'],
+      ['Building shell','The windows and roof covering are in place.'],
+      ['Chimney','The brick chimney extends above the ridge.'],
+      ['Exterior','Dark shutters frame the windows on the white timber facade.'],
+      ['Garden','A path crosses the front garden to the porch.'],
+      ['Front door','The open door reveals the living space.'],
+      ['Living area','A timber ceiling connects the living area to the open kitchen.'],
+      ['Kitchen','The worktop runs along the wall behind the island.'],
+      ['Living room','The fireplace stands beside the stairs below the high windows.']
+    ]]
+  })[l];
+  const wo = id => document.getElementById(id);
+  const cv = wo('c'), ctx = cv.getContext('2d'), rail = wo('rail'), caps = wo('caps');
+  const info = wo('ladeinfo'), weit = wo('weit'), kontakt = wo('kontaktVilla');
+  const ruhig = matchMedia('(prefers-reduced-motion:reduce)'), fein = matchMedia('(pointer:fine)');
+  const stufen = t[6], ende = punkte.length - 1, max = punkte[ende], abstand = 9;
+  const inhalt = document.documentElement, vorschau = wo('poster').querySelector('img');
+  inhalt.lang = l;
+  if (parent!==window) document.body.classList.add('eingebettet');
+  history.scrollRestoration = 'manual';
+  vorschau.alt = '';
+  rail.setAttribute('aria-label', t[0]);
+  kontakt.textContent = t[1];
+  weit.textContent = t[2];
+  const kappen = stufen.map(([titel, text], i) => {
+    const cap = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p');
+    cap.className = 'cap';
+    cap.hidden = true;
+    h.textContent = titel;
+    p.textContent = text;
+    cap.append(h, p);
+    caps.appendChild(cap);
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.title = titel;
+    dot.textContent = String(i + 1).padStart(2, '0');
+    dot.setAttribute('aria-label', (i + 1) + ' / ' + punkte.length + ' · ' + titel);
+    dot.onclick = () => waehle(i);
+    rail.appendChild(dot);
+    return cap;
   });
-  let k = 0; META.bounds.forEach((b, i) => { if (f >= b - (i ? (b - META.bounds[i - 1]) / 2 : 0)) k = i; });
-  dots.forEach((d, i) => d.classList.toggle('on', i === k));
-  meterTxt.textContent = /°/.test(PHASES[k].deg) ? PHASES[k].deg + ' around the build' : PHASES[k].deg;
-  ring.style.strokeDashoffset = (56.5 * (1 - f / last)).toFixed(2);
-}
-function loop() {
-  const d = target - cur;
-  if (Math.abs(d) > 0.02 || dirty) { cur += d * 0.14; draw(cur); phaseState(cur); dirty = false; }
-  const ot = outroK(); if (Math.abs(ot - outCur) > 0.001) {
-    outCur += (ot - outCur) * 0.14; const e = outCur * outCur * (3 - 2 * outCur);
-    cv.style.filter = e > 0.002 ? `blur(${(e * 22).toFixed(1)}px) brightness(${(1 - e * 0.45).toFixed(3)}) saturate(${(1 - e * 0.3).toFixed(3)})` : '';
-    cv.style.transform = `scale(${(1 + e * 0.06).toFixed(4)})`;
-    for (const id of ['caps', 'rail']) document.getElementById(id).style.opacity = (1 - e).toFixed(3);
-    document.querySelector('.meter').style.opacity = (1 - e).toFixed(3);
-    const o = document.getElementById('outro'); o.style.opacity = Math.min(1, Math.max(0, (e - 0.25) / 0.6)).toFixed(3);
-    o.firstElementChild.style.transform = `translateY(${((1 - e) * 16).toFixed(1)}px) scale(${(0.96 + e * 0.04).toFixed(4)})`;
+  const knoepfe = [...rail.children];
+  const adresse = i => '#bau-' + (i + 1);
+  const ausHash = hash => /^#bau-([1-9]|1[0-4])$/.test(hash) ? Number(hash.slice(5)) - 1 : 0;
+  const naechste = frame => punkte.reduce((a,b,i) => Math.abs(b-frame)<Math.abs(punkte[a]-frame)?i:a, 0);
+  const begrenze = n => Math.min(max, Math.max(0, Math.round(n)));
+  function melde(i, scroll = false) {
+    const h = adresse(i);
+    if (parent !== window) parent.postMessage({ villa:h, scroll }, location.origin);
+    else if (location.hash !== h) history[scroll ? 'replaceState' : 'pushState'](null, '', h);
   }
-  requestAnimationFrame(loop);
-}
-target = progress() * last; cur = target; loop();
-
-/* ---- Watch the build: lo scroll va da solo ---- */
-let auto = null;
-function scrollToFrame(fr, ms) {
-  const span = N * PX_PER_FRAME, y0 = scrollY, y1 = build.offsetTop + span * (fr / last), t0 = performance.now();
-  cancelAnimationFrame(auto);
-  const step = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    scrollTo(0, y0 + (y1 - y0) * e); if (k < 1) auto = requestAnimationFrame(step); };
-  auto = requestAnimationFrame(step);
-}
-function watch() { scrollTo(0, build.offsetTop); setTimeout(() => scrollToFrame(last, 34000), 60); }
-['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => cancelAnimationFrame(auto), { passive: true }));
-
+  let aktiv = -1, aktuell = -1, ziel = punkte[ausHash(location.hash)], wartend, sprung, zuletzt;
+  function titel(i) {
+    if (aktiv === i) return;
+    aktiv = i;
+    knoepfe.forEach((b,j) => {
+      b.classList.toggle('on', i===j);
+      b.setAttribute('aria-pressed', String(i===j));
+      kappen[j].hidden = i!==j;
+    });
+    wo('meterTxt').textContent = t[0] + ' · ' + (i+1) + ' / ' + punkte.length;
+    wo('ring').style.strokeDashoffset = 56.5 * (1 - (i+1)/punkte.length);
+    cv.setAttribute('aria-label', stufen[i][0] + '. ' + stufen[i][1]);
+  }
+  // Die 14 Ziele bleiben verfügbar. Zwischenbilder nur im Umfeld der aktuellen Stellung vorhalten.
+  const cache = new Map(), ohne = new Set(), offen = new Map();
+  let webp = false, weg = [], laden = 0, serie = 0, lauf, warte, teile;
+  const klein = i => i === max ? max : Math.min(954, Math.round(i/6)*6);
+  let zoom = false, dx = 0, dy = 0, zug = null;
+  const lupe = wo('lupe');
+  const hinweis = {de:'Bild vergrössern und mit Pfeiltasten verschieben',fr:'Agrandir et utiliser les flèches pour déplacer la vue',it:'Ingrandire e spostare con le frecce',en:'Zoom and pan with the arrow keys'}[l];
+  lupe.setAttribute('aria-label', hinweis);
+  lupe.title = hinweis;
+  function vergroessern(auf) {
+    zoom = auf;
+    wo('outro').hidden = auf;
+    dx = dy = 0;
+    lupe.setAttribute('aria-pressed', String(zoom));
+    lupe.textContent = zoom ? '−' : '+';
+    cv.classList.toggle('lupe',zoom);
+    zeichne(aktuell);
+  }
+  lupe.onclick = () => vergroessern(!zoom);
+  cv.addEventListener('pointerdown', e => {
+    if (!zoom || !e.isPrimary) return;
+    cv.setPointerCapture(e.pointerId);
+    zug = [e.clientX,e.clientY,dx,dy];
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!zoom || !zug || !cv.hasPointerCapture(e.pointerId)) return;
+    dx = zug[2] + (e.clientX-zug[0])*cv.width/cv.clientWidth;
+    dy = zug[3] + (e.clientY-zug[1])*cv.height/cv.clientHeight;
+    zeichne(aktuell);
+  });
+  cv.addEventListener('lostpointercapture', () => { zug=null; });
+  const norm = i => webp || ohne.has(i) ? klein(i) : i;
+  const pfad = (i, ersatz) => (ersatz ? 'ersatz/' : 'd/') + String(i).padStart(4,'0') + (ersatz ? '.webp' : '.avif');
+  function zeichne(i) {
+    const img = cache.get(i);
+    if (!img || !img.naturalWidth) return;
+    const W = cv.width, H = cv.height, r = Math.min(W/img.naturalWidth, H/img.naturalHeight);
+    const w = Math.round(img.naturalWidth*r*(zoom?2:1)), h = Math.round(img.naturalHeight*r*(zoom?2:1));
+    const x = Math.max(0,(w-W)/2), y = Math.max(0,(h-H)/2);
+    dx = Math.min(x,Math.max(-x,dx));
+    dy = Math.min(y,Math.max(-y,dy));
+    if (w<W || h<H) ctx.clearRect(0,0,W,H);
+    ctx.drawImage(img, Math.round((W-w)/2+dx), Math.round((H-h)/2+dy), w, h);
+    aktuell = i;
+    wo('poster').hidden = true;
+    titel(naechste(i));
+    if (i === norm(ziel)) {
+      clearTimeout(warte);
+      info.textContent = '';
+      wo('stage').removeAttribute('aria-busy');
+    }
+  }
+  function speichern(i, img) {
+    cache.set(i, img);
+    while (cache.size > (fein.matches ? 72 : 38)) {
+      const alt = [...cache.keys()].find(j => !punkte.includes(j) && j!==aktuell && j!==i && j!==norm(ziel));
+      if (alt === undefined) break;
+      cache.delete(alt);
+    }
+  }
+  function fehlend() {
+    clearTimeout(warte);
+    wo('stage').removeAttribute('aria-busy');
+    info.textContent = '';
+    const b = document.createElement('button');
+    b.textContent = t[5];
+    b.onclick = () => { knoepfe[naechste(ziel)].focus(); fordere(ziel, false); };
+    info.appendChild(b);
+  }
+  function naechstes() {
+    // Die grösseren Ersatzbilder einzeln mit einer Zeichenpause dekodieren.
+    while (laden < (webp ? 1 : 3) && weg.length) {
+      const j = weg.shift(), i = norm(j);
+      if (cache.has(i) || offen.has(i)) continue;
+      const img = new Image(), ersatz = webp || ohne.has(j);
+      img.decoding = 'async';
+      if (i===norm(ziel)) img.fetchPriority = 'high';
+      laden++;
+      offen.set(i,img);
+      function fertig(ok) {
+        laden--;
+        offen.delete(i);
+        if (ok) {
+          speichern(i, img);
+          if (i===norm(ziel) && !lauf) zeichne(i);
+        } else if (!ersatz) {
+          ohne.add(j);
+          // Ein Direktlink kann bei jeder der 14 Phasen starten.
+          if (j===0 || (aktuell<0 && j===ziel)) webp = true;
+          if (j===ziel) weg.unshift(j);
+        } else if (i===norm(ziel)) fehlend();
+        if (ersatz && weg.length) requestAnimationFrame(naechstes);
+        else naechstes();
+      }
+      img.onload = () => img.decode ? img.decode().then(() => fertig(true), () => fertig(false)) : fertig(true);
+      img.onerror = () => fertig(false);
+      img.src = pfad(i,ersatz);
+    }
+  }
+  function fordere(frame, bewegen) {
+    const id = ++serie;
+    cancelAnimationFrame(lauf);
+    clearTimeout(warte);
+    clearTimeout(teile);
+    lauf = 0;
+    ziel = begrenze(frame);
+    const von = aktuell, bis = norm(ziel);
+    weg = [ziel];
+    info.textContent = '';
+    if (von < 0) {
+      // Auch bei einer neuen Auswahl während des ersten Abrufs müssen
+      // Ankündigung, Vorschau und Ziel zusammenpassen.
+      const nr = naechste(ziel), poster = wo('poster');
+      titel(nr);
+      poster.hidden = true;
+      vorschau.alt = stufen[nr][1];
+      vorschau.onload = () => {
+        if (aktuell < 0 && id === serie) poster.hidden = false;
+      };
+      vorschau.onerror = () => { poster.hidden = true; };
+      vorschau.src = pfad(punkte[nr], true);
+      info.textContent = t[4] + ' …';
+    }
+    const bewegung = bewegen && !ruhig.matches && von>=0 && Math.abs(von-bis)>2;
+    if (bewegung) {
+      const zwischen = [];
+      for (let p = 1; p<12; p++) zwischen.push(begrenze(von+(bis-von)*p/12));
+      weg.push(...zwischen);
+      const start = performance.now();
+      function fahrt(t0) {
+        if (id!==serie) return;
+        const f = Math.min(1,(t0-start)/560);
+        if (f>=1 || ruhig.matches) {
+          lauf = 0;
+          zeichne(norm(ziel));
+          return;
+        }
+        const jetzt = von+(bis-von)*f*f*(3-2*f);
+        let best = aktuell;
+        for (const k of cache.keys()) {
+          if ((k-aktuell)*(bis-von)<=0 || (k-bis)*(bis-von)>0) continue;
+          if (Math.abs(k-jetzt)<Math.abs(best-jetzt)) best=k;
+        }
+        if (best!==aktuell) zeichne(best);
+        lauf = requestAnimationFrame(fahrt);
+      }
+      lauf = requestAnimationFrame(fahrt);
+    }
+    if (!cache.has(bis)) {
+      wo('stage').setAttribute('aria-busy','true');
+      warte=setTimeout(()=>{ if(serie===id) info.textContent=t[4]+' …'; },650);
+    } else if (!lauf) zeichne(bis);
+    naechstes();
+    teile = setTimeout(() => {
+      if (id!==serie || ruhig.matches || navigator.connection?.saveData) return;
+      const i = naechste(ziel);
+      weg.push(...[punkte[i-1],punkte[i+1]].filter(Number.isFinite));
+      naechstes();
+    },750);
+  }
+  function waehle(i,automatisch=false) {
+    clearTimeout(zuletzt);
+    cancelAnimationFrame(wartend);
+    if (zoom) vergroessern(false);
+    sprung = punkte[i]*abstand;
+    window.scrollTo(0,sprung);
+    wo('outro').style.opacity = '0';
+    fordere(punkte[i], !automatisch);
+    if (!automatisch) melde(i);
+  }
+  addEventListener('scroll', () => {
+    if (Math.abs(scrollY-sprung)<1) return;
+    sprung = undefined;
+    cancelAnimationFrame(wartend);
+    wartend = requestAnimationFrame(() => {
+      const frame = begrenze(scrollY/abstand), i = naechste(frame);
+      const f = ruhig.matches ? punkte[i] : frame;
+      if (f!==ziel) fordere(f,false);
+      const ab = Math.max(0,(scrollY-max*abstand)/innerHeight);
+      wo('outro').style.opacity = Math.min(1,ab*1.8);
+      clearTimeout(zuletzt);
+      zuletzt=setTimeout(()=>melde(i,true),180);
+    });
+  }, { passive:true });
+  addEventListener('message', e => {
+    if(e.origin===location.origin && e.source===parent && typeof e.data?.bauZurueck==='string')
+      waehle(ausHash(e.data.bauZurueck),true);
+  });
+  addEventListener('popstate', () => waehle(ausHash(location.hash),true));
+  function groesse() {
+    wo('build').style.height = (max*abstand + innerHeight*1.85) + 'px';
+    const r = Math.min(2,devicePixelRatio || 1), b=cv.getBoundingClientRect();
+    cv.width=Math.round(r*b.width);
+    cv.height=Math.round(r*b.height);
+    if (aktuell>=0) zeichne(aktuell);
+  }
+  addEventListener('resize',groesse);
+  function gross(auf) {
+    document.body.classList.toggle('weit',auf);
+    wo('outro').hidden = auf || zoom;
+    weit.textContent = auf?t[3]:t[2];
+    weit.setAttribute('aria-pressed',String(auf));
+    if(auf && document.fullscreenEnabled && !document.fullscreenElement) inhalt.requestFullscreen().catch(()=>{});
+    if(!auf && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+    groesse();
+  }
+  weit.onclick = () => gross(!document.body.classList.contains('weit'));
+  document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement && document.body.classList.contains('weit')) gross(false); });
+  kontakt.onclick = () => {
+    if (document.body.classList.contains('weit')) gross(false);
+    if (parent!==window) parent.postMessage({swi:'kontakt'},location.origin);
+    else location.href = (l==='de'?'/':'/'+l+'/') + '?projekt=villa-laerchenrain#kontakt';
+  };
+  addEventListener('keydown', e => {
+    if(e.key==='Escape' && zoom) { vergroessern(false); lupe.focus(); return; }
+    if(zoom && e.key.startsWith('Arrow') && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      dx += e.key==='ArrowLeft' ? cv.width/8 : e.key==='ArrowRight' ? -cv.width/8 : 0;
+      dy += e.key==='ArrowUp' ? cv.height/8 : e.key==='ArrowDown' ? -cv.height/8 : 0;
+      zeichne(aktuell);
+      return;
+    }
+    if(e.key==='Escape' && document.body.classList.contains('weit')) { gross(false); weit.focus(); return; }
+    if(e.ctrlKey||e.metaKey||e.altKey) return;
+    let i=naechste(ziel);
+    if(e.key==='Home') i=0;
+    else if(e.key==='End') i=ende;
+    else if(['ArrowDown','ArrowRight','PageDown'].includes(e.key)) i=Math.min(ende,i+1);
+    else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)) i=Math.max(0,i-1);
+    else return;
+    e.preventDefault();
+    knoepfe[i].focus({preventScroll:true});
+    waehle(i);
+  });
+  groesse();
+  titel(naechste(ziel));
+  waehle(naechste(ziel),true);
+  window.OmnyaLoad?.done();
+})();
 </script>
 <!-- 10/11 (Nico): the label "Get this for your project" and, after 20 seconds, the pilot offer card (public/demo/cta.js) -->
 
 <!-- 12/11 (Nico, board A): the Omnya Lab logo in the middle, so a recording cannot crop it off -->
 
-<script defer src="../_s/voll.js" data-scroll="page"></script>
 </body>
 </html>

@@ -3,9 +3,91 @@
 <title>Firsthöhe: Dachsanierung in Etappen · Swisseroo</title><meta name="description" content="Verfolgen Sie die Dachsanierung vom Sturmschaden bis zur letzten Schindel. Im Querschnitt sehen Sie die einzelnen Schichten."><meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://swisseroo.ch/demo/firsthohe/"><link rel="alternate" hreflang="de-CH" href="https://swisseroo.ch/demo/firsthohe/"><link rel="alternate" hreflang="fr-CH" href="https://swisseroo.ch/fr/demo/firsthohe/"><link rel="alternate" hreflang="it-CH" href="https://swisseroo.ch/it/demo/firsthohe/"><link rel="alternate" hreflang="en" href="https://swisseroo.ch/en/demo/firsthohe/"><link rel="alternate" hreflang="x-default" href="https://swisseroo.ch/demo/firsthohe/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Swisseroo"><meta property="og:title" content="Firsthöhe: Dachsanierung in Etappen"><meta property="og:description" content="Verfolgen Sie die Dachsanierung vom Sturmschaden bis zur letzten Schindel. Im Querschnitt sehen Sie die einzelnen Schichten."><meta property="og:url" content="https://swisseroo.ch/demo/firsthohe/"><meta property="og:image" content="https://swisseroo.ch/og/firsthohe.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="preload" href="../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../a/stil.css?v=6c06c7da"></head>
+<link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="preload" href="../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../a/stil.css?v=47c37ca1"></head>
 <body><header class="leiste"><a class="heim" href="../../#projekte" aria-label="Zurück zu den Projekten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="135 105 930 825" aria-hidden="true"><path d="M170 470 600 162l430 308" fill="none" stroke-width="69" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="720" r="163" stroke-width="75"/><circle cx="780" cy="720" r="163" stroke-width="75"/></svg></a><h1>Firsthöhe</h1><span class="vis">Visualisierung</span><nav class="sprachen" aria-label="Sprache"><a href="../../demo/firsthohe/" hreflang="de-CH" lang="de" title="Deutsch" aria-current="true">DE</a><a href="../../fr/demo/firsthohe/" hreflang="fr-CH" lang="fr" title="Français">FR</a><a href="../../it/demo/firsthohe/" hreflang="it-CH" lang="it" title="Italiano">IT</a><a href="../../en/demo/firsthohe/" hreflang="en" lang="en" title="English">EN</a></nav><a class="k" id="anfrage" href="../../?projekt=firsthohe#kontakt">Anfragen</a></header>
 <main><iframe title="Firsthöhe, Dachsanierung in Etappen" data-src="https://josidos.github.io/swisseroo-touren-3/tour/firsthohe/?l=de" allow="fullscreen; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
 <div class="drehen" hidden><img src="../../bilder/firsthohe-1440.webp" srcset="../../bilder/firsthohe-640.webp 640w,../../bilder/firsthohe-960.webp 960w,../../bilder/firsthohe-1440.webp 1440w,../../bilder/firsthohe-2000.webp 2000w" sizes="16rem" alt="" decoding="async"><h2>Bitte Handy drehen</h2><p>Diese Tour ist für das Querformat gebaut.</p><button class="k" type="button">Trotzdem öffnen</button></div></main>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>.leiste .sprachen a,.leiste .k{min-width:2.75rem;min-height:2.75rem}</style><script>(()=>{
+ const projekt='firsthohe',innen=document.getElementById('bild');
+ const fenster=innen||document.querySelector('iframe[data-src]');
+ if(!fenster)return;
+ const ziel=innen?null:new URL(fenster.dataset.src,location.href);
+ const kind=innen?location.origin:ziel.origin;
+ const erlaubt=h=>typeof h==='string'&&/^(?:#film-[1-5](?:~(?:[1-9]\d{0,2}|1000))?|#lage-[1-5]|#dach-(?:\d|[1-9]\d|100)|#termin-[1-3])$/.test(h);
+ const lesen=()=>erlaubt(location.hash)?location.hash:'';
+ const links=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=lesen());
+ let folge=0,kontrolle=0,warten;
+ const setzen=(h,n=folge)=>fenster.contentWindow.postMessage({projekt,setzen:h,folge:n},kind);
+ addEventListener('message',e=>{
+   const d=e.data;
+   if(d?.projekt!==projekt)return;
+   if(e.source!==fenster.contentWindow||e.origin!==kind)return;
+   if(d.antwort===kontrolle){clearTimeout(warten);return}
+   if(!(d.bereit===''||erlaubt(d.bereit)||d.ort===''||erlaubt(d.ort)))return;
+   if('bereit'in d){
+     if(kontrolle)fenster.contentWindow.postMessage({projekt,pruefung:kontrolle},kind);
+     links();if(d.bereit!==lesen()||d.folge!==folge)setzen(lesen());
+   }else if(d.folge===folge&&(d.ort===''||erlaubt(d.ort))&&d.ort!==lesen()){
+     const neu=d.ort||location.pathname+location.search;
+     if(d.wahl)history.pushState(null,'',neu);else history.replaceState(null,'',neu);
+     links();
+   }
+ });
+ addEventListener('popstate',()=>{folge++;links();setzen(lesen())});
+ addEventListener('pagehide',()=>clearTimeout(warten));
+ addEventListener('pageshow',()=>{
+   links();setzen(lesen());
+   if(innen||!fenster.src)return;
+   // Beim Zurückgehen kann WebKit ein altes, unvollständiges Dokument
+   // einsetzen. Nur bei ausbleibender Antwort dessen URL neu öffnen.
+   const pruefung=++kontrolle;
+   clearTimeout(warten);
+   warten=setTimeout(()=>{
+     const neu=new URL(ziel);
+     neu.hash=lesen()?'#ziel-'+lesen().slice(1):'';
+     neu.searchParams.set('ansicht','erneut');
+     const platz=fenster.parentNode;
+     if(!platz)return;
+     const danach=fenster.nextSibling;
+     fenster.remove();fenster.src=neu.href;platz.insertBefore(fenster,danach);
+   },1400);
+   fenster.contentWindow.postMessage({projekt,pruefung},kind);
+ });
+ fenster.addEventListener('load',()=>setzen(lesen()));
+ const h=lesen();
+ if(innen)fenster.src=new URL('ansicht.html?l='+l+(h?'#ziel-'+h.slice(1):''),location.href).href;
+ else{
+   // Die Präsentation besitzt keine zweite Navigationsleiste. Der direkte
+   // Aufruf vermeidet eine zusätzliche Verlaufsebene beim Sprachwechsel.
+   ziel.pathname=ziel.pathname.replace(/(?:index\.html)?$/,'ansicht.html');
+   ziel.hash=h?'#ziel-'+h.slice(1):'';
+   fenster.dataset.src=ziel.href;links();
+ }
+})();</script>
+
+
 <script>(()=>{const f=document.querySelector('iframe'),d=document.querySelector('.drehen'),q=matchMedia('(max-width:52rem) and (orientation:portrait)');let t=1;const s=()=>{const h=q.matches&&!t;d.hidden=!h;if(!h&&!f.src){f.src=f.dataset.src}};q.addEventListener('change',s);d.querySelector('button').onclick=()=>{t=1;s()};s();addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.swi==='kontakt')location.href=document.getElementById('anfrage').href})})()</script>
 </body></html>

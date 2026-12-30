@@ -1,4 +1,4 @@
-import{Matrix4 as v,Vector2 as c,Vector3 as s}from"three";const f={name:"PoissonDenoiseShader",defines:{SAMPLES:16,SAMPLE_VECTORS:r(16,2,1),NORMAL_VECTOR_TYPE:1,DEPTH_VALUE_SOURCE:0},uniforms:{tDiffuse:{value:null},tNormal:{value:null},tDepth:{value:null},tNoise:{value:null},resolution:{value:new c},cameraProjectionMatrixInverse:{value:new v},lumaPhi:{value:5},depthPhi:{value:5},normalPhi:{value:5},radius:{value:4},index:{value:0}},vertexShader:`
+import{Matrix4 as v,Vector2 as c,Vector3 as s}from"./../../three.module.js";const f={name:"PoissonDenoiseShader",defines:{SAMPLES:16,SAMPLE_VECTORS:r(16,2,1),NORMAL_VECTOR_TYPE:1,DEPTH_VALUE_SOURCE:0},uniforms:{tDiffuse:{value:null},tNormal:{value:null},tDepth:{value:null},tNoise:{value:null},resolution:{value:new c},cameraProjectionMatrixInverse:{value:new v},lumaPhi:{value:5},depthPhi:{value:5},normalPhi:{value:5},radius:{value:4},index:{value:0}},vertexShader:`
 
 		varying vec2 vUv;
 

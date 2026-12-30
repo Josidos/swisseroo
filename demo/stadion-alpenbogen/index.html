@@ -3,9 +3,57 @@
 <title>Stadion Alpenbogen: Sitzplatzwahl, Stadion · Swisseroo</title><meta name="description" content="Tribüne anklicken, Block öffnen und den Platz oder die Loge ansehen."><meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://swisseroo.ch/demo/stadion-alpenbogen/"><link rel="alternate" hreflang="de-CH" href="https://swisseroo.ch/demo/stadion-alpenbogen/"><link rel="alternate" hreflang="fr-CH" href="https://swisseroo.ch/fr/demo/stadion-alpenbogen/"><link rel="alternate" hreflang="it-CH" href="https://swisseroo.ch/it/demo/stadion-alpenbogen/"><link rel="alternate" hreflang="en" href="https://swisseroo.ch/en/demo/stadion-alpenbogen/"><link rel="alternate" hreflang="x-default" href="https://swisseroo.ch/demo/stadion-alpenbogen/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Swisseroo"><meta property="og:title" content="Stadion Alpenbogen: Sitzplatzwahl, Stadion"><meta property="og:description" content="Tribüne anklicken, Block öffnen und den Platz oder die Loge ansehen."><meta property="og:url" content="https://swisseroo.ch/demo/stadion-alpenbogen/"><meta property="og:image" content="https://swisseroo.ch/og/stadion-alpenbogen.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="preload" href="../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../a/stil.css?v=6c06c7da"></head>
+<link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="preload" href="../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../a/stil.css?v=47c37ca1"></head>
 <body><header class="leiste"><a class="heim" href="../../#projekte" aria-label="Zurück zu den Projekten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="135 105 930 825" aria-hidden="true"><path d="M170 470 600 162l430 308" fill="none" stroke-width="69" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="720" r="163" stroke-width="75"/><circle cx="780" cy="720" r="163" stroke-width="75"/></svg></a><h1>Stadion Alpenbogen</h1><span class="vis">Visualisierung</span><nav class="sprachen" aria-label="Sprache"><a href="../../demo/stadion-alpenbogen/" hreflang="de-CH" lang="de" title="Deutsch" aria-current="true">DE</a><a href="../../fr/demo/stadion-alpenbogen/" hreflang="fr-CH" lang="fr" title="Français">FR</a><a href="../../it/demo/stadion-alpenbogen/" hreflang="it-CH" lang="it" title="Italiano">IT</a><a href="../../en/demo/stadion-alpenbogen/" hreflang="en" lang="en" title="English">EN</a></nav><a class="k" id="anfrage" href="../../?projekt=stadion-alpenbogen#kontakt">Anfragen</a></header>
 <main><iframe title="Stadion Alpenbogen, Sitzplatzwahl, Stadion" data-src="../../tour/stadion-alpenbogen/?l=de" allow="fullscreen; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
 <div class="drehen" hidden><img src="../../bilder/stadion-alpenbogen-960.webp" srcset="../../bilder/stadion-alpenbogen-640.webp 640w,../../bilder/stadion-alpenbogen-960.webp 960w,../../bilder/stadion-alpenbogen-1440.webp 1440w" sizes="16rem" alt="" decoding="async"><h2>Bitte Handy drehen</h2><p>Diese Tour ist für das Querformat gebaut.</p><button class="k" type="button">Trotzdem öffnen</button></div></main>
-<script>(()=>{const f=document.querySelector('iframe'),d=document.querySelector('.drehen'),q=matchMedia('(max-width:52rem) and (orientation:portrait)');let t=0;const s=()=>{const h=q.matches&&!t;d.hidden=!h;if(!h&&!f.src){f.src=f.dataset.src}};q.addEventListener('change',s);d.querySelector('button').onclick=()=>{t=1;s()};s();addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.swi==='kontakt')location.href=document.getElementById('anfrage').href})})()</script>
+
+
+
+<style>.leiste .sprachen a,.leiste .k{min-width:2.75rem;min-height:2.75rem}</style><script>// Nur die Position der Demo in der Adresse behalten, nie einen Abschluss.
+(() => {
+  const f = document.querySelector('iframe'), url = new URL(f.dataset.src, location.href);
+  const erlaubt = ort => typeof ort === 'string' && /^[2-8](-\d{1,3}){1,5}$/.test(ort);
+  const links = ort => {
+    for (const a of document.querySelectorAll('.sprachen a')) a.hash = ort;
+  };
+  const ort = location.hash.slice(1);
+  if (erlaubt(ort)) {
+    url.searchParams.set('ort', ort);
+    f.dataset.src = url.href;
+    links(ort);
+  }
+  addEventListener('message', e => {
+    if (e.source !== f.contentWindow || e.origin !== url.origin) return;
+    const wert = e.data?.alpenbogen;
+    if (wert !== '' && !erlaubt(wert)) return;
+    const hash = wert ? '#' + wert : '';
+    if (hash !== location.hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
+    links(wert);
+  });
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>(()=>{const f=document.querySelector('iframe'),d=document.querySelector('.drehen'),q=matchMedia('(max-width:52rem) and (orientation:portrait)');let t=1;const s=()=>{const h=q.matches&&!t;d.hidden=!h;if(!h&&!f.src){f.src=f.dataset.src}};q.addEventListener('change',s);d.querySelector('button').onclick=()=>{t=1;s()};s();addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.swi==='kontakt')location.href=document.getElementById('anfrage').href})})()</script>
 </body></html>

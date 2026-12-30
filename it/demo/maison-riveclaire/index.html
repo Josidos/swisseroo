@@ -3,9 +3,256 @@
 <title>Maison Riveclaire: Un appartamento da esplorare in libertà · Swisseroo</title><meta name="description" content="Percorra l’appartamento a partire dall’ingresso. Apra le porte o segua la visita guidata per scoprire gli arredi."><meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://swisseroo.ch/it/demo/maison-riveclaire/"><link rel="alternate" hreflang="de-CH" href="https://swisseroo.ch/demo/maison-riveclaire/"><link rel="alternate" hreflang="fr-CH" href="https://swisseroo.ch/fr/demo/maison-riveclaire/"><link rel="alternate" hreflang="it-CH" href="https://swisseroo.ch/it/demo/maison-riveclaire/"><link rel="alternate" hreflang="en" href="https://swisseroo.ch/en/demo/maison-riveclaire/"><link rel="alternate" hreflang="x-default" href="https://swisseroo.ch/demo/maison-riveclaire/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Swisseroo"><meta property="og:title" content="Maison Riveclaire: Un appartamento da esplorare in libertà"><meta property="og:description" content="Percorra l’appartamento a partire dall’ingresso. Apra le porte o segua la visita guidata per scoprire gli arredi."><meta property="og:url" content="https://swisseroo.ch/it/demo/maison-riveclaire/"><meta property="og:image" content="https://swisseroo.ch/og/maison-riveclaire.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../../../favicon.ico" sizes="32x32"><link rel="icon" href="../../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../../apple-touch-icon.png"><link rel="preload" href="../../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../../a/stil.css?v=6c06c7da"></head>
+<link rel="icon" href="../../../favicon.ico" sizes="32x32"><link rel="icon" href="../../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../../apple-touch-icon.png"><link rel="preload" href="../../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../../a/stil.css?v=47c37ca1"></head>
 <body><header class="leiste"><a class="heim" href="../../../it/#projekte" aria-label="Torna ai progetti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="135 105 930 825" aria-hidden="true"><path d="M170 470 600 162l430 308" fill="none" stroke-width="69" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="720" r="163" stroke-width="75"/><circle cx="780" cy="720" r="163" stroke-width="75"/></svg></a><h1>Maison Riveclaire</h1><span class="vis">Visualizzazione</span><nav class="sprachen" aria-label="Lingua"><a href="../../../demo/maison-riveclaire/" hreflang="de-CH" lang="de" title="Deutsch">DE</a><a href="../../../fr/demo/maison-riveclaire/" hreflang="fr-CH" lang="fr" title="Français">FR</a><a href="../../../it/demo/maison-riveclaire/" hreflang="it-CH" lang="it" title="Italiano" aria-current="true">IT</a><a href="../../../en/demo/maison-riveclaire/" hreflang="en" lang="en" title="English">EN</a></nav><a class="k" id="anfrage" href="../../../it/?projekt=maison-riveclaire#kontakt">Ci contatti</a></header>
 <main><iframe title="Maison Riveclaire, Un appartamento da esplorare in libertà" data-src="https://josidos.github.io/swisseroo-touren-4/tour/maison-riveclaire/?l=it" allow="fullscreen; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
 <div class="drehen" hidden><img src="../../../bilder/maison-riveclaire-1440.webp" srcset="../../../bilder/maison-riveclaire-640.webp 640w,../../../bilder/maison-riveclaire-960.webp 960w,../../../bilder/maison-riveclaire-1440.webp 1440w,../../../bilder/maison-riveclaire-2000.webp 2000w" sizes="16rem" alt="" decoding="async"><h2>Ruoti il telefono</h2><p>Questo tour è fatto per il formato orizzontale.</p><button class="k" type="button">Apri comunque</button></div></main>
+
+
+
+
+
+
+
+
+<style>.leiste .sprachen a,.leiste .k{min-width:2.75rem;min-height:2.75rem}</style><script>(() => {
+  'use strict';
+  const id='maison-riveclaire', pfad='/demo/'+id+'/';
+  const nr=Math.max(0,['de','fr','it','en'].indexOf(document.documentElement.lang.toLowerCase().slice(0,2)));
+  const sprache=['de','fr','it','en'][nr], von=(...werte)=>werte[nr];
+  const titel=von('Einrichtung','Mobilier','Arredi','Furnishings');
+  const adresse=new URL(location.href);
+  const raum=code=>typeof code==='string'&&/^[ABCD]$/.test(code);
+  function ort(p){
+    const wert=new URLSearchParams();
+    if(!raum(p.get('room')))return wert;
+    wert.set('room',p.get('room'));
+    const bild=p.get('view')||'',t=bild.split(',');
+    if(t.length===6 && t.every(a=>/^-?\d{1,4}(?:\.\d{1,6})?$/.test(a))){
+      wert.set('view',bild);
+      const zone=p.get('zone');
+      if(zone && /^[A-D]-[A-D0-9]{1,3}$/.test(zone))wert.set('zone',zone);
+    }
+    return wert;
+  }
+  const stand=()=>ort(new URLSearchParams(location.hash.slice(1))).toString();
+  const zeige=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=stand());
+  const bild=document.getElementById('bild'),aussen=document.querySelector('iframe[data-src]');
+  if(aussen && !bild){
+    const ziel=new URL(aussen.dataset.src,location.href);
+    for(const [name,wert] of new URLSearchParams(stand()))ziel.searchParams.set(name,wert);
+    aussen.dataset.src=ziel.href;
+    zeige();
+    addEventListener('message',e=>{
+      if(e.source!==aussen.contentWindow || e.origin!==ziel.origin || e.data?.projekt!==id)return;
+      const neu=ort(new URLSearchParams(e.data.ansicht)).toString();
+      if(!neu || neu===stand())return;
+      history.pushState(null,'',location.pathname+location.search+'#'+neu);
+      zeige();
+    });
+    addEventListener('popstate',()=>{
+      zeige();
+      aussen.contentWindow?.postMessage({projekt:id,zeigen:stand()||'room=A'},ziel.origin);
+    });
+    return;
+  }
+  const menue=document.getElementById('rooms');
+  if(menue && bild){
+    const rahmen=document.referrer && new URL(document.referrer).origin;
+    const zuHause=parent!==window && (rahmen===location.origin || ['https://swisseroo.ch','https://www.swisseroo.ch'].includes(rahmen));
+    const element=(typ,text)=>{const e=document.createElement(typ);e.textContent=text;return e};
+    const kopf=menue.parentElement;
+    const knopf=element('button',titel),fenster=document.createElement('dialog');
+    const oben=element('div',''),titelzeile=element('h2',titel),schliessen=element('button','×');
+    const inhalt=element('div','');
+    titelzeile.id='rive-titel';fenster.id='rive-info';
+    fenster.setAttribute('aria-labelledby',titelzeile.id);
+    knopf.setAttribute('aria-haspopup','dialog');
+    schliessen.setAttribute('aria-label',von('Schliessen','Fermer','Chiudi','Close'));
+    schliessen.onclick=()=>fenster.close();
+    oben.append(titelzeile,schliessen);fenster.append(oben,inhalt);document.body.append(fenster);
+    knopf.id='rive-liste';knopf.disabled=true;
+    knopf.onclick=()=>{fenster.showModal();fenster.scrollTop=0};
+    fenster.addEventListener('close',()=>knopf.focus({preventScroll:true}));
+    menue.id='rooms';
+    menue.options[0].text=von('Entrée & Wohnen','Entrée et séjour','Ingresso e soggiorno','Hall & living');
+    menue.options[2].text=von('Schlafzimmer','Chambre','Camera da letto','Bedroom');
+    menue.options[3].text=von('Bad','Salle de bains','Bagno','Bathroom');
+    menue.add(new Option(von('Reduit','Réduit','Ripostiglio','Utility room'),'D-1'));
+    const {daten,labels}=JSON.parse(document.getElementById('rive-katalog').textContent);
+    const ausgabe=s=>labels[s]?.[nr]||s;
+    function liste(zimmer){
+      titelzeile.textContent=menue.selectedOptions[0].text;
+      const eintraege=zimmer==='D-1'?[[
+        von('Stauraum','Rangements','Spazio contenitivo','Storage'),
+        von('Neben dem Schrank befindet sich eine schmale, offene Nische mit einem Regalboden.',
+          'Une niche étroite et ouverte avec une étagère se trouve à côté de l’armoire.',
+          'Accanto all’armadio si trova una nicchia stretta e aperta con un ripiano.',
+          'A narrow open recess with a shelf sits beside the cupboard.')
+      ]]:daten[zimmer];
+      inhalt.replaceChildren();
+      for(const [name,beschreibung] of eintraege){
+        inhalt.append(element('h3',ausgabe(name)),element('p',ausgabe(beschreibung)));
+      }
+      knopf.disabled=false;
+    }
+    menue.after(knopf);
+    const label=element('label',von('Raum','Pièce','Stanza','Room'));
+    label.htmlFor=menue.id;menue.before(label);
+    let aktuell='';
+    function melden(p){
+      if(zuHause)parent.postMessage({projekt:id,ansicht:p},rahmen);
+      else history.replaceState(null,'',location.pathname+'?l='+sprache+'&'+p);
+    }
+    function laden(p){
+      const parameter=ort(p);
+      if(!parameter.has('room'))parameter.set('room','A');
+      aktuell=parameter.toString();
+      menue.value=parameter.get('room')==='D' && parameter.get('zone')==='D-1'?'D-1':parameter.get('room');
+      liste(menue.value);
+      if(fenster.open)fenster.close();
+      const ziel=new URL('./ansicht.html',location.href);
+      ziel.search='l='+sprache+'&'+aktuell;
+      // Kein zweiter Verlaufseintrag für den verschachtelten Viewer.
+      bild.contentWindow.location.replace(ziel.href);
+    }
+    menue.onchange=()=>{
+      const ziel=menue.value==='D-1'?{room:'D',zone:'D-1',view:'24.125,1.50,1.88,24.125,1.15,3.60'}:{room:menue.value};
+      laden(new URLSearchParams(ziel));melden(aktuell);
+    };
+    addEventListener('message',e=>{
+      if(e.data?.projekt!==id)return;
+      if(zuHause && e.source===parent && e.origin===rahmen && typeof e.data.zeigen==='string'){
+        const p=ort(new URLSearchParams(e.data.zeigen));
+        if(p.toString()!==aktuell)laden(p);
+      }
+    });
+    window.riveAnkunft=(quelle,position)=>{
+      if(quelle!==bild.contentWindow || !raum(position.get('room')))return;
+      menue.value=position.get('zone')==='D-1'?'D-1':position.get('room');
+      aktuell=ort(position).toString();melden(aktuell);liste(menue.value);
+    };
+    laden(adresse.searchParams);
+    return;
+  }
+  if(!document.getElementById('swWait'))return;
+  const {t}=window.SwLocale;
+  // Vier Beschreibungen enthalten in der gelieferten Version einen Mittelpunkt.
+  // Ihre vorhandenen Übersetzungen stehen noch unter der alten Schreibweise.
+  for(const [neu,alt] of Object.entries(window.riveTexte)){
+    window.SwLabels[neu]??=window.SwLabels[alt];
+  }
+  // Tastaturbedienung des fokussierten Knopfs darf nicht auch den Film starten.
+  for(const typ of ['keydown','keyup']){
+    window.addEventListener(typ,e=>{
+      if((e.key!==' '&&e.key!=='Enter')||!e.target.matches?.('button,[role=switch]'))return;
+      e.stopImmediatePropagation();
+      if(e.target.getAttribute('role')==='switch'){
+        e.preventDefault();
+        if(typ==='keydown'&&!e.repeat)e.target.click();
+      }
+    },true);
+  }
+  function beschriften(){
+    for(const schalter of document.querySelectorAll('.sse-settingsRow>.sse-toggleSwitch')){
+      const zeile=schalter.parentElement;
+      zeile.tabIndex=0;zeile.setAttribute('role','switch');
+      const status=()=>zeile.setAttribute('aria-checked',schalter.classList.contains('sse-active'));
+      status();new MutationObserver(status).observe(schalter,{attributes:true,attributeFilter:['class']});
+    }
+    for(const [klasse,name] of Object.entries({play:'Play',pause:'Pause',orbitCamera:'Orbit',flyCamera:'Fly',fpsCamera:'Walk',
+      settings:'Settings',controlsButton:'Controls',enterFullscreen:'Fullscreen',exitFullscreen:'Exit fullscreen'})){
+      const el=document.querySelector('.sse-'+klasse);
+      if(el)el.setAttribute('aria-label',klasse==='exitFullscreen' ? von('Vollbild verlassen','Quitter le plein écran','Esci da schermo intero','Exit full screen') : t(name));
+    }
+    const szene=document.querySelector('canvas:not(.tour-snap)');
+    if(szene)szene.setAttribute('aria-label',von('3D-Rundgang','Visite 3D','Visita 3D','3D tour')+' · Maison Riveclaire');
+  }
+  window.rive={
+    hilfe(knopf){
+      const offen=document.querySelector('#rive-info');
+      if(offen){offen.close();return}
+      const fenster=document.createElement('dialog'),kopf=document.createElement('div');
+      const title=document.createElement('h2'),zu=document.createElement('button');
+      fenster.id='rive-info';title.id='hilfe-titel';title.textContent=t('Controls');
+      fenster.setAttribute('aria-labelledby',title.id);
+      zu.textContent='×';zu.setAttribute('aria-label',von('Schliessen','Fermer','Chiudi','Close'));
+      zu.onclick=()=>fenster.close();
+      kopf.append(title,zu);fenster.append(kopf);
+      for(const hinweis of [
+        von('Ziehen Sie im Bild, um sich umzusehen. Die leuchtenden Punkte zeigen Details zur Einrichtung.',
+          'Faites glisser la vue pour regarder autour de vous. Les points lumineux décrivent le mobilier.',
+          'Trascini la scena per guardarsi intorno. I punti luminosi mostrano i dettagli degli arredi.',
+          'Drag the view to look around. Select a glowing point for details about the furnishings.'),
+        von('Blicken Sie auf eine Tür und wählen Sie „Tür öffnen“. Über die Raumliste erreichen Sie jedes Zimmer direkt.',
+          'Regardez une porte et choisissez « Ouvrir la porte ». La liste des pièces donne accès à chaque espace.',
+          'Guardi verso una porta e selezioni «Apri la porta». Può anche scegliere la stanza nell’elenco.',
+          'Face a door and select “Open door”. You can also pick a room from the list.'),
+        von('Mit Tab wechseln Sie zwischen den Bedienelementen. Auf der Zeitleiste bewegen Sie sich mit den Pfeiltasten. Esc schliesst diese Hilfe.',
+          'Utilisez Tab pour passer d’une commande à l’autre et les flèches pour parcourir la barre de lecture. Échap ferme cette aide.',
+          'Usi Tab per spostarsi tra i comandi e le frecce per scorrere la barra di riproduzione. Esc chiude questa guida.',
+          'Use Tab to reach the controls and the arrow keys to move along the timeline. Press Esc to close this guide.')
+      ]){
+        const p=document.createElement('p');p.textContent=hinweis;fenster.append(p);
+      }
+      fenster.addEventListener('close',()=>{fenster.remove();knopf.focus({preventScroll:true})});
+      document.body.append(fenster);fenster.showModal();
+    },
+    zeitleiste(regler,status,film,aktiv){
+      regler.tabIndex=0;regler.setAttribute('role','slider');
+      regler.setAttribute('aria-label',von('Filmposition','Position de lecture','Posizione di riproduzione','Playback position'));
+      regler.setAttribute('aria-valuemin','0');regler.setAttribute('aria-valuemax','100');
+      regler.onkeydown=e=>{
+        const ende=status.animationDuration,stelle=status.animationTime;
+        const ziel={Home:0,End:ende,ArrowLeft:stelle-1,ArrowDown:stelle-1,ArrowRight:stelle+1,ArrowUp:stelle+1}[e.key];
+        if(!ende || !Number.isFinite(ziel))return;
+        e.preventDefault();e.stopPropagation();
+        status.animationPaused=true;film.seek(Math.max(0,Math.min(ende,ziel)));aktiv();
+      };
+    },
+    get ruhig(){return matchMedia('(prefers-reduced-motion: reduce)').matches},
+    get sparen(){
+      const netz=navigator.connection;
+      return window.swLight || netz?.saveData || netz?.downlink<3 ||
+        performance.getEntriesByType('resource').some(e=>e.duration>5000);
+    },
+    teilen(p){
+      const lokal=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+      const u=new URL((sprache==='de'?'':'/'+sprache)+pfad,lokal?location.origin:'https://swisseroo.ch');
+      u.hash=ort(p).toString();
+      return u.href;
+    },
+    schnittstelle(ansicht){
+      beschriften();
+      ansicht.onArrive(()=>{
+        const room=ansicht.currentRoom();
+        const position=new URLSearchParams({room});
+        const {position:p,forward:d}=ansicht.pose(),ziel=p.clone().add(d.clone().mulScalar(2));
+        position.set('view',[p.x,p.y,p.z,ziel.x,ziel.y,ziel.z].map(x=>x.toFixed(2)).join(','));
+        const zone=ansicht.zoneDoor();if(zone)position.set('zone',zone);
+        if(parent!==window && new URL(document.referrer||location.href).origin===location.origin)
+          parent.riveAnkunft?.(window,position);
+      });
+    }
+  };
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <script>(()=>{const f=document.querySelector('iframe'),d=document.querySelector('.drehen'),q=matchMedia('(max-width:52rem) and (orientation:portrait)');let t=1;const s=()=>{const h=q.matches&&!t;d.hidden=!h;if(!h&&!f.src){f.src=f.dataset.src}};q.addEventListener('change',s);d.querySelector('button').onclick=()=>{t=1;s()};s();addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.swi==='kontakt')location.href=document.getElementById('anfrage').href})})()</script>
 </body></html>

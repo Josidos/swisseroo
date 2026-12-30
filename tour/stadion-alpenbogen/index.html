@@ -185,13 +185,89 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default}
   .ss-contact button{position:absolute;inset:6px 9px auto auto;cursor:pointer;border:0;background:transparent;color:inherit;font-size:21px}
   .ss-contact b{display:block;font:32px/1.6 Georgia,serif}
   @media(max-width:560px){header .partido{font-size:9px;letter-spacing:.02em;max-width:47vw}header .marca{font-size:11px;letter-spacing:.08em}}
-</style><style>.big .face{transition:visibility 0s .4s}.big.turn .f1,.big:not(.turn) .f2{visibility:hidden}.tk{z-index:9}</style></head>
+</style><style>.big .face{transition:visibility 0s .4s}.big.turn .f1,.big:not(.turn) .f2{visibility:hidden}.tk{z-index:9}#swi-navigation,#swi-neu {
+  position:fixed;z-index:18;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));
+  padding:8px 14px;min-width:44px;min-height:44px;background:#17171bf5;color:#fff;border:1px solid #fff;
+  font:600 16px/1.2 system-ui;border-radius:24px;cursor:pointer;
+}
+#swi-neu { top:55%;right:50%;transform:translateX(50%) }
+/* Fokus auf einem Ziel ausserhalb des Ausschnitts darf die Bühne nicht verschieben. */
+#app { overflow:clip }
+body:has(#tasten button:focus-visible) #swi-auswahl select {
+  outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px #15141c;
+}
+/* Optisch ausgeblendete Zwischenschritte auch für Vorlesesoftware ausblenden. */
+#st .stamp:not(.on),#st .hint:not(.on),#st .tk:not(.on),#loader.out,#tasten:empty { visibility:hidden }
+#st .tk:not(.on),#st .hint:not(.on),#loader.out { transition-delay:0s,0s,.45s;transition-property:opacity,transform,visibility }
+#swi-preis:not([hidden]) {
+  position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:max-content;
+  max-width:100%;padding:6px 10px;background:#15141cf2;color:white;border-radius:10px;text-align:center;
+  font:600 14px/1.25 system-ui;pointer-events:none;
+}
+@media(max-width:490px) {
+  body #swi-auswahl select { padding-inline:6px }
+  body #swi-auswahl button { width:44px;flex:none;font-size:0;line-height:0 }
+  body #swi-auswahl button:after { content:'→';font-size:23px;line-height:1 }
+}
+body .ofs-x { background:#17171be6!important }
+#st .acts { scale:1;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--cy,0cqw));gap:8px;max-width:96vw }
+#st .acts button { min-height:44px;min-width:44px;white-space:normal;font-size:clamp(15px,1.45vw,22px);padding:10px 16px }
+#st .acts .ok { background:#aa4100 }
+#st .tk .s b { color:#a43a00 }
+#st .tk .av.ok { color:#006739 }
+#st .tk .k { color:#474952 }
+#st .tk .av.no { color:#992525 }
+#st .tk .a { min-width:0 }
+#st .tk .a>div { min-width:0 }
+#st .tk { max-width:94vw;white-space:normal }
+#st .tk .s { white-space:nowrap }
+#st .tk .a b { overflow-wrap:anywhere }
+#st .tk .k { letter-spacing:.04em }
+#st #tasten button:focus-visible,body button:focus-visible,body select:focus-visible {
+  outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #111
+}
+body .ofs-x { min-height:44px!important;min-width:44px!important }
+@media (pointer:coarse),(max-width:1024px) {
+  body #swi-auswahl:not([hidden]) { width:min(570px,calc(100vw - 240px));top:max(10px,env(safe-area-inset-top)) }
+  #st .tk { max-width:min(92vw,468px);width:max-content;left:50%!important }
+  #st .tk .a,#st .tk .s { padding:10px 12px;border-radius:12px 0 0 12px }
+  #st .tk .s { border-radius:0 12px 12px 0 }
+  #st .tk .k,#st .tk .av { font-size:14px }
+  #st .tk b,#st .tk .s b { font-size:19px }
+  #st .tk .a { grid-template-columns:auto minmax(0,1fr);gap:6px }
+  #st .tk .th { max-width:19vw;max-height:53px }
+  #st .hint { max-width:92vw;font-size:15px;padding:10px 17px;background:#14131ae6 }
+  body[data-schritt="7"] #st .tk { top:calc(var(--cy,0cqw) + 16px)!important;transform:translate(-50%,0) }
+}
+@media(max-width:680px) {
+  body #swi-auswahl:not([hidden]) { width:94vw;top:max(61px,calc(50px + env(safe-area-inset-top))) }
+  #st .tk { top:calc(var(--cy,0cqw) + 119px)!important;transform:translate(-50%,0) }
+  #st .tk .k { white-space:normal }
+  #st .tk .a,#st .tk .s { padding:9px }
+  #st .tk .th { display:none }
+  #st .tk .a { grid-template-columns:1fr }
+  #st .tk b,#st .tk .s b { font-size:17px }
+  body[data-schritt="7"] #st .tk { top:calc(var(--cy,0cqw) + 65px)!important }
+  #st .acts { width:94vw }
+  #st .acts button { flex:1;padding:9px;line-height:1.18 }
+  #st.B2 .big { max-height:calc(100vh - 78px);margin-top:24px }
+}
+@media(max-height:470px) and (min-width:591px) {
+  #st.B2 .big { max-height:calc(100vh - 74px);margin-top:24px }
+  #st .tk { top:calc(var(--cy,0cqw) + 62px)!important;transform:translate(-50%,0) }
+  #st .tk .a,#st .tk .s { padding:6px 9px }
+  #st .hint { bottom:calc(8px + var(--cy,0cqw));font-size:14px }
+}
+@media(prefers-reduced-motion:reduce) {
+  body *,body *:before,body *:after { transition:none!important;animation:none!important }
+}
+</style></head>
 <body>
 <div id="app"><div class="stage" id="st">
   <canvas id="cv" width="1920" height="1080"></canvas>
   <video id="vd" muted playsinline preload="auto"></video>
   <div class="dim" id="dim"></div>
-  <div class="tk" id="tk"><div class="a"><img class="th" src="assets/v_seat.jpg" alt=""><div><span class="k" id="t1"></span><b id="t2"></b><div class="av" id="t4"></div></div></div><div class="s"><span class="k" id="t5">CHF</span><b id="t3"></b></div></div>
+  <div class="tk" id="tk"><div class="a"><img class="th" alt=""><div><span class="k" id="t1"></span><b id="t2"></b><div class="av" id="t4"></div></div></div><div class="s"><span class="k" id="t5">CHF</span><b id="t3"></b></div></div>
   <div class="big" id="big"><div class="fin" id="fin"></div></div>
   <button class="pill" id="pill"></button>
   <div class="acts" id="acts"><button class="ok" data-b="ok">Confirm ticket</button><button class="again" data-b="again">Choose another seat</button></div>
@@ -270,8 +346,8 @@ function draw(){
   const P=L[cur],o=out.data;o.set(P.base);
   const blend=(list,src,a0)=>{for(let q=0;q<list.length;q++){const p=list[q],a=P.al[p]*a0/255,i=p*4;o[i]+= (src[i]-o[i])*a;o[i+1]+=(src[i+1]-o[i+1])*a;o[i+2]+=(src[i+2]-o[i+2])*a}};
   if(cur==='s3'&&BW>0){const b=P.block,l=P.blockList;for(let q=0;q<l.length;q++){const p=l[q],a=b[p]/255*BW*.92,i=p*4;o[i]+=(P.or[i]-o[i])*a;o[i+1]+=(P.or[i+1]-o[i+1])*a;o[i+2]+=(P.or[i+2]-o[i+2])*a}}
-  for(const k in G)if(G[k]>0.001&&P.lists[k])blend(P.lists[k],P.gr,G[k]*.96);
-  for(const k in W)if(W[k]>0.001&&P.lists[k]){const pk=cur==='s3'&&SEATS[k-1]&&SEATS[k-1].pick;blend(P.lists[k],pk?P.pk:(SOLD(k)?P.gr:P.or),W[k]*(pk?1:.92))}
+  for(const k in G)if(G[k]>0.001&&P.lists[k])P.gr?blend(P.lists[k],P.gr,G[k]*.96):markiere(o,P,P.lists[k],true,G[k]*.96);
+  for(const k in W)if(W[k]>0.001&&P.lists[k]){const pk=cur==='s3'&&SEATS[k-1]&&SEATS[k-1].pick;const src=pk?P.pk:(SOLD(k)?P.gr:P.or);if(src)blend(P.lists[k],src,W[k]*(pk?1:.92));else markiere(o,P,P.lists[k],SOLD(k),W[k])}
   cx.putImageData(out,0,0);
 }
 let TW={},TG={},TBW=0;
@@ -282,7 +358,7 @@ function animate(){
   const nb=BW+(TBW-BW)*.15;if(Math.abs(nb-TBW)<.01)BW=TBW;else{BW=nb;moving=true}
   draw();raf=moving?requestAnimationFrame(animate):0;
 }
-const kick=()=>{if(!raf)raf=requestAnimationFrame(animate)};
+const kick=()=>{if(!AUTO&&matchMedia('(prefers-reduced-motion: reduce)').matches){W={...TW};G={...TG};BW=TBW;draw();return}if(!raf)raf=requestAnimationFrame(animate)};
 
 // ---------- stato ----------
 let STEP=0,busy=false,hover=0,PICKED={},VIPSEAT=0;
@@ -330,7 +406,7 @@ function onClick(e){
   else if(STEP===2&&hover){const b=META.blocks[hover-1];if(blockLeft(b.n)===0){shake();return}
     Object.assign(PICKED,{block:b.n,tier:TIER[b.t][0],price:TIER[b.t][1]});STEP=-1;play(b.n===CHOSEN_BLOCK?'C2_or':'C2',()=>enter3())}
   else if(STEP===3&&hover){const s=SEATS[hover-1];if(!s.free){shake();return}
-    Object.assign(PICKED,{row:s.r,seat:s.s});STEP=-1;play('C3_or',()=>enter4())}
+    Object.assign(PICKED,{row:s.r,seat:s.s});STEP=-1;play(s.pick?'C3_or':'C3',()=>enter4())}
   else if(STEP===5&&hover){if(hover>8){shake();return}VIPSEAT=hover;STEP=-1;play('C5_or_'+hover,()=>enter6())}
 }
 function shake(){const t=$('tk');t.animate([{transform:'translate(-50%,-100%) translateX(0)'},{transform:'translate(-50%,-100%) translateX(-.8cqw)'},{transform:'translate(-50%,-100%) translateX(.8cqw)'},{transform:'translate(-50%,-100%) translateX(0)'}],{duration:280})}
@@ -346,15 +422,15 @@ const TXT={first:{1:'Move over the stadium and click a stand',2:'Now pick a bloc
   again:{1:'Tap it again to fly in',2:'Tap it again to go in',3:'Tap it again to take the seat',5:'Tap it again to sit there'}};
 function hint(t){const el=$('hint');if(t){el.textContent=t;el.classList.add('on')}else el.classList.remove('on')}
 function hintStep(){if(!AUTO&&!Q.get('rec'))hint((PHONE?TXT.tap:TXT.first)[STEP])}
-addEventListener('keydown',e=>{if(!AUTO&&(e.key==='r'||e.key==='R'))restart()});
+addEventListener('keydown',e=>{if(!AUTO&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.matches('select,input,textarea')&&(e.key==='r'||e.key==='R'))restart()});
 
 // ---------- passi ----------
 function enter1(){STEP=1;hover=0;showStill('s1');hintStep()}
 function enter2(){STEP=2;hover=0;showStill('s2');hintStep()}
-function enter3(){showStill('s3');STEP=3;hover=0;hintStep();
+function enter3(){if(!document.querySelector('#tk .th').src)document.querySelector('#tk .th').src='assets/v_seat.jpg';showStill('s3');STEP=3;hover=0;hintStep();
   SEATS=META.seats.map((s,i)=>({...s,free:seatFree(i,s.pick)}));
   // il blocco si accende, poi i posti presi diventano grigi a onda dal centro
-  TBW=1;kick();const cxm=SEATS.reduce((a,s)=>a+s.c[0],0)/SEATS.length,cym=SEATS.reduce((a,s)=>a+s.c[1],0)/SEATS.length;
+  if(!AUTO&&!Q.get("rec")){SEATS.forEach((s,i)=>{if(!s.free)G[i+1]=TG[i+1]=1});kick();return}TBW=1;kick();const cxm=SEATS.reduce((a,s)=>a+s.c[0],0)/SEATS.length,cym=SEATS.reduce((a,s)=>a+s.c[1],0)/SEATS.length;
   setTimeout(()=>{TBW=0;SEATS.forEach((s,i)=>{if(!s.free){const d=Math.hypot(s.c[0]-cxm,s.c[1]-cym);setTimeout(()=>{TG[i+1]=1;kick()},d*.9)}});kick()},500)}
 function face1(){const p=PICKED,v='<img src="assets/v_seat.jpg" alt="">',c='<div class="chip"><i></i>Sample view</div>',keep='<button class="btn ghost" data-a="keep">Keep my seat</button>';
   if(VAR==='B1')return `<div class="face f1"><div class="hd"><b>${p.stand}</b><span>${fmt(p.price)} CHF</span></div><div class="view">${v}${c}</div><div class="bd"><div class="row3"><div class="fld"><span class="k">Block</span><b>${p.block}</b></div><div class="fld"><span class="k">Row</span><b>${p.row}</b></div><div class="fld"><span class="k">Seat</span><b>${p.seat}</b></div></div><div class="row3"><div class="fld"><span class="k">Gate</span><b style="font-size:2cqw">${p.gate}</b></div><div class="fld"><span class="k">Tier</span><b style="font-size:2cqw">${p.tier.split(' ')[0]}</b></div></div></div><div class="ft">${BAR}<div class="btns">${keep}<button class="btn" data-a="up">Upgrade</button></div></div></div>`;
@@ -366,22 +442,22 @@ function face2(seat){const v='<img src="assets/v_vip.jpg" alt="">',c='<div class
   if(VAR==='B1')return `<div class="face f2"><div class="hd"><b>VIP Skybox 12</b><span>3’750 CHF</span></div><div class="view">${v}${c}</div><div class="bd"><div class="row3"><div class="fld"><span class="k">Box</span><b>12</b></div>${f2}<div class="fld"><span class="k">Level</span><b>2</b></div></div><div class="row3"><div class="fld"><span class="k">Entry</span><b style="font-size:2cqw">VIP lift</b></div><div class="fld"><span class="k">Upgrade</span><b style="font-size:2cqw">+${fmt(3750-PICKED.price)}</b></div></div></div><div class="ft">${BAR}${b}</div></div>`;
   if(VAR==='B3')return `<div class="face f2"><div class="view">${v}${c}<div class="ov"><div class="row3"><div class="fld"><span class="k">VIP · Level 2</span><b>Skybox 12</b></div>${f2}</div>${b}</div></div><div class="stub"><span class="k">VIP lift</span>${BAR}<div><span class="k">CHF</span><b>3’750</b></div></div></div>`;
   return `<div class="face f2"><div class="view">${v}${c}</div><div class="mid"><div class="t"><span class="k">VIP · Level 2</span><b>Skybox 12</b></div><div class="row3">${f2}<div class="fld"><span class="k">Entry</span><b>VIP</b></div></div><div>${b}</div></div><div class="stub"><span class="k">CHF</span>${BAR}<b>3’750</b></div></div>`}
-function enter4(){STEP=4;$('fin').innerHTML=face1()+face2();$('big').classList.remove('turn');$('dim').classList.add('on');setTimeout(()=>$('big').classList.add('on'),250)}
+function enter4(){STEP=4;$('fin').innerHTML=face1()+face2();$('big').classList.remove('turn');$('dim').classList.add('on');spaeter(()=>$('big').classList.add('on'),250)}
 $('big').addEventListener('click',e=>{if(AUTO&&e.isTrusted)return;const a=e.target.closest('[data-a]');if(!a||busy)return;e.stopPropagation();
-  if(a.dataset.a==='up'){$('big').classList.add('turn');busy=true;setTimeout(()=>{busy=false},1050)}   // si gira sul VIP e resta lì finché non clicchi
-  if(a.dataset.a==='go'){$('big').classList.remove('on');$('dim').classList.remove('on');busy=true;setTimeout(()=>{busy=false;STEP=-1;play('C4',()=>enter5())},350)}
+  if(a.dataset.a==='up'){$('big').classList.add('turn');busy=true;spaeter(()=>{busy=false},1050)}   // si gira sul VIP e resta lì finché non clicchi
+  if(a.dataset.a==='go'){$('big').classList.remove('on');$('dim').classList.remove('on');busy=true;spaeter(()=>{busy=false;STEP=-1;play('C4',()=>enter5())},350)}
   if(a.dataset.a==='keep'){const s=$('stamp')||document.createElement('div');a.parentElement.innerHTML='<span class="k" style="color:var(--ok)">Booked · see you at gate '+PICKED.gate+'</span>';if($('stamp'))$('stamp').classList.add('on');pill('Choose another seat',restart)}
-  if(a.dataset.a==='view'){$('big').classList.remove('on');$('dim').classList.remove('on');busy=true;setTimeout(()=>{busy=false;STEP=-1;play('C6',()=>enter7())},400)}});
+  if(a.dataset.a==='view'){$('big').classList.remove('on');$('dim').classList.remove('on');busy=true;spaeter(()=>{busy=false;STEP=-1;play('C6',()=>enter7())},400)}});
 function enter5(){showStill('s4');STEP=5;hover=0;hintStep()}
 function enter6(){cur='s5';W={[VIPSEAT]:1};TW={[VIPSEAT]:1};G={};TG={};BW=0;TBW=0;draw();vd.classList.remove('on');STEP=6;hover=0;   // la poltrona resta arancio, arriva il biglietto VIP
-  $('fin').innerHTML=face1()+face2(VIPSEAT);$('big').classList.add('turn');$('dim').classList.add('on');setTimeout(()=>{$('big').classList.add('on');STEP=8},350)}
-function enter7(){STEP=7;tk(960,330,{k:'From Skybox 12 · Seat '+VIPSEAT,b:'Another view',p:'3’750',av:['VIP · Level 2','ok']});$('acts').classList.add('on')}
+  $('fin').innerHTML=face1()+face2(VIPSEAT);$('big').classList.add('turn');$('dim').classList.add('on');spaeter(()=>{$('big').classList.add('on');STEP=8},350)}
+function enter7(){if(L.s6)showStill('s6');STEP=7;tk(960,330,{k:logeText[0]+VIPSEAT,b:logeText[1],p:'3’750',av:['VIP · Level 2','ok']});$('acts').classList.add('on')}
 // Confirm ticket: prenotato. Choose another seat: si torna su in aria (C7) e si sceglie di nuovo
 $('acts').addEventListener('click',e=>{if(AUTO&&e.isTrusted)return;const b=e.target.closest('[data-b]');if(!b||busy||STEP!==7)return;e.stopPropagation();
   if(b.dataset.b==='ok'){$('t4').textContent='Booked · see you at the VIP lift';$('t4').className='av ok';b.textContent='Confirmed ✓';return}
   $('acts').classList.remove('on');if(V.C7){tkOff();STEP=-1;play('C7',()=>{$('acts').querySelector('.ok').textContent='Confirm ticket';enter1()})}else restart()});
 function pill(t,fn){const p=$('pill');p.textContent=t;p.onclick=e=>{if(AUTO&&e.isTrusted)return;e.stopPropagation();p.classList.remove('on');fn()};p.classList.add('on')}
-function restart(){abbruchFilm();$('pill').classList.remove('on');$('acts').classList.remove('on');$('acts').querySelector('.ok').textContent='Confirm ticket';$('big').classList.remove('on','turn');$('dim').classList.remove('on');tkOff();vd.pause();busy=false;PICKED={};VIPSEAT=0;enter1()}
+function restart(){if(!L.s1||!META||!STEP)return;wechsel++;abbruchFilm();$('pill').classList.remove('on');$('acts').classList.remove('on');$('acts').querySelector('.ok').textContent='Confirm ticket';$('big').classList.remove('on','turn');$('dim').classList.remove('on');tkOff();vd.pause();busy=false;PICKED={};VIPSEAT=0;enter1()}
 
 // ---------- giro automatico: spazio, frecce, invio o clic e parte da solo ----------
 const CUR={x:1560,y:960,run:0};
@@ -464,7 +540,120 @@ if(Q.get('rec')){
 }
 
 window.OmnyaLoad&&OmnyaLoad.watch();
-loadAll().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();setTimeout(()=>{$('loader').classList.add('out');enter1();$('load').classList.add('off')},250);if (AUTO) setTimeout(loadRest,600);
+// Zunächst nur das Stadion. Die weiteren Bilder folgen bei Bedarf.
+// Dieselben Masken und Anschlüsse werden auch für die Aufzeichnung genutzt.
+const plan = new Map();
+let sparsam = false;
+// Die grossen Leinwände in getrennten Aufgaben decodieren. Bei Tabwechsel
+// nicht endlos auf einen Animationsframe warten.
+const freigeben = () => new Promise(resolve => {
+  const timer = setTimeout(resolve, 46);
+  requestAnimationFrame(() => { clearTimeout(timer); setTimeout(resolve, 0); });
+});
+async function leseBild(bild) {
+  await bild.decode?.().catch(() => {});
+  await freigeben();
+  return pixels(bild);
+}
+function ladeBild(n) {
+  if (plan.has(n)) return plan.get(n);
+  const laden = async () => {
+    const basis = img(n + '.jpg');
+    if (n === 's6') {
+      L[n] = { base: await leseBild(await basis), lists: {} };
+      return;
+    }
+    const [b, id, alpha] = await Promise.all([basis, img(n + '_id.png'), img(n + '_al.png')]);
+    const original = await leseBild(b), d = await leseBild(id), kanal = await leseBild(alpha);
+    const ids = new Uint16Array(d.length / 4), al = new Uint8Array(ids.length), lists = {};
+    let zeit = performance.now();
+    for (let i = 0; i < ids.length; i++) {
+      if (!(i % 65536) && performance.now() - zeit > 9) { await freigeben(); zeit = performance.now(); }
+      const k = ids[i] = d[i * 4] + d[i * 4 + 1] * 256;
+      al[i] = kanal[i * 4];
+      if (k && al[i]) (lists[k] ||= []).push(i);
+    }
+    for (const k in lists) lists[k] = Int32Array.from(lists[k]);
+    const bild = { base: original, ids, al, lists };
+    L[n] = bild;
+    if (n === 's1') {
+      sparsam = performance.now() > 3550 || !!navigator.connection?.saveData;
+    }
+    // Für langsame Verbindungen genügt die Maske über dem Original.
+    // Bis die Farbvarianten da sind, bleibt die Markierung ebenfalls sichtbar.
+    if (!sparsam) {
+      const farbe = (feld, datei) => img(n + datei).then(leseBild).then(x => {
+        bild[feld] = x;
+        if (cur === n && !busy && STEP > 0) kick();
+      }).catch(() => {});
+      farbe('or', '_or.jpg'); farbe('gr', '_gr.jpg');
+      if (n === 's3') farbe('pk', '_pk.jpg');
+    }
+  };
+  const arbeit = laden().catch(e => { plan.delete(n); throw e; });
+  plan.set(n, arbeit);
+  return arbeit;
+}
+
+async function laden() {
+  if (AUTO || Q.get('rec')) return loadAll();
+  const meta = fetch('assets/meta.json').then(r => {
+    if (!r.ok) throw Error('Stadionplan');
+    return r.json();
+  });
+  const [daten] = await Promise.all([meta, ladeBild('s1')]);
+  META = daten;
+  // Die Masken werden beim Bau und in der Abnahme mit dieser Liste abgeglichen.
+  const frei = META.blocks.filter(b => b.n === CHOSEN_BLOCK || b.n % 11 !== 3);
+  freiePlaetze = META.seats.filter((s, i) => seatFree(i, s.pick)).length;
+  for (const z of Object.keys(ZP)) {
+    ZP[z] = Math.min(...frei.map(b => TIER[b.t][1]));
+    if (ZL[z]) ZL[z] = frei.length * freiePlaetze;
+  }
+  await lesePlatz();
+}
+
+function markiere(o, P, liste, grau, anteil) {
+  for (let j = 0; j < liste.length; j++) {
+    const p = liste[j], i = p * 4, a = P.al[p] * anteil / 255;
+    const hell = .3 * o[i] + .6 * o[i+1] + .1 * o[i+2];
+    o[i] += ((grau ? hell + 42 : 176 + hell) - o[i]) * a;
+    o[i+1] += ((grau ? hell + 42 : 50 + hell) - o[i+1]) * a;
+    o[i+2] += ((grau ? hell + 42 : hell * .45) - o[i+2]) * a;
+  }
+}
+
+const teil = { 1:'s1', 2:'s2', 3:'s3', 4:'s3', 5:'s4', 6:'s5', 7:'s6', 8:'s5' };
+let wieder = null;
+async function lesePlatz() {
+  const eingabe = Q.get('ort') || '';
+  if (!/^[2-8](-\d{1,3}){1,5}$/.test(eingabe)) return;
+  const [schritt, zone, block, row, seat, vip] = eingabe.split('-').map(Number);
+  if (!ZL[zone] || !ZN[zone]) return;
+  const wahl = { zone, stand: ZN[zone], gate: ZGATE[zone] };
+  if (schritt >= 3) {
+    const b = META.blocks.find(b => b.n === block);
+    if (!b || !blockLeft(block)) return;
+    Object.assign(wahl, { block, price:TIER[b.t][1], tier:TIER[b.t][0] });
+  }
+  if (schritt >= 4) {
+    if (!META.seats.some((s,i) => s.r === row && s.s === seat && seatFree(i,s.pick))) return;
+    Object.assign(wahl, { row, seat });
+  }
+  if (schritt >= 6 && !(vip >= 1 && vip <= 8)) return;
+  try {
+    await ladeBild(teil[schritt]);
+    wieder = () => {
+      PICKED = wahl; VIPSEAT = schritt >= 6 ? vip : 0;
+      if (schritt === 4 || schritt === 7) showStill(teil[schritt]);
+      if (schritt === 4 && vip === 0) {
+        enter4(); $('big').classList.add('turn');
+      } else window['enter' + (schritt === 8 ? 6 : schritt)]();
+    };
+  } catch { wieder = null; }
+}
+
+laden().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();setTimeout(()=>{$('loader').classList.add('out');if(wieder)wieder();else enter1();$('load').classList.add('off')},250);if (AUTO) setTimeout(loadRest,600);
   if(AUTO&&Q.get('go'))setTimeout(()=>dispatchEvent(new KeyboardEvent('keydown',{key:' '})),900);   // ?go=1 parte da solo (per registrare il video)
   if(Q.get('demo')==='ticket'){PICKED={zone:6,stand:'North Stand',gate:'N3',block:232,tier:'Middle tier',price:1250,row:10,seat:8};  // solo per controllo: salta al biglietto
     showStill('s3');enter4()}
@@ -475,11 +664,23 @@ loadAll().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();
 <script defer src="../_s/voll.js"></script>
 <script>// Jeder Übergang führt nur einmal zum Folgeschritt. Ohne Decoder bleibt die
 // Auswahl auf den vorhandenen Standbildern nutzbar.
-let abbruchFilm = () => {};
+const logeText = {
+  de: ['Loge 12 · Platz ', 'Blick aufs Spielfeld', 'Zurück', 'Musteransicht', 'Bild erneut laden'],
+  fr: ['Loge 12 · Place ', 'Vue sur le terrain', 'Retour', 'Exemple de vue', 'Recharger l’image'],
+  it: ['Palco 12 · Posto ', 'Vista sul campo', 'Indietro', 'Vista di esempio', 'Ricarica immagine'],
+  en: ['Skybox 12 · Seat ', 'View of the pitch', 'Back', 'Sample view', 'Reload image']
+}[SWI.l];
+let abbruchFilm = () => {}, wechsel = 0;
+function spaeter(fn, ms) {
+  const nr = wechsel;
+  setTimeout(() => { if (nr === wechsel) fn(); }, ms);
+}
 function play(name, dann) {
   if (AUTO || Q.get('rec')) return originalFilm(name, dann);
   abbruchFilm();
   busy = true; hover = 0; tkOff(); hint(0);
+  for (const el of ['swi-auswahl','swi-navigation','swi-neu']) $(el).hidden = true;
+  const n = ['','s2','s3','s3','s4','s5','s6','s1'][+name[1]];
   const w = $('wait');
   let aktiv = true, timer;
   const stop = () => {
@@ -489,7 +690,20 @@ function play(name, dann) {
     w.classList.remove('on');
     abbruchFilm = () => {};
   };
-  const weiter = (ohneFilm = true) => {
+  const weiter = async (ohneFilm = true) => {
+    if (!aktiv) return;
+    clearTimeout(timer);
+    vd.oncanplay = vd.onended = vd.onerror = vd.ontimeupdate = null;
+    if (!L[n]) w.classList.add('on');
+    try { await ladeBild(n); }
+    catch {
+      if (!aktiv) return;
+      stop();
+      const erneut = $('swi-neu');
+      erneut.hidden = false; erneut.onclick = () => play(name, dann); erneut.focus();
+      $('swi-navigation').hidden = false;
+      return;
+    }
     if (!aktiv) return;
     stop();
     if (ohneFilm) { vd.pause(); vd.classList.remove('on'); }
@@ -497,9 +711,10 @@ function play(name, dann) {
     dann();
   };
   abbruchFilm = stop;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return queueMicrotask(weiter);
+  if (sparsam || matchMedia('(prefers-reduced-motion: reduce)').matches || !vd.canPlayType('video/mp4')) return queueMicrotask(weiter);
+  ladeBild(n).catch(() => {});
   if (!V[name]) w.classList.add('on');
-  const frist = () => { clearTimeout(timer); timer = setTimeout(weiter, 6000); };
+  const frist = () => { clearTimeout(timer); timer = setTimeout(weiter, 3700); };
   frist();
   getV(name).then(u => {
     if (!aktiv) return;
@@ -525,7 +740,7 @@ function play(name, dann) {
     1: () => Object.entries(META.zones).map(([z, c]) => [+z + 1, c, [ZN[z], 'From', fmt(ZP[z]) + ' CHF', avail(ZL[z])[0]]]),
     2: () => META.blocks.map((b, i) => [i + 1, b.c, ['Block ' + b.n, TIER[b.t][0], fmt(TIER[b.t][1]) + ' CHF', avail(blockLeft(b.n))[0]]]),
     3: () => SEATS.map((s, i) => s.free && [i + 1, s.c, ['Row ' + s.r + ' · Seat ' + s.s, fmt(PICKED.price) + ' CHF']]).filter(Boolean),
-    5: () => META.chairs4.slice(0, 8).map((c, i) => [i + 1, c, ['Skybox 12 · Front row', 'Seat ' + (i + 1), '3’750 CHF']])
+    5: () => META.chairs4.slice(0, 8).map((c, i) => [i + 1, c, [logeText[0] + (i + 1), '3’750 CHF']])
   };
   const sprache = SWI.l, texte = {
     de: ['Ansehen', 'Zurück zum Platz', 'Auswahl'],
@@ -583,22 +798,42 @@ function play(name, dann) {
   const leiste = document.createElement('div'), liste = document.createElement('select'), zeig = document.createElement('button');
   leiste.id = 'swi-auswahl'; leiste.hidden = true;
   zeig.type = 'button'; zeig.textContent = texte[0];
+  zeig.setAttribute('aria-label', texte[0]);
   liste.setAttribute('aria-label', texte[2]); leiste.append(liste, zeig); document.body.append(leiste);
   const ziel = () => box.children[liste.selectedIndex];
+  const klein = matchMedia('(max-width:490px)');
+  const kurz = () => {
+    for (const o of liste.options) {
+      const text = o.getAttribute('aria-label');
+      o.text = klein.matches ? text.split(', ')[0] : o.dataset.voll;
+    }
+    details();
+  };
+  const preis = document.createElement('output');
+  preis.id = 'swi-preis'; leiste.append(preis);
+  const details = () => {
+    const angabe = ziel()?.getAttribute('aria-label')?.split(', ');
+    preis.textContent = angabe ? angabe.slice(1).join(' · ') : '';
+    preis.hidden = !klein.matches || !preis.textContent;
+  };
+  klein.addEventListener('change', kurz);
   const auswahl = () => {
     liste.replaceChildren();
     for (const b of box.children) {
       const lang = b.getAttribute('aria-label');
       const teile = lang.split(', ');
-      const opt = new Option(STEP === 3 || SOLD(+b.dataset.k) ? lang : teile[0] + ' · ' + teile[2], b.dataset.k);
+      const opt = new Option(STEP >= 3 || SOLD(+b.dataset.k) ? lang : teile[0] + ' · ' + (STEP === 1 ? teile[1] + ' ' : '') + teile[2], b.dataset.k);
       opt.setAttribute('aria-label', lang);
+      opt.dataset.voll = opt.text;
       opt.disabled = !!SOLD(+b.dataset.k);
       liste.add(opt);
     }
     liste.selectedIndex = Array.from(liste.options).findIndex(o => !o.disabled);
-    leiste.hidden = !ziel() || ![1,2,3].includes(STEP) || AUTO || !!Q.get('rec');
+    leiste.hidden = !ziel() || ![1,2,3,5].includes(STEP) || AUTO || !!Q.get('rec');
+    zeig.disabled = !ziel();
+    kurz();
   };
-  liste.addEventListener('change', () => { if (!busy && ziel()) { zeige(ziel()); if (innerHeight < 430) tkOff(); } });
+  liste.addEventListener('change', () => { if (!busy && ziel()) { zeige(ziel()); zeig.disabled = false; details(); } });
   zeig.addEventListener('click', () => { if (!busy && ziel()) ziel().click(); });
   const rueckweg = () => {
     const ort = document.querySelector('#fin .f2 .view');
@@ -608,19 +843,28 @@ function play(name, dann) {
     b.addEventListener('click', e => {
       e.stopPropagation();
       if (busy || STEP !== 4) return;
-      $('big').classList.remove('turn');
+      $('big').classList.remove('turn'); merken();
       setTimeout(() => { if (STEP === 4 && !$('big').classList.contains('turn')) $('fin').querySelector('[data-a=up]')?.focus({preventScroll:true}); }, 460);
     });
     ort.append(b);
   };
 
   let drin = false; const an = b => { [...box.children].forEach(x => x.tabIndex = x === b ? 0 : -1); };
-  const zeige = b => { hover = 0; onMove(toClient(...ptOf(+b.dataset.k, b.c))); hint(0); };
+  const zeige = b => { hover = 0; onMove(toClient(...ptOf(+b.dataset.k, b.c))); synchron(); hint(0); };
+  const synchron = () => {
+    if (busy || !hover || !LISTE[STEP]) return;
+    liste.value = String(hover);
+    zeig.disabled = !ziel() || !!SOLD(hover);
+    details();
+    if (!leiste.hidden && ziel() && (innerHeight < 430 || klein.matches)) tkOff();
+    if (SOLD(hover)) hint(tx('Sold out'));
+  };
+  st.addEventListener('click', synchron);
   const baue = () => {
     const war = drin || box.contains(document.activeElement); box.textContent = ''; drin = false; const f = LISTE[STEP]; if (!f) return; box.setAttribute('aria-label', tx(TXT.first[STEP]));
     for (const [k, c, t] of f()) { if (!L[cur].lists[k]) continue; const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.c = c; b.tabIndex = -1; b.style.left = c[0] / 19.2 + '%'; b.style.top = c[1] / 10.8 + '%'; b.setAttribute('aria-label', t.map(tx).join(', ')); box.append(b); }
     auswahl();
-    if (box.firstChild) { an(box.firstChild); if (war) box.firstChild.focus(); }
+    if (box.firstChild) { an(box.firstChild); if (war) box.firstChild.focus({preventScroll:true}); }
   };
   box.addEventListener('focusin', e => { an(e.target); if (!busy && e.target.matches(':focus-visible')) zeige(e.target); });
   box.addEventListener('focusout', e => { if (!box.contains(e.relatedTarget) && !busy && LISTE[STEP]) { hover = 0; TW = {}; kick(); tkOff(); } });
@@ -628,16 +872,77 @@ function play(name, dann) {
   box.addEventListener('keydown', e => {
     const r = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key], b = document.activeElement; if (!r || !box.contains(b)) return; e.preventDefault(); let z, best = 1e9;
     for (const x of box.children) { const dx = x.c[0] - b.c[0], dy = x.c[1] - b.c[1], vor = dx * r[0] + dy * r[1], quer = Math.abs(dx * r[1]) + Math.abs(dy * r[0]); if (x !== b && vor > 2 && vor + quer * 2.5 < best) { best = vor + quer * 2.5; z = x; } }
-    if (z) z.focus();
+    if (z) z.focus({preventScroll:true});
   });
   // nach jedem Schritt neu aufbauen; beim Ticket und beim VIP-Ausblick springt der Fokus auf den sichtbaren Knopf
   const nach = (name, f) => { const alt = window[name]; window[name] = function () { alt.apply(this, arguments); f(); }; };
-  const knopf = (q, ms) => () => { const war = drin || box.contains(document.activeElement) || document.activeElement === document.body; leiste.hidden = true; box.textContent = ''; drin = false; if (war) setTimeout(() => { const b = document.querySelector(q); b && b.focus({ preventScroll: true }); }, ms); };
+  const knopf = (q, ms) => () => { const war = drin || box.contains(document.activeElement) || document.activeElement === document.body; leiste.hidden = true; box.textContent = ''; drin = false; if (war) spaeter(() => { const b = document.querySelector(q); b && b.focus({ preventScroll: true }); }, ms); };
   for (const n of ['enter1', 'enter2', 'enter3', 'enter5']) nach(n, baue);
-  nach('enter4', knopf('#fin .f1 [data-a=up]', 700)); nach('enter6', knopf('#fin .f2 [data-a=view]', 800)); nach('enter7', knopf('#acts .ok', 100));
+  nach('enter4', knopf('#fin .f1 [data-a=up]', 700)); nach('enter6', knopf('#fin .f2 [data-a=view]', 800)); nach('enter7', knopf('#acts .again', 100));
   document.getElementById('big').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'up') setTimeout(() => { const b = document.querySelector('#fin .f2 [data-a]'); b && b.focus({ preventScroll: true }); }, 1100); else if (a.dataset.a === 'keep') setTimeout(() => $('pill').focus(), 200); else drin = true; }, true);
   document.getElementById('acts').addEventListener('click', e => { if (e.target.closest('.again')) drin = true; }, true);
   nach('enter4', rueckweg);
+  const nav = document.createElement('button'), neu = document.createElement('button');
+  nav.id = 'swi-navigation'; nav.type = 'button'; nav.textContent = '‹ ' + logeText[2];
+  neu.id = 'swi-neu'; neu.type = 'button'; neu.textContent = logeText[4];
+  nav.hidden = neu.hidden = true; document.body.append(nav, neu);
+  const merken = () => {
+    if (AUTO || Q.get('rec')) return;
+    const p = PICKED, s = STEP === 6 ? 8 : STEP;
+    let teile = s < 2 ? [] : [s, p.zone];
+    if (s >= 3) teile.push(p.block);
+    if (s >= 4) teile.push(p.row, p.seat);
+    if (s >= 6) teile.push(VIPSEAT);
+    if (s === 4 && $('big').classList.contains('turn')) teile.push(0);
+    const ort = teile.join('-');
+    if (parent !== window) parent.postMessage({ alpenbogen: ort }, '*');
+    nav.hidden = s <= 1; neu.hidden = true;
+    document.body.dataset.schritt = String(s);
+    const stand = p.stand && tx(p.stand);
+    nav.title = stand || '';
+    for (const img of document.querySelectorAll('#fin img,#tk img')) img.alt = img.closest('.f2') ? tx('Sample VIP view') : logeText[3];
+  };
+  const vorher = () => {
+    if (AUTO || Q.get('rec')) return;
+    if (busy || STEP < 2) { restart(); return; }
+    if (STEP === 4 && $('big').classList.contains('turn')) { $('swi-zurueck').click(); return; }
+    const ziel = ({2:1, 3:2, 4:3, 5:4, 6:5, 8:5, 7:6})[STEP];
+    if (!ziel) return;
+    const p = {...PICKED}, vip = VIPSEAT;
+    const zurueck = () => {
+      restart(); PICKED = ziel === 1 ? {} : {...p};
+      if (ziel === 2) PICKED = { zone:p.zone, gate:p.gate, stand:p.stand };
+      if (ziel === 3) { delete PICKED.row; delete PICKED.seat; }
+      if (ziel === 6) VIPSEAT = vip;
+      if (ziel === 4) showStill('s3');
+      if (ziel !== 1) {
+        drin = true;
+        window['enter' + ziel]();
+      }
+      const nr = ziel === 1 ? p.zone + 1 : ziel === 2 ? META.blocks.findIndex(b => b.n === p.block) + 1 :
+        ziel === 3 ? META.seats.findIndex(s => s.r === p.row && s.s === p.seat) + 1 : ziel === 5 ? vip : 0;
+      const taste = nr && box.querySelector('[data-k="' + nr + '"]');
+      if (taste) {
+        an(taste); liste.value = String(nr); zeige(taste);
+        (liste.offsetWidth ? liste : taste).focus({ preventScroll: true });
+      }
+      if (ziel === 4) { $('big').classList.add('turn'); merken(); }
+    };
+    if (L[teil[ziel]]) return zurueck();
+    const nr = wechsel;
+    busy = true; $('wait').classList.add('on');
+    ladeBild(teil[ziel]).then(() => {
+      if (nr !== wechsel) return;
+      $('wait').classList.remove('on'); zurueck();
+    }).catch(() => { if (nr === wechsel) { busy = false; $('wait').classList.remove('on'); neu.hidden = false; neu.onclick = vorher; } });
+  };
+  nav.onclick = vorher;
+  for (const n of [1,2,3,4,5,6,7]) nach('enter' + n, merken);
+  nach('restart', () => { $('wait').classList.remove('on'); });
+  $('big').addEventListener('click', e => { if (e.target.closest('[data-a=up]')) merken(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.defaultPrevented && !document.fullscreenElement && !e.target.matches('select') && STEP > 1) vorher();
+  });
   if (STEP === 1) baue();
 })();
 </script></body>

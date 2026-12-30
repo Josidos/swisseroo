@@ -3,7 +3,7 @@
 <title>Maison Riveclaire: Un appartamento da esplorare in libertà · Swisseroo</title><meta name="description" content="Percorra l’appartamento a partire dall’ingresso. Apra le porte o segua la visita guidata per scoprire gli arredi."><meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://swisseroo.ch/it/demo/maison-riveclaire/"><link rel="alternate" hreflang="de-CH" href="https://swisseroo.ch/demo/maison-riveclaire/"><link rel="alternate" hreflang="fr-CH" href="https://swisseroo.ch/fr/demo/maison-riveclaire/"><link rel="alternate" hreflang="it-CH" href="https://swisseroo.ch/it/demo/maison-riveclaire/"><link rel="alternate" hreflang="en" href="https://swisseroo.ch/en/demo/maison-riveclaire/"><link rel="alternate" hreflang="x-default" href="https://swisseroo.ch/demo/maison-riveclaire/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Swisseroo"><meta property="og:title" content="Maison Riveclaire: Un appartamento da esplorare in libertà"><meta property="og:description" content="Percorra l’appartamento a partire dall’ingresso. Apra le porte o segua la visita guidata per scoprire gli arredi."><meta property="og:url" content="https://swisseroo.ch/it/demo/maison-riveclaire/"><meta property="og:image" content="https://swisseroo.ch/og/maison-riveclaire.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../../../favicon.ico" sizes="32x32"><link rel="icon" href="../../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../../apple-touch-icon.png"><link rel="preload" href="../../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../../a/stil.css?v=47c37ca1"></head>
+<link rel="icon" href="../../../favicon.ico" sizes="32x32"><link rel="icon" href="../../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../../apple-touch-icon.png"><link rel="preload" href="../../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../../a/stil.css?v=80e0d7b1"></head>
 <body><header class="leiste"><a class="heim" href="../../../it/#projekte" aria-label="Torna ai progetti"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="135 105 930 825" aria-hidden="true"><path d="M170 470 600 162l430 308" fill="none" stroke-width="69" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="720" r="163" stroke-width="75"/><circle cx="780" cy="720" r="163" stroke-width="75"/></svg></a><h1>Maison Riveclaire</h1><span class="vis">Visualizzazione</span><nav class="sprachen" aria-label="Lingua"><a href="../../../demo/maison-riveclaire/" hreflang="de-CH" lang="de" title="Deutsch">DE</a><a href="../../../fr/demo/maison-riveclaire/" hreflang="fr-CH" lang="fr" title="Français">FR</a><a href="../../../it/demo/maison-riveclaire/" hreflang="it-CH" lang="it" title="Italiano" aria-current="true">IT</a><a href="../../../en/demo/maison-riveclaire/" hreflang="en" lang="en" title="English">EN</a></nav><a class="k" id="anfrage" href="../../../it/?projekt=maison-riveclaire#kontakt">Ci contatti</a></header>
 <main><iframe title="Maison Riveclaire, Un appartamento da esplorare in libertà" data-src="https://josidos.github.io/swisseroo-touren-4/tour/maison-riveclaire/?l=it" allow="fullscreen; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
 <div class="drehen" hidden><img src="../../../bilder/maison-riveclaire-1440.webp" srcset="../../../bilder/maison-riveclaire-640.webp 640w,../../../bilder/maison-riveclaire-960.webp 960w,../../../bilder/maison-riveclaire-1440.webp 1440w,../../../bilder/maison-riveclaire-2000.webp 2000w" sizes="16rem" alt="" decoding="async"><h2>Ruoti il telefono</h2><p>Questo tour è fatto per il formato orizzontale.</p><button class="k" type="button">Apri comunque</button></div></main>
@@ -45,6 +45,12 @@
     zeige();
     addEventListener('message',e=>{
       if(e.source!==aussen.contentWindow || e.origin!==ziel.origin || e.data?.projekt!==id)return;
+      if(e.data.voll===true||e.data.voll===false){
+        if(e.data.voll){
+          aussen.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;max-height:none;z-index:2147483000;background:#17141f';
+        }else aussen.removeAttribute('style');
+        return;
+      }
       const neu=ort(new URLSearchParams(e.data.ansicht)).toString();
       if(!neu || neu===stand())return;
       history.pushState(null,'',location.pathname+location.search+'#'+neu);
@@ -99,6 +105,16 @@
     menue.after(knopf);
     const label=element('label',von('Raum','Pièce','Stanza','Room'));
     label.htmlFor=menue.id;menue.before(label);
+    const gross=voll=>{
+      bild.classList.toggle('rive-gross',voll);
+      if(zuHause)parent.postMessage({projekt:id,voll},rahmen);
+    };
+    addEventListener('message',e=>{
+      if(e.source!==bild.contentWindow || e.origin!==location.origin)return;
+      if(e.data==='requestFullscreen')gross(true);
+      if(e.data==='exitFullscreen')gross(false);
+    });
+    let folge=0;
     let aktuell='';
     function melden(p){
       if(zuHause)parent.postMessage({projekt:id,ansicht:p},rahmen);
@@ -114,7 +130,28 @@
       const ziel=new URL('./ansicht.html',location.href);
       ziel.search='l='+sprache+'&'+aktuell;
       // Kein zweiter Verlaufseintrag für den verschachtelten Viewer.
-      bild.contentWindow.location.replace(ziel.href);
+      const auge=(parameter.get('view')||'').split(',').map(Number);
+      const vorschauBild=fotos.find(([key,pose])=>pose && auge.length===6 &&
+        key[0]===parameter.get('room') && pose.slice(0,3).every((x,i)=>Math.abs(auge[i]-x)<.009));
+      bild.dataset.motiv=vorschauBild?.[0]||'';
+      const nr=++folge;
+      if(bild.classList.contains('rive-gross'))gross(false);
+      const wechseln=()=>{
+        if(nr!==folge)return;
+        bild.contentWindow.location.replace(ziel.href);
+      };
+      // Bei einer Wahl während des Öffnens die bereits begonnenen Türdateien
+      // abschliessen lassen. Bei stockendem Netz bleibt die neue Wahl vorrangig.
+      const bereit=bild.contentWindow.rive?.tuer;
+      if(!bereit){wechseln();return}
+      bild.setAttribute('aria-busy','true');
+      const vorschau=element('img','');
+      vorschau.className='rive-vor';vorschau.alt='';
+      vorschau.src='./blick-'+(bild.dataset.motiv||(menue.value==='D-1'?'E1':menue.value))+'.jpg';
+      bild.before(vorschau);
+      Promise.race([bereit,new Promise(ok=>setTimeout(ok,2000))]).finally(()=>{
+        vorschau.remove();if(nr!==folge)return;bild.removeAttribute('aria-busy');wechseln();
+      });
     }
     menue.onchange=()=>{
       const ziel=menue.value==='D-1'?{room:'D',zone:'D-1',view:'24.125,1.50,1.88,24.125,1.15,3.60'}:{room:menue.value};
@@ -128,9 +165,63 @@
       }
     });
     window.riveAnkunft=(quelle,position)=>{
-      if(quelle!==bild.contentWindow || !raum(position.get('room')))return;
+      if(bild.hasAttribute("aria-busy") || quelle!==bild.contentWindow || !raum(position.get('room')))return;
       menue.value=position.get('zone')==='D-1'?'D-1':position.get('room');
       aktuell=ort(position).toString();melden(aktuell);liste(menue.value);
+    };
+    // Diese Ansichten sind auch während eines langsamen 3D-Abrufs erreichbar.
+    const fotos=[
+      ['A',null,von('Entrée','Entrée','Ingresso','Hallway')],
+      ['A2',[-7.6,1.75,.3,-5.5,1.4,3.5],von('Wohnbereich','Séjour','Soggiorno','Living area')],
+      ['A4',[-6.6,1.75,2.9,-6.9,1.5,-1.5],von('Küche und Esstisch','Cuisine et table','Cucina e tavolo','Kitchen and table')],
+      ['B',null,menue.options[1].text],
+      ['B3',[22.12,1.78,-1.55,24.1,1.4,-.38],von('Schreibtisch und Schrank','Bureau et armoire','Scrivania e armadio','Desk and wardrobe')],
+      ['C',null,menue.options[2].text],
+      ['C3',[25.58,1.68,-1.4,27.9,1.32,-1.7],von('Bett und Wandleuchten','Lit et appliques','Letto e applique','Bed and wall lights')],
+      ['D',null,menue.options[3].text],
+      ['D1',[26.1,1.6,2.85,27,1.35,2.95],von('Lavabo und Dusche','Lavabo et douche','Lavabo e doccia','Basin and shower')],
+      ['E1',[24.125,1.5,1.88,24.32,1.45,3.6],menue.options[4].text]
+    ];
+    const starten=element('button',von('Bilder','Photos','Foto','Photos'));
+    starten.id='rive-bilder';starten.setAttribute('aria-haspopup','dialog');knopf.after(starten);
+    const galerie=element('dialog',''),leiste=element('div',''),fuss=element('div','');
+    const name=element('h2',''),zu=element('button','×'),foto=document.createElement('img');
+    const links=element('button','‹'),rechts=element('button','›'),ort3d=element('button',von('In 3D ansehen','Voir en 3D','Vedi in 3D','View in 3D'));
+    zu.setAttribute('aria-label',schliessen.getAttribute('aria-label'));
+    links.setAttribute('aria-label',von('Vorheriges Bild','Photo précédente','Foto precedente','Previous photo'));
+    rechts.setAttribute('aria-label',von('Nächstes Bild','Photo suivante','Foto successiva','Next photo'));
+    name.id='rive-motiv';name.setAttribute('aria-live','polite');
+    galerie.id='rive-fotos';galerie.setAttribute('aria-labelledby',name.id);
+    leiste.append(name,zu);fuss.append(links,ort3d,rechts);
+    galerie.append(leiste,foto,fuss);document.body.append(galerie);
+    let index=0,zurSzene=false;
+    function blatt(zahl){
+      index=(zahl+fotos.length)%fotos.length;
+      const [datei,,titel]=fotos[index];
+      name.textContent=(index+1)+' / '+fotos.length+' · '+titel;
+      foto.alt=titel;foto.src='./blick-'+datei+'.jpg';
+    }
+    starten.onclick=()=>{
+      zurSzene=false;
+      const aktuell=menue.value==='D-1'?'E':menue.value;
+      blatt(Math.max(0,fotos.findIndex(f=>f[0][0]===aktuell)));
+      galerie.showModal();
+    };
+    zu.onclick=()=>galerie.close();
+    galerie.onclose=()=>{if(!zurSzene)starten.focus({preventScroll:true})};
+    links.onclick=()=>blatt(index-1);rechts.onclick=()=>blatt(index+1);
+    galerie.onkeydown=e=>{
+      const z={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:fotos.length-1}[e.key];
+      if(Number.isInteger(z)){e.preventDefault();blatt(z)}
+    };
+    ort3d.onclick=()=>{
+      const [key,pose]=fotos[index],raum=key==='E1'?'D':key[0];
+      const p=new URLSearchParams({room:raum});
+      if(pose)p.set('view',pose.join(','));
+      if(key==='E1')p.set('zone','D-1');
+      zurSzene=true;galerie.close();
+      if(aktuell!==p.toString()){laden(p);melden(aktuell)}
+      menue.focus({preventScroll:true});
     };
     laden(adresse.searchParams);
     return;
@@ -168,7 +259,105 @@
     const szene=document.querySelector('canvas:not(.tour-snap)');
     if(szene)szene.setAttribute('aria-label',von('3D-Rundgang','Visite 3D','Visita 3D','3D tour')+' · Maison Riveclaire');
   }
+  // Die 3D-Punkte behalten ihren Bezug zum Objekt. Bei knappem Platz zeigt
+  // eine Linie zurück zum Objekt. Für jeden Punkt bleibt die ganze Taste frei.
+  function platzieren(){
+    const rand=24,abstand=48;
+    const fest=[],bisher=[];
+    let neu=true;
+    const merken=()=>{neu=true};
+    const groesse=new ResizeObserver(merken);
+    const sichtbar=new MutationObserver(merken);
+    const elemente=[...document.querySelectorAll('.gx-actions,.tour-door,.sse-timelineContainer,.sse-controlButton')];
+    for(const el of elemente){
+      groesse.observe(el);
+      sichtbar.observe(el,{attributes:true,attributeFilter:['data-visible','hidden','class']});
+    }
+    groesse.observe(document.documentElement);
+    document.fonts?.ready.then(merken);
+    const frei=(x,y)=>x>=rand && x<=innerWidth-rand && y>=rand && y<=innerHeight-rand
+      && !fest.some(r=>x>r.left-rand && x<r.right+rand && y>r.top-rand && y<r.bottom+rand)
+      && !bisher.some(p=>Math.abs(p.x-x)<abstand && Math.abs(p.y-y)<abstand);
+    function setzen(p,knopf){
+      const x=p.x,y=p.y;
+      if(x<22||y<22||x>innerWidth-22||y>innerHeight-22)return;
+      let a=x,b=y;
+      if(!frei(x,y)){
+        const links=Math.max(rand,x-126),rechts=Math.min(innerWidth-rand,x+126);
+        const oben=Math.max(rand,y-126),unten=Math.min(innerHeight-rand,y+126);
+        let nahe=Infinity;
+        const teste=(u,v)=>{
+          const d=(x-u)**2+(y-v)**2;
+          if(d<nahe&&frei(u,v)){nahe=d;a=u;b=v}
+        };
+        for(let k=2;k<=126&&k*k<=nahe;k+=4){
+          teste(x,y-k);teste(x,y+k);teste(x-k,y);teste(x+k,y);
+          teste(x-k,y-k);teste(x+k,y-k);teste(x-k,y+k);teste(x+k,y+k);
+        }
+        if(!Number.isFinite(nahe))for(let u=links;u<=rechts;u+=8)for(let v=oben;v<=unten;v+=8)teste(u,v);
+      }
+      const laenge=Math.hypot(x-a,y-b);
+      let zeiger=knopf.querySelector('i');
+      if(laenge>10){
+        if(!zeiger){zeiger=document.createElement('i');knopf.append(zeiger)}
+        zeiger.hidden=false;
+        zeiger.style.width=Math.round(laenge)+'px';
+        zeiger.style.transform='rotate('+Math.atan2(y-b,x-a)+'rad)';
+      }else if(zeiger&&!zeiger.hidden)zeiger.hidden=true;
+      p.x=Math.round(a);p.y=Math.round(b);
+      bisher.push({x:p.x,y:p.y});
+    }
+    return ()=>{
+      if(neu){
+        fest.length=0;
+        for(const e of elemente){
+          if(e.classList.contains('tour-door')&&e.dataset.visible!=='true')continue;
+          const r=e.getBoundingClientRect();
+          if(r.width&&r.height&&getComputedStyle(e).visibility!=='hidden')fest.push(r);
+        }
+        neu=false;
+      }
+      bisher.length=0;
+      return setzen;
+    };
+  }
   window.rive={
+    abschluss(fenster,zurueck){
+      const weiter=fenster.querySelector('button');
+      const titel=fenster.querySelector('h2');
+      titel.id='rive-danke';
+      fenster.setAttribute('role','dialog');
+      fenster.setAttribute('aria-modal','true');
+      fenster.setAttribute('aria-labelledby',titel.id);
+      const schliessen=()=>{
+        fenster.dataset.show='false';
+        zurueck.focus({preventScroll:true});
+      };
+      // Bei aktivem Bildbetrachter direkt die einzige Aktion anbieten.
+      // Ein gleichzeitig geöffneter Dialog der Raumleiste hat Vorrang.
+      new MutationObserver(()=>{
+        if(fenster.dataset.show==='true'&&document.hasFocus()&&!this.dialogOffen())
+          weiter.focus({preventScroll:true});
+      }).observe(fenster,{attributes:true,attributeFilter:['data-show']});
+      fenster.addEventListener('click',ev=>{
+        if(ev.target===fenster||weiter.contains(ev.target))schliessen();
+      });
+      window.addEventListener('keydown',ev=>{
+        if(fenster.dataset.show!=='true')return;
+        ev.stopPropagation();
+        if(ev.key==='Tab'){
+          ev.preventDefault();
+          weiter.focus({preventScroll:true});
+        }else if(ev.key==='Escape'){
+          ev.preventDefault();
+          schliessen();
+        }
+      },true);
+    },
+    platzieren,
+    dialogOffen(){
+      return !!(window.frameElement && parent.document.querySelector('dialog[open]'));
+    },
     hilfe(knopf){
       const offen=document.querySelector('#rive-info');
       if(offen){offen.close();return}

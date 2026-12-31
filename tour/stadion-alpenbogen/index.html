@@ -193,6 +193,38 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default}
 #swi-neu { top:55%;right:50%;transform:translateX(50%) }
 /* Fokus auf einem Ziel ausserhalb des Ausschnitts darf die Bühne nicht verschieben. */
 #app { overflow:clip }
+/* Der iOS-Ersatz ruft im eingebetteten Fenster history.back() auf,
+   obwohl kein Vollbild offen ist. Die native Vollbildtaste bleibt erhalten. */
+html.swi-eingebettet.ofs-iph .ofs-x,
+html.swi-eingebettet.ofs-iph .ofs-h { display:none!important }
+/* Im Ausschnitt ist ein einzelner oranger Sitz zwischen roten Sitzen
+   schwer erkennbar. Ein zweifarbiger Ring bleibt auch auf Weiss sichtbar. */
+@media (pointer:coarse),(max-width:1024px) {
+  body:has(#swi-auswahl:not([hidden])) #tasten button[data-aktiv] { opacity:1 }
+  #tasten button[data-aktiv]:not(:focus-visible)::after {
+    content:"";position:absolute;inset:8px;border:3px solid #fff;border-radius:50%;
+    box-shadow:0 0 0 2px #17141f,inset 0 0 0 1px #17141f;
+  }
+}
+/* Auch auf kleinen Karten sichtbare Striche ohne schrumpfende Teilpixel. */
+@media (max-width:590px) {
+  #st .big .stub .bars {
+    background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,
+      currentColor 4px 5px,transparent 5px 7px,currentColor 7px 10px,transparent 10px 11px,
+      currentColor 11px 12px,transparent 12px 15px);
+  }
+  #st .big .stub .bars i { display:none }
+}
+/* Ohne Touch-Auswahlliste müssen alle Sitzmasken im Fenster liegen.
+   Die Berechnung der Trefferpunkte verwendet dieselbe Bühnenfläche. */
+@media (min-width:1025px) and (pointer:fine) {
+  #app > .stage { width:min(100vw,177.777778vh) }
+  /* Die letzte Position rechts darf die nächste Preiskarte nicht zusammendrücken. */
+  #st .tk { width:max-content;max-width:min(94vw,96%) }
+  #st #tasten button:focus-visible {
+    outline-offset:-4px!important;box-shadow:inset 0 0 0 6px #17171b!important;
+  }
+}
 body:has(#tasten button:focus-visible) #swi-auswahl select {
   outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 6px #15141c;
 }
@@ -646,9 +678,8 @@ async function lesePlatz() {
     wieder = () => {
       PICKED = wahl; VIPSEAT = schritt >= 6 ? vip : 0;
       if (schritt === 4 || schritt === 7) showStill(teil[schritt]);
-      if (schritt === 4 && vip === 0) {
-        enter4(); $('big').classList.add('turn');
-      } else window['enter' + (schritt === 8 ? 6 : schritt)]();
+      if (schritt === 4 && vip === 0) enter4(true);
+      else window['enter' + (schritt === 8 ? 6 : schritt)]();
     };
   } catch { wieder = null; }
 }
@@ -665,10 +696,10 @@ laden().then(()=>{$('pct').textContent=100;window.OmnyaLoad&&OmnyaLoad.done();se
 <script>// Jeder Übergang führt nur einmal zum Folgeschritt. Ohne Decoder bleibt die
 // Auswahl auf den vorhandenen Standbildern nutzbar.
 const logeText = {
-  de: ['Loge 12 · Platz ', 'Blick aufs Spielfeld', 'Zurück', 'Musteransicht', 'Bild erneut laden'],
-  fr: ['Loge 12 · Place ', 'Vue sur le terrain', 'Retour', 'Exemple de vue', 'Recharger l’image'],
-  it: ['Palco 12 · Posto ', 'Vista sul campo', 'Indietro', 'Vista di esempio', 'Ricarica immagine'],
-  en: ['Skybox 12 · Seat ', 'View of the pitch', 'Back', 'Sample view', 'Reload image']
+  de: ['Loge 12 · Platz ', 'Beispielansicht des Spielfelds', 'Zurück', 'Musteransicht', 'Bild erneut laden'],
+  fr: ['Loge 12 · Place ', 'Exemple de vue du terrain', 'Retour', 'Exemple de vue', 'Recharger l’image'],
+  it: ['Palco 12 · Posto ', 'Vista di esempio sul campo', 'Indietro', 'Vista di esempio', 'Ricarica immagine'],
+  en: ['Skybox 12 · Seat ', 'Sample view of the pitch', 'Back', 'Sample view', 'Reload image']
 }[SWI.l];
 let abbruchFilm = () => {}, wechsel = 0;
 function spaeter(fn, ms) {
@@ -678,6 +709,7 @@ function spaeter(fn, ms) {
 function play(name, dann) {
   if (AUTO || Q.get('rec')) return originalFilm(name, dann);
   abbruchFilm();
+  st.style.transform = '';
   busy = true; hover = 0; tkOff(); hint(0);
   for (const el of ['swi-auswahl','swi-navigation','swi-neu']) $(el).hidden = true;
   const n = ['','s2','s3','s3','s4','s5','s6','s1'][+name[1]];
@@ -795,6 +827,7 @@ function play(name, dann) {
     @media(prefers-reduced-motion:reduce){
       #st *,#st .big .face{transition:none!important;animation:none!important}
     }`;
+  if (parent !== window) document.documentElement.classList.add('swi-eingebettet');
   const leiste = document.createElement('div'), liste = document.createElement('select'), zeig = document.createElement('button');
   leiste.id = 'swi-auswahl'; leiste.hidden = true;
   zeig.type = 'button'; zeig.textContent = texte[0];
@@ -842,27 +875,70 @@ function play(name, dann) {
     b.id = 'swi-zurueck'; b.type = 'button'; b.className = 'btn'; b.textContent = texte[1];
     b.addEventListener('click', e => {
       e.stopPropagation();
-      if (busy || STEP !== 4) return;
+      if (STEP !== 4 || !$('big').classList.contains('on')) return;
+      // Zurück während der Kartendrehung darf den gewählten Platz nicht löschen.
+      wechsel++; busy = false;
       $('big').classList.remove('turn'); merken();
-      setTimeout(() => { if (STEP === 4 && !$('big').classList.contains('turn')) $('fin').querySelector('[data-a=up]')?.focus({preventScroll:true}); }, 460);
+      spaeter(() => { if (STEP === 4 && !$('big').classList.contains('turn')) $('fin').querySelector('[data-a=up]')?.focus({preventScroll:true}); }, 460);
     });
     ort.append(b);
   };
 
   let drin = false; const an = b => { [...box.children].forEach(x => x.tabIndex = x === b ? 0 : -1); };
-  const zeige = b => { hover = 0; onMove(toClient(...ptOf(+b.dataset.k, b.c))); synchron(); hint(0); };
+  // Eine Listenwahl kann ausserhalb des Bildausschnitts liegen. Bild,
+  // Markierung und Trefferfläche nur so weit wie nötig zusammen verschieben.
+  const ausrichten = b => {
+    if (!leiste.offsetWidth || !b || busy) return;
+    const r = st.getBoundingClientRect();
+    const x = innerWidth / 2 + (b.c[0] / 1920 - .5) * r.width;
+    const y = innerHeight / 2 + (b.c[1] / 1080 - .5) * r.height;
+    const unten = Math.max(liste.getBoundingClientRect().bottom, preis.getBoundingClientRect().bottom);
+    const rand = STEP === 5 ? 48 : 26;
+    const dx = Math.max(rand, Math.min(innerWidth - rand, x)) - x;
+    const dy = Math.max(unten + 28, Math.min(innerHeight - 24, y)) - y;
+    st.style.transform = dx || dy ? 'translate(' + dx + 'px,' + dy + 'px)' : '';
+    if (dx || dy) tkOff();
+  };
+  addEventListener('resize', () => {
+    st.style.transform = '';
+    if (hover && LISTE[STEP]) ausrichten(ziel());
+  });
+  const zeige = b => { hover = 0; onMove(toClient(...ptOf(+b.dataset.k, b.c))); synchron(); ausrichten(b); hint(0); };
   const synchron = () => {
     if (busy || !hover || !LISTE[STEP]) return;
     liste.value = String(hover);
+    box.querySelector('[data-aktiv]')?.removeAttribute('data-aktiv');
+    if (leiste.offsetWidth) ziel()?.setAttribute('data-aktiv', '');
     zeig.disabled = !ziel() || !!SOLD(hover);
     details();
     if (!leiste.hidden && ziel() && (innerHeight < 430 || klein.matches)) tkOff();
     if (SOLD(hover)) hint(tx('Sold out'));
   };
   st.addEventListener('click', synchron);
+  const hinweis = () => {
+    if (!busy && !hover && LISTE[STEP] && !$('hint').classList.contains('on')) hintStep();
+  };
+  st.addEventListener('mousemove', () => { if (!TOUCH) hinweis(); });
+  st.addEventListener('mouseleave', () => {
+    if (TOUCH || AUTO || busy || !LISTE[STEP] || box.contains(document.activeElement)) return;
+    hover = 0; TW = {}; tkOff(); kick(); hinweis();
+  });
+  // Das Preisfeld darf den gerade gewählten Platz nicht überdecken.
+  const karte = tk;
+  tk = (x, y, o) => {
+    karte(x, y, o);
+    if (AUTO || Q.get('rec') || !hover || leiste.offsetWidth || ![2, 3].includes(STEP)) return;
+    const c = (STEP === 2 ? META.blocks : SEATS)[hover - 1]?.c;
+    if (!c) return;
+    const t = $('tk'), punkt = c[1] * st.clientHeight / 1080;
+    const unten = punkt + 33 + t.offsetHeight;
+    t.style.top = (punkt < t.offsetHeight + 47 ? unten : punkt - 33) + 'px';
+  };
+  const wackeln = shake;
+  shake = () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) wackeln(); };
   const baue = () => {
     const war = drin || box.contains(document.activeElement); box.textContent = ''; drin = false; const f = LISTE[STEP]; if (!f) return; box.setAttribute('aria-label', tx(TXT.first[STEP]));
-    for (const [k, c, t] of f()) { if (!L[cur].lists[k]) continue; const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.c = c; b.tabIndex = -1; b.style.left = c[0] / 19.2 + '%'; b.style.top = c[1] / 10.8 + '%'; b.setAttribute('aria-label', t.map(tx).join(', ')); box.append(b); }
+    for (const [k, c, t] of f()) { if (!L[cur].lists[k]) continue; const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.c = c; b.tabIndex = -1; b.style.left = 'clamp(1.45rem,' + c[0] / 19.2 + '%,100% - 1.45rem)'; b.style.top = 'clamp(1.45rem,' + c[1] / 10.8 + '%,100% - 1.45rem)'; b.setAttribute('aria-label', t.map(tx).join(', ')); box.append(b); }
     auswahl();
     if (box.firstChild) { an(box.firstChild); if (war) box.firstChild.focus({preventScroll:true}); }
   };
@@ -875,11 +951,17 @@ function play(name, dann) {
     if (z) z.focus({preventScroll:true});
   });
   // nach jedem Schritt neu aufbauen; beim Ticket und beim VIP-Ausblick springt der Fokus auf den sichtbaren Knopf
-  const nach = (name, f) => { const alt = window[name]; window[name] = function () { alt.apply(this, arguments); f(); }; };
+  const nach = (name, f) => { const alt = window[name]; window[name] = function () { alt.apply(this, arguments); f(...arguments); }; };
   const knopf = (q, ms) => () => { const war = drin || box.contains(document.activeElement) || document.activeElement === document.body; leiste.hidden = true; box.textContent = ''; drin = false; if (war) spaeter(() => { const b = document.querySelector(q); b && b.focus({ preventScroll: true }); }, ms); };
   for (const n of ['enter1', 'enter2', 'enter3', 'enter5']) nach(n, baue);
-  nach('enter4', knopf('#fin .f1 [data-a=up]', 700)); nach('enter6', knopf('#fin .f2 [data-a=view]', 800)); nach('enter7', knopf('#acts .again', 100));
-  document.getElementById('big').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'up') setTimeout(() => { const b = document.querySelector('#fin .f2 [data-a]'); b && b.focus({ preventScroll: true }); }, 1100); else if (a.dataset.a === 'keep') setTimeout(() => $('pill').focus(), 200); else drin = true; }, true);
+  // Die sichtbare Ticketseite muss vor Fokuswahl und Speicherung feststehen.
+  nach('enter4', rueckseite => {
+    const vip = rueckseite === true;
+    if (vip) $('big').classList.add('turn');
+    knopf(vip ? '#fin .f2 [data-a=go]' : '#fin .f1 [data-a=up]', 700)();
+  });
+  nach('enter6', knopf('#fin .f2 [data-a=view]', 800)); nach('enter7', knopf('#acts .again', 100));
+  document.getElementById('big').addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; if (a.dataset.a === 'up') spaeter(() => { if (STEP !== 4 || !$('big').classList.contains('turn')) return; const b = document.querySelector('#fin .f2 [data-a]'); b && b.focus({ preventScroll: true }); }, 1100); else if (a.dataset.a === 'keep') setTimeout(() => $('pill').focus(), 200); else drin = true; }, true);
   document.getElementById('acts').addEventListener('click', e => { if (e.target.closest('.again')) drin = true; }, true);
   nach('enter4', rueckweg);
   const nav = document.createElement('button'), neu = document.createElement('button');
@@ -888,6 +970,7 @@ function play(name, dann) {
   nav.hidden = neu.hidden = true; document.body.append(nav, neu);
   const merken = () => {
     if (AUTO || Q.get('rec')) return;
+    if (!hover) st.style.transform = '';
     const p = PICKED, s = STEP === 6 ? 8 : STEP;
     let teile = s < 2 ? [] : [s, p.zone];
     if (s >= 3) teile.push(p.block);
@@ -895,7 +978,14 @@ function play(name, dann) {
     if (s >= 6) teile.push(VIPSEAT);
     if (s === 4 && $('big').classList.contains('turn')) teile.push(0);
     const ort = teile.join('-');
-    if (parent !== window) parent.postMessage({ alpenbogen: ort }, '*');
+    if (parent !== window) {
+      // Auch den eigenen Verlauf des eingebetteten Stadions mitführen.
+      const url = new URL(location.href);
+      if (ort) url.searchParams.set('ort', ort);
+      else url.searchParams.delete('ort');
+      if (url.href !== location.href) history.replaceState(history.state, '', url.href);
+      parent.postMessage({ alpenbogen: ort }, '*');
+    }
     nav.hidden = s <= 1; neu.hidden = true;
     document.body.dataset.schritt = String(s);
     const stand = p.stand && tx(p.stand);
@@ -904,8 +994,8 @@ function play(name, dann) {
   };
   const vorher = () => {
     if (AUTO || Q.get('rec')) return;
+    if (STEP === 4 && $('big').matches('.on.turn')) { $('swi-zurueck').click(); return; }
     if (busy || STEP < 2) { restart(); return; }
-    if (STEP === 4 && $('big').classList.contains('turn')) { $('swi-zurueck').click(); return; }
     const ziel = ({2:1, 3:2, 4:3, 5:4, 6:5, 8:5, 7:6})[STEP];
     if (!ziel) return;
     const p = {...PICKED}, vip = VIPSEAT;
@@ -917,7 +1007,8 @@ function play(name, dann) {
       if (ziel === 4) showStill('s3');
       if (ziel !== 1) {
         drin = true;
-        window['enter' + ziel]();
+        if (ziel === 4) enter4(true);
+        else window['enter' + ziel]();
       }
       const nr = ziel === 1 ? p.zone + 1 : ziel === 2 ? META.blocks.findIndex(b => b.n === p.block) + 1 :
         ziel === 3 ? META.seats.findIndex(s => s.r === p.row && s.s === p.seat) + 1 : ziel === 5 ? vip : 0;
@@ -926,7 +1017,6 @@ function play(name, dann) {
         an(taste); liste.value = String(nr); zeige(taste);
         (liste.offsetWidth ? liste : taste).focus({ preventScroll: true });
       }
-      if (ziel === 4) { $('big').classList.add('turn'); merken(); }
     };
     if (L[teil[ziel]]) return zurueck();
     const nr = wechsel;

@@ -3,7 +3,7 @@
 <title>Klimaura: Heizung und Raumklima · Swisseroo</title><meta name="description" content="Folgen Sie der Luft vom Wohnzimmer zur Heizung und zurück. Stellen Sie die Temperatur ein und vergleichen Sie einen sauberen mit einem verschmutzten Filter."><meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://swisseroo.ch/demo/klimaura/"><link rel="alternate" hreflang="de-CH" href="https://swisseroo.ch/demo/klimaura/"><link rel="alternate" hreflang="fr-CH" href="https://swisseroo.ch/fr/demo/klimaura/"><link rel="alternate" hreflang="it-CH" href="https://swisseroo.ch/it/demo/klimaura/"><link rel="alternate" hreflang="en" href="https://swisseroo.ch/en/demo/klimaura/"><link rel="alternate" hreflang="x-default" href="https://swisseroo.ch/demo/klimaura/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Swisseroo"><meta property="og:title" content="Klimaura: Heizung und Raumklima"><meta property="og:description" content="Folgen Sie der Luft vom Wohnzimmer zur Heizung und zurück. Stellen Sie die Temperatur ein und vergleichen Sie einen sauberen mit einem verschmutzten Filter."><meta property="og:url" content="https://swisseroo.ch/demo/klimaura/"><meta property="og:image" content="https://swisseroo.ch/og/klimaura.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="preload" href="../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../a/stil.css?v=4f1e087e"></head>
+<link rel="icon" href="../../favicon.ico" sizes="32x32"><link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../../apple-touch-icon.png"><link rel="preload" href="../../schrift/familjen-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../a/stil.css?v=9a299cb6"></head>
 <body><header class="leiste"><a class="heim" href="../../#projekte" aria-label="Zurück zu den Projekten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg viewBox="135 105 930 825" aria-hidden="true"><path d="M170 470 600 162l430 308" fill="none" stroke-width="69" stroke-linejoin="round" stroke-linecap="round"/><circle cx="420" cy="720" r="163" stroke-width="75"/><circle cx="780" cy="720" r="163" stroke-width="75"/></svg></a><h1>Klimaura</h1><span class="vis">Visualisierung</span><nav class="sprachen" aria-label="Sprache"><a href="../../demo/klimaura/" hreflang="de-CH" lang="de" title="Deutsch" aria-current="true">DE</a><a href="../../fr/demo/klimaura/" hreflang="fr-CH" lang="fr" title="Français">FR</a><a href="../../it/demo/klimaura/" hreflang="it-CH" lang="it" title="Italiano">IT</a><a href="../../en/demo/klimaura/" hreflang="en" lang="en" title="English">EN</a></nav><a class="k" id="anfrage" href="../../?projekt=klimaura#kontakt">Anfragen</a></header>
 <main><iframe title="Klimaura, Heizung und Raumklima" data-src="https://josidos.github.io/swisseroo-touren-3/tour/klimaura/?l=de" allow="fullscreen; autoplay; accelerometer; gyroscope" allowfullscreen></iframe>
 <div class="drehen" hidden><img src="../../bilder/klimaura-1440.webp" srcset="../../bilder/klimaura-640.webp 640w,../../bilder/klimaura-960.webp 960w,../../bilder/klimaura-1440.webp 1440w,../../bilder/klimaura-2000.webp 2000w" sizes="16rem" alt="" decoding="async"><h2>Bitte Handy drehen</h2><p>Diese Tour ist für das Querformat gebaut.</p><button class="k" type="button">Trotzdem öffnen</button></div></main>
@@ -40,6 +40,25 @@
  const lesen=()=>erlaubt(location.hash)?location.hash:'';
  const links=()=>document.querySelectorAll('.sprachen a').forEach(a=>a.hash=lesen());
  let folge=0,kontrolle=0,warten;
+ const zeiten=[];
+ let verzug;
+ function schreiben(ort,wahl){
+   clearTimeout(verzug);
+   const jetzt=performance.now();
+   while(zeiten.length&&zeiten[0]<=jetzt-10000)zeiten.shift();
+   const rest=zeiten.length>=45?zeiten[zeiten.length-1]+250-jetzt:0;
+   if(rest>0){
+     document.querySelectorAll('.sprachen a').forEach(a=>a.hash=ort);
+     verzug=setTimeout(()=>schreiben(ort,wahl),rest+1);return;
+   }
+   if(ort!==lesen()){
+     zeiten.push(jetzt);
+     const neu=ort||location.pathname+location.search;
+     if(wahl)history.pushState(null,'',neu);else history.replaceState(null,'',neu);
+   }
+   links();
+ }
+ for(const typ of ['popstate','pagehide'])addEventListener(typ,()=>clearTimeout(verzug));
  const setzen=(h,n=folge)=>fenster.contentWindow.postMessage({projekt,setzen:h,folge:n},kind);
  addEventListener('message',e=>{
    const d=e.data;
@@ -50,10 +69,8 @@
    if('bereit'in d){
      if(kontrolle)fenster.contentWindow.postMessage({projekt,pruefung:kontrolle},kind);
      links();if(d.bereit!==lesen()||d.folge!==folge)setzen(lesen());
-   }else if(d.folge===folge&&(d.ort===''||erlaubt(d.ort))&&d.ort!==lesen()){
-     const neu=d.ort||location.pathname+location.search;
-     if(d.wahl)history.pushState(null,'',neu);else history.replaceState(null,'',neu);
-     links();
+   }else if(d.folge===folge&&(d.ort===''||erlaubt(d.ort))){
+     schreiben(d.ort,d.wahl);
    }
  });
  addEventListener('popstate',()=>{folge++;links();setzen(lesen())});

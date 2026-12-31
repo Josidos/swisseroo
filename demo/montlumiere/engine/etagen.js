@@ -43,7 +43,7 @@ const A=document.documentElement.lang.slice(0,2),c={de:["Etagen und Räume","Woh
     #mt-plan .mt-blick [role=status]{display:grid;position:absolute;inset:0;place-items:center}
     #mt-plan #mt-film:disabled{opacity:1;background:#433d38;color:white}
     #mt-plan #mt-kontakt{background:#fff4e3;color:#211d19}
-    #mt-plan button{cursor:pointer}
+    #mt-plan button{cursor:pointer;text-align:center;justify-content:center}
     @media(max-width:520px){
       #mt-plan .mt-sprachen{order:3;width:100%;justify-content:center}
       #mt-plan #mt-titel{font-size:22px}

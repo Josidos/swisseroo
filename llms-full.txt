@@ -12,6 +12,7 @@ Der Preis hängt vom Umfang des Projekts und den gewünschten Funktionen ab. Nac
 
 ## Seiten
 
+- [Exklusive Immobilien](https://swisseroo.ch/luxury/)
 - Deutsch: https://swisseroo.ch/
 - Français : https://swisseroo.ch/fr/
 - Italiano: https://swisseroo.ch/it/
